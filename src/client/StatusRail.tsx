@@ -170,7 +170,25 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
 
 
-  const order = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  /** Shared order stores SESSION ids (the sidebar queue always did); the rail drags by card id. */
+  const sharedOrderIds = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  const order = useMemo(() => {
+    const bySession = new Map(props.entries.map(entry => [entry.sessionId, entry.cardId]))
+    const cards: string[] = []
+    for (const sessionId of sharedOrderIds) {
+      const cardId = bySession.get(sessionId)
+      if (cardId !== undefined) cards.push(cardId)
+    }
+    return cards
+  }, [sharedOrderIds, props.entries])
+  const sessionOfCard = useMemo(
+    () => new Map(props.entries.map(entry => [entry.cardId, entry.sessionId])),
+    [props.entries],
+  )
+  /** Writes are converted back to session ids so both surfaces share one vocabulary. */
+  const writeSharedOrder = (next: readonly string[]): void => {
+    sharedOrder.set(next.map(cardId => sessionOfCard.get(cardId) ?? cardId))
+  }
   const setOrder = sharedOrder.update
   /** Order of the「最近的任务」strip; independent from the queue's own order. */
   const [recentOrder, setRecentOrder] = useState<string[]>([])
@@ -204,7 +222,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit)
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length
   const recentRenderedIds = recentEntriesOrdered.map(entry => entry.cardId)
-  const recentDrag = useReorder(recentRenderedIds, setRecentOrder)
+  const recentDrag = useReorder(recentRenderedIds, next => { writeSharedOrder(next) })
 
   const [drag, setDrag] = useState<DragState | null>(null)
   const [shift, setShift] = useState<Record<string, number>>({})
@@ -280,7 +298,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
         if (!next.includes(entry.cardId)) next.push(entry.cardId)
       }
       if (next.length === kept.length && next.every((cardId, index) => cardId === kept[index])) return kept
-      sharedOrder.set(next)
+      writeSharedOrder(next)
       return next
     })
     for (const cardId of [...seen.keys()]) {
@@ -402,7 +420,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
           next.splice(from, 1)
           const to = Math.min(Math.max(current.hover, 0), next.length)
           next.splice(to, 0, current.cardId)
-          sharedOrder.set(next)
+          writeSharedOrder(next)
           return next
         })
       }

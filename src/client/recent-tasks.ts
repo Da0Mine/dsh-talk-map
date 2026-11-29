@@ -44,6 +44,8 @@ export interface RecentTaskInput {
    */
   sessionIds?: readonly string[]
   isHidden?: (sessionId: string) => boolean
+  /** Manual order shared by both surfaces; entries it names come first, in that order. */
+  manualOrder?: readonly string[]
 }
 
 export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
@@ -79,6 +81,15 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
       ...(updatedAt !== undefined ? { updatedAt } : {}),
       ...(preview !== undefined && preview !== '' ? { preview } : {}),
     })
+  }
+
+  if (input.manualOrder !== undefined && input.manualOrder.length > 0) {
+    const rank = new Map(input.manualOrder.map((sessionId, index) => [sessionId, index]))
+    const known = rows.filter(row => rank.has(row.sessionId))
+      .sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0))
+    const rest = rows.filter(row => !rank.has(row.sessionId))
+    rows.length = 0
+    rows.push(...known, ...rest)
   }
 
   const seenAt = (sessionId: string): number =>

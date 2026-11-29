@@ -270,12 +270,16 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const [activeSession, setActiveSession] = useState<string | undefined>(() => currentSessionId() ?? lastOpenedSession())
   useEffect(() => {
     const resolve = (): string | undefined => {
+      // Outside the map the Host's `current` is often stale; the session we last opened from the
+      // UI is the reliable signal here, with the other two as fallbacks.
+      const opened = lastOpenedSession()
+      if (opened !== undefined) return opened
       const direct = currentSessionId()
       if (direct !== undefined) return direct
       for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
         if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
       }
-      return lastOpenedSession()
+      return undefined
     }
     const tick = (): void => {
       setActiveSession(previous => {
@@ -376,7 +380,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     loadMore: () => { setRecentLimit(current => current + RECENT_PAGE_SIZE) },
   }
   const recentRenderedIds = recentRowsOrdered.map(row => row.sessionId)
-  const recentDrag = useReorder(recentRenderedIds, setRecentOrder)
+  const recentDrag = useReorder(recentRenderedIds, next => {
+    sharedOrder.set(next.map(cardId => recentRows.find(row => row.cardId === cardId)?.sessionId ?? cardId))
+  })
 
   // Card bodies: unsent draft first, else the user's last message (one batched Host call).
   useEffect(() => {

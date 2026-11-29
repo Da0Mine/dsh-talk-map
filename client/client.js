@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b833 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b834 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b833 · Search cards on the map",
+  "global.searchPlaceholder": "b834 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1817,6 +1817,13 @@ function computeRecentTasks(input) {
       ...updatedAt !== void 0 ? { updatedAt } : {},
       ...preview !== void 0 && preview !== "" ? { preview } : {}
     });
+  }
+  if (input.manualOrder !== void 0 && input.manualOrder.length > 0) {
+    const rank = new Map(input.manualOrder.map((sessionId, index2) => [sessionId, index2]));
+    const known = rows.filter((row) => rank.has(row.sessionId)).sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0));
+    const rest = rows.filter((row) => !rank.has(row.sessionId));
+    rows.length = 0;
+    rows.push(...known, ...rest);
   }
   const seenAt = (sessionId) => input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0;
   rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId));
@@ -14943,7 +14950,23 @@ function StatusRail(props) {
     if (element === null) return void 0;
     return installLiquidGlass(element);
   }, []);
-  const order2 = (0, import_react13.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const sharedOrderIds = (0, import_react13.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const order2 = (0, import_react13.useMemo)(() => {
+    const bySession = new Map(props.entries.map((entry) => [entry.sessionId, entry.cardId]));
+    const cards = [];
+    for (const sessionId of sharedOrderIds) {
+      const cardId = bySession.get(sessionId);
+      if (cardId !== void 0) cards.push(cardId);
+    }
+    return cards;
+  }, [sharedOrderIds, props.entries]);
+  const sessionOfCard = (0, import_react13.useMemo)(
+    () => new Map(props.entries.map((entry) => [entry.cardId, entry.sessionId])),
+    [props.entries]
+  );
+  const writeSharedOrder = (next) => {
+    sharedOrder.set(next.map((cardId) => sessionOfCard.get(cardId) ?? cardId));
+  };
   const setOrder = sharedOrder.update;
   const [recentOrder, setRecentOrder] = (0, import_react13.useState)([]);
   const [recentLimit, setRecentLimit] = (0, import_react13.useState)(RECENT_PAGE_SIZE);
@@ -14966,7 +14989,9 @@ function StatusRail(props) {
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit);
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length;
   const recentRenderedIds = recentEntriesOrdered.map((entry) => entry.cardId);
-  const recentDrag = useReorder(recentRenderedIds, setRecentOrder);
+  const recentDrag = useReorder(recentRenderedIds, (next) => {
+    writeSharedOrder(next);
+  });
   const [drag, setDrag] = (0, import_react13.useState)(null);
   const [shift, setShift] = (0, import_react13.useState)({});
   const seenRef = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
@@ -15037,7 +15062,7 @@ function StatusRail(props) {
         if (!next.includes(entry.cardId)) next.push(entry.cardId);
       }
       if (next.length === kept.length && next.every((cardId, index2) => cardId === kept[index2])) return kept;
-      sharedOrder.set(next);
+      writeSharedOrder(next);
       return next;
     });
     for (const cardId of [...seen.keys()]) {
@@ -15145,7 +15170,7 @@ function StatusRail(props) {
           next.splice(from, 1);
           const to = Math.min(Math.max(current.hover, 0), next.length);
           next.splice(to, 0, current.cardId);
-          sharedOrder.set(next);
+          writeSharedOrder(next);
           return next;
         });
       }
@@ -17942,12 +17967,14 @@ function SidebarQueue() {
   const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
   (0, import_react20.useEffect)(() => {
     const resolve = () => {
+      const opened2 = lastOpenedSession();
+      if (opened2 !== void 0) return opened2;
       const direct = currentSessionId();
       if (direct !== void 0) return direct;
       for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
         if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
       }
-      return lastOpenedSession();
+      return void 0;
     };
     const tick = () => {
       setActiveSession((previous) => {
@@ -18035,7 +18062,9 @@ function SidebarQueue() {
     }
   };
   const recentRenderedIds = recentRowsOrdered.map((row) => row.sessionId);
-  const recentDrag = useReorder(recentRenderedIds, setRecentOrder);
+  const recentDrag = useReorder(recentRenderedIds, (next) => {
+    sharedOrder.set(next.map((cardId) => recentRows.find((row) => row.cardId === cardId)?.sessionId ?? cardId));
+  });
   (0, import_react20.useEffect)(() => {
     const timer4 = setTimeout(() => {
       setPreviewAllowed(true);

@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.34`：① 两侧顺序不齐的真正原因之一：**共享顺序里混了两种 id 语汇**——内侧存 cardId、外侧存 sessionId，同一份数组在两边解释不同。现在统一为 sessionId（内侧读写时用 `sessionOfCard` 映射）。② 最近任务恢复拖拽：拖拽结果写进共享顺序（`recent-tasks` 新增 `manualOrder` 参数，两侧都传），因此拖动后两侧仍一致；未拖过的条目按"最后看完"排序。③ 外侧观看者改为**优先 `lastOpenedSession()`**（地图关闭时宿主 `current` 常是旧值），再退 `currentSessionId()` / 主视图。probe 150/150。
+
 - 2026-11-29 `0.8.33`：修「内侧置顶生效、外侧不生效并导致两侧顺序不同」。外侧的 `activeSession` 是 `useMemo([sessions])`，而**切换会话不一定改变 sessions 对象**（它只在会话内容变化时更新），于是外侧的"当前会话"一直是旧值；内侧在地图里会被 `mapUi`/状态频繁重渲染，所以能跟上。改法：外侧改为 `useState` + **500ms 轮询重算**（`sessionsRef` 供定时器读最新列表），判定表达式与内侧完全一致：`currentSessionId() ?? 主视图保留 ?? lastOpenedSession()`；同时**去掉 `sessions.current`**（它与瞄准镜不同源，是 0.8.32 之前置顶错人的原因）。probe 150/150。
 
 - 2026-11-29 `0.8.32`：置顶终于和"瞄准镜"用**同一个信号**。之前置顶判定是 `sessions.current ?? mainView ?? currentSessionId()`，而卡片的四角括号用的是 `currentSessionId() ?? mainView`——括号是对的、置顶却打到了别的会话上，两边判定不同源是根因。改正为与括号完全一致：`currentSessionId() ?? mainViewSessionId ?? sessions.current ?? lastOpenedSession()`，外侧栏同序。另外补充语义：正在看的会话若**在队列区**（有灯/草稿），也临时提到队列第一位（原来只处理最近区）。probe 150/150。
