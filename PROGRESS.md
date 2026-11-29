@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.38`：删掉临时诊断行与「查看中」标记（含 i18n 键 `statusRail.viewing` 与 `.statusRailViewing` 样式）。置顶与拖动在 0.8.37 之后已确认正常，功能保留、标记移除。probe 150/150；GitHub 无线程新动态（#3/#6 仍 open，最近外部活动为 11-26 的 #7，已由我们回复关闭）。
+
 - 2026-11-29 `0.8.37`：靠诊断行 `view:session- rows:-1 recent:1` 定位到两处硬伤：① **外侧栏的 `computeRecentTasks` 调用丢了 `promoted` / `sessionIds` / `isHidden`**（早前删合成块时一并删掉），所以"查看中"标签有、位置不动——标签用的是 `activeSession`，排序用的是参数，两者断链；② **`manualOrder` 在"按最后看完排序"之前执行**，排序把它整个覆盖 → 拖动完全无效（这是"拖不动"的真因，和绑定无关）。改法：参数补回、`manualOrder` 移到排序之后。harness 复测内侧最近区拖动：`before=[标注工具离, 云盘同步目]` → `after=[云盘同步目, 标注工具离]`，`changed:true`；`after` 同步经 `sharedOrder`，外侧跟随。probe 150/150。
 
 - 2026-11-29 `0.8.36`：① 修「查看中标签停在第一张卡、切几次都不动」：外侧解析顺序里 `lastOpenedSession()` 排第一，而它只在地图打开期间被写入，地图一关就冻结——正是"卡在第一次看的会话"。改为 `currentSessionId()` → 主视图保留 → `lastOpenedSession()`（与内侧同序）。② 加一行**临时诊断**（队列标题下方小字）：`view:<id前8位> rows:<索引> recent:<索引> n:<队列数>/<最近数>`，用来把"置顶到底走到哪一步"变成可读事实。probe 150/150。

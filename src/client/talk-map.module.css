@@ -2852,15 +2852,3 @@
   z-index: 3;
 }
 
-/* 「查看中」: makes the temporary promotion visible instead of inferable. */
-.statusRailViewing {
-  flex: none;
-  margin-right: 6px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 9.5px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--dsw-alias-state-success-primary, #4ade80) 82%, white);
-  background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #4ade80) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary, #4ade80) 40%, transparent);
-}

@@ -476,14 +476,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
         <span className={styles['sidebarQueueHeadText']}>{atRecent ? t('statusRail.recent') : t('statusRail.title')}</span>
         <span className={styles['sidebarQueueCount']}>{atRecent ? unpinnedRecentRows.length : rows.length}</span>
       </div>
-      <div style={{ fontSize: 9, opacity: 0.55, padding: '0 6px 2px', fontFamily: 'monospace' }}>
-        {(() => {
-          const viewing = activeSession
-          const rowIndex = viewing === undefined ? -1 : rows.findIndex(row => row.sessionId === viewing)
-          const recentIndex = viewing === undefined ? -1 : recentRows.findIndex(row => row.sessionId === viewing)
-          return `view:${viewing === undefined ? 'none' : viewing.slice(0, 8)} rows:${rowIndex} recent:${recentIndex} n:${rows.length}/${recentRows.length}`
-        })()}
-      </div>
       <div
         ref={listRef}
         className={styles['sidebarQueueList']}
@@ -654,10 +646,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                     ? <span className={styles['cardReticle']} aria-hidden="true"><i /><i /><i /><i /></span>
                     : null}
                   <div className={styles['cardTop']}>
-                    {/* recentViewingChip */}
-                    {activeSession !== undefined && row.sessionId === activeSession
-                      ? <span className={styles['statusRailViewing']}>{t('statusRail.viewing')}</span>
-                      : null}
                     <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
         <span className={styles['cardTitle']}>{row.title}</span>
