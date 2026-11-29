@@ -218,6 +218,10 @@ export const sessionActivity = {
    */
   markFinished(sessionId: string): void {
     hydrated.delete(sessionId)
+    // "Unread" also means "not read yet": drop the read record, otherwise the queue keeps hiding
+    // the row (it skips a done lamp for sessions that were already opened) and the mark looks
+    // like it did nothing.
+    readArchive.forget(sessionId)
     finished.add(sessionId)
     // Valid for the current view only: the next time this conversation is shown again the mark is
     // released (see observe), which is the lazy behaviour the menu promises.

@@ -11776,6 +11776,7 @@ var sessionActivity = {
    */
   markFinished(sessionId) {
     hydrated.delete(sessionId);
+    readArchive.forget(sessionId);
     finished.add(sessionId);
     markedEpoch.set(sessionId, panelEpoch);
     markedView.set(sessionId, viewSeq);
