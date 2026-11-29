@@ -83,6 +83,9 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
     })
   }
 
+  const seenAt = (sessionId: string): number =>
+    input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0
+  rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId))
   if (input.manualOrder !== undefined && input.manualOrder.length > 0) {
     const rank = new Map(input.manualOrder.map((sessionId, index) => [sessionId, index]))
     const known = rows.filter(row => rank.has(row.sessionId))
@@ -92,9 +95,6 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
     rows.push(...known, ...rest)
   }
 
-  const seenAt = (sessionId: string): number =>
-    input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0
-  rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId))
   // A conversation that is on screen right now floats to the top of the strip, temporarily.
   // It only does so when the queue above does not already list it (then it belongs there).
   const promoted = input.promoted

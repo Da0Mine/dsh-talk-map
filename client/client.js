@@ -507,7 +507,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b836 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b837 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -709,7 +709,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b836 · Search cards on the map",
+  "global.searchPlaceholder": "b837 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1885,6 +1885,8 @@ function computeRecentTasks(input) {
       ...preview !== void 0 && preview !== "" ? { preview } : {}
     });
   }
+  const seenAt = (sessionId) => input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0;
+  rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId));
   if (input.manualOrder !== void 0 && input.manualOrder.length > 0) {
     const rank = new Map(input.manualOrder.map((sessionId, index2) => [sessionId, index2]));
     const known = rows.filter((row) => rank.has(row.sessionId)).sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0));
@@ -1892,8 +1894,6 @@ function computeRecentTasks(input) {
     rows.length = 0;
     rows.push(...known, ...rest);
   }
-  const seenAt = (sessionId) => input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0;
-  rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId));
   const promoted = input.promoted;
   const kept = promoted === void 0 || input.listed.has(promoted.sessionId) ? rows : [promoted, ...rows.filter((row) => row.sessionId !== promoted.sessionId)];
   return kept.slice(0, input.limit);
@@ -15307,6 +15307,9 @@ function StatusRail(props) {
                 return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                   "div",
                   {
+                    ref: (element) => {
+                      recentDrag.register(entry.cardId, element);
+                    },
                     className: talk_map_default["statusRailSlot"],
                     style: {
                       transform: `translateY(${dragging ? recentDrag.offsetY : recentDrag.shiftOf(entry.cardId) + recentDrag.flipOf(entry.cardId)}px)`,
@@ -18013,7 +18016,22 @@ function SidebarQueue() {
       updatedAt: (sessionId) => sessions.byId[sessionId]?.updatedAt,
       preview: (sessionId) => previews[sessionId],
       limit: MAX_RECENT_TASKS,
-      manualOrder: [...queueOrder]
+      manualOrder: [...queueOrder],
+      sessionIds: sessions.ids,
+      isHidden: (sessionId) => {
+        const summary = sessions.byId[sessionId];
+        if (summary === void 0) return false;
+        if (summary.origin === "subagent") return true;
+        if (summary.blank === true) return true;
+        return archivedSessionIds.has(sessionId);
+      },
+      promoted: activeSession === void 0 ? void 0 : {
+        cardId: Object.entries(canvasState.cards).find(([, card]) => card.sessionId === activeSession)?.[0] ?? activeSession,
+        sessionId: activeSession,
+        title: sessions.byId[activeSession]?.displayTitle ?? Object.values(canvasState.cards).find((card) => card.sessionId === activeSession)?.title ?? activeSession,
+        stamp: sessions.byId[activeSession]?.updatedAt ?? 0,
+        ...sessions.byId[activeSession]?.updatedAt !== void 0 ? { updatedAt: sessions.byId[activeSession].updatedAt } : {}
+      }
     }).map((entry) => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...entry.updatedAt !== void 0 ? { updatedAt: entry.updatedAt } : {} }));
   }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession]);
   (0, import_react20.useEffect)(() => {
@@ -18271,6 +18289,12 @@ function SidebarQueue() {
                 visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
                   "div",
                   {
+                    ref: (element) => {
+                      recentDrag.register(row.sessionId, element);
+                    },
+                    onPointerDown: (event) => {
+                      recentDrag.begin(event, row.sessionId);
+                    },
                     className: `${talk_map_default["card"]} ${talk_map_default["statusRailCard"]} ${talk_map_default["sidebarQueueCard"]}`,
                     style: {
                       width: "100%",

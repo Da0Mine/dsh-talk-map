@@ -316,6 +316,25 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     manualOrder: [...queueOrder],
+    sessionIds: sessions.ids,
+    isHidden: sessionId => {
+      const summary = sessions.byId[sessionId]
+      if (summary === undefined) return false
+      if (summary.origin === 'subagent') return true
+      if (summary.blank === true) return true
+      return archivedSessionIds.has(sessionId)
+    },
+    promoted: activeSession === undefined
+      ? undefined
+      : {
+          cardId: Object.entries(canvasState.cards).find(([, card]) => card.sessionId === activeSession)?.[0] ?? activeSession,
+          sessionId: activeSession,
+          title: sessions.byId[activeSession]?.displayTitle
+            ?? Object.values(canvasState.cards).find(card => card.sessionId === activeSession)?.title
+            ?? activeSession,
+          stamp: sessions.byId[activeSession]?.updatedAt ?? 0,
+          ...(sessions.byId[activeSession]?.updatedAt !== undefined ? { updatedAt: sessions.byId[activeSession]!.updatedAt } : {}),
+        },
   }).map(entry => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...(entry.updatedAt !== undefined ? { updatedAt: entry.updatedAt } : {}) }))
   }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession])
   // Same pager as the map rail: at the bottom, one more wheel tick loads five more.
@@ -595,6 +614,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               {visibleRecentRows.map((row) => (
                 <div
                   key={'recent-' + row.sessionId}
+                  ref={element => { recentDrag.register(row.sessionId, element) }}
+                  onPointerDown={event => { recentDrag.begin(event, row.sessionId) }}
                   className={`${styles['card']} ${styles['statusRailCard']} ${styles['sidebarQueueCard']}`}
                   style={{
                     width: '100%',

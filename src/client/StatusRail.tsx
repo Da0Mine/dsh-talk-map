@@ -583,6 +583,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
                   return (
                     <div
                       key={entry.cardId}
+                      ref={element => { recentDrag.register(entry.cardId, element) }}
                         className={styles['statusRailSlot']}
                       style={{
                         transform: `translateY(${dragging ? recentDrag.offsetY : recentDrag.shiftOf(entry.cardId) + recentDrag.flipOf(entry.cardId)}px)`,
