@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.26`：修「重启后最近任务只剩几条」。0.8.24 为了过滤 Mnemon 子代理，把合成条目收紧成"必须在 `sessions.byId` 里"——而重启后 `sessions.ids` 只含**当前工作区**的会话，于是大部分历史被误杀。改法：① 合成条目**允许列表里暂时没有的会话**（只有能拿到 summary 时才校验 `origin/blank`），归档过滤保留；② 从源头处理子代理：`session-activity` 写完成历史时跳过 `row.origin === "subagent"` 的会话，以后不再污染历史。probe 150/150。
+
 - 2026-11-28 `0.8.25`：修「侧栏有、地图上没有这张卡」。地图的 auto-sync 只在两种情形建卡：①会话属于某工作区且该工作区**还没有画框**（newcomers）；②工作区**有画框**（按框内网格补位）。`sessionWs.get(id) === undefined`（不属于任何已知工作区）或"有画框但没有可用 rect"的会话被**静默跳过**，于是侧栏列得出、地图上没有。新增第三段兜底：这类会话在现有卡片下方按 4 列排一张"散卡"，`added` 上限与原有逻辑一致，依赖补 `archivedSessionIds`。probe 150/150。
 
 - 2026-11-28 `0.8.24`：修「外侧栏冒出一堆莫名其妙的会话（Mnemon · Idle review / review this finished conversation…）」。截图里那些是 **dsh-mnemon 派生的 subagent 会话**，被我 0.8.23 的合成条目从 `finishHistory` 里直接捞了出来——`rows` 本来有 `summary.origin === "subagent"` 过滤，合成条目这条新路径没有。改法：合成条目要求 `sessions.byId[id]` 存在且 `origin !== "subagent"`、`blank !== true`、未归档；依赖补 `archivedSessionIds`。probe 150/150。

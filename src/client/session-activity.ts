@@ -155,7 +155,10 @@ export const sessionActivity = {
       // Completion history is unconditional: a turn that ends in the conversation you are looking
       // at gets no lamp (you already saw it), but it is still a finished task and belongs in
       // 「最近的任务」instead of vanishing from every list.
-      if (wasRunning === true && !history.has(sessionId)) {
+      // Subagent runs (dsh-mnemon delegates a lot of them) are not user tasks: keeping them in
+      // the history is what made them show up in「最近的任务」after a restart.
+      const subagent = row?.origin === 'subagent'
+      if (!subagent && wasRunning === true && !history.has(sessionId)) {
         history.set(sessionId, Date.now())
         changed = true
       }

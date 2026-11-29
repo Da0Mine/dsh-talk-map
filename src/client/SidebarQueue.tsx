@@ -270,9 +270,12 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       // user-facing queue — they were showing up as unexplained cards.
       .filter(sessionId => {
         const summary = sessions.byId[sessionId]
-        if (summary === undefined) return false
-        if (summary.origin === 'subagent') return false
-        if (summary.blank === true) return false
+        // A missing summary is normal right after a restart (the list only holds the current
+        // workspace): requiring it dropped most of the history and the list looked truncated.
+        if (summary !== undefined) {
+          if (summary.origin === 'subagent') return false
+          if (summary.blank === true) return false
+        }
         if (archivedSessionIds.has(sessionId)) return false
         return true
       })

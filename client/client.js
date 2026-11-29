@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b825 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b826 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b825 · Search cards on the map",
+  "global.searchPlaceholder": "b826 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11636,7 +11636,8 @@ var sessionActivity = {
       }
       if (running === true) readArchive.forget(sessionId);
       const onScreen = (row?.retainedBy?.mainView ?? 0) > 0;
-      if (wasRunning === true && !history.has(sessionId)) {
+      const subagent = row?.origin === "subagent";
+      if (!subagent && wasRunning === true && !history.has(sessionId)) {
         history.set(sessionId, Date.now());
         changed = true;
       }
@@ -17851,9 +17852,10 @@ function SidebarQueue() {
     const onBoard = new Set(boardCards.map((card) => card.sessionId));
     const synthetic = [...finishHistory.keys()].filter((sessionId) => !onBoard.has(sessionId)).filter((sessionId) => {
       const summary = sessions.byId[sessionId];
-      if (summary === void 0) return false;
-      if (summary.origin === "subagent") return false;
-      if (summary.blank === true) return false;
+      if (summary !== void 0) {
+        if (summary.origin === "subagent") return false;
+        if (summary.blank === true) return false;
+      }
       if (archivedSessionIds.has(sessionId)) return false;
       return true;
     }).map((sessionId) => ({ cardId: sessionId, sessionId }));
