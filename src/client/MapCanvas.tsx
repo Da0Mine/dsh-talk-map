@@ -1186,6 +1186,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
     manualOrder: [...sharedOrder.get()],
+    isDone: sessionId => finishedById.has(sessionId),
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,
@@ -2508,15 +2509,16 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         },
       })
       // One item, two directions: a card already waiting for review offers the opposite action.
-      const unreadNow = card !== undefined && glowOf(card.sessionId) === 'done'
       items.push({
         key: 'unread',
         icon: 'unread',
-        label: unreadNow ? t('menu.markRead') : t('menu.markUnread'),
+        label: t('menu.markUnread'),
         onPick: () => {
           close()
           if (card === undefined) return
-          if (unreadNow) sessionActivity.acknowledge(card.sessionId)
+          // Decided at click time: a render-time snapshot of the lamp went stale between opens.
+          const alreadyDone = glowOf(card.sessionId) === 'done'
+          if (alreadyDone) sessionActivity.acknowledge(card.sessionId)
           else sessionActivity.markFinished(card.sessionId)
         },
       })

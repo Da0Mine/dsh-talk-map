@@ -44,6 +44,8 @@ export interface RecentTaskInput {
    */
   sessionIds?: readonly string[]
   isHidden?: (sessionId: string) => boolean
+  /** The session currently waits for review: the strip shows the same lamp as the queue. */
+  isDone?: (sessionId: string) => boolean
   /** Manual order shared by both surfaces; entries it names come first, in that order. */
   manualOrder?: readonly string[]
 }
@@ -62,6 +64,7 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
       stamp: updatedAt ?? 0,
       ...(updatedAt !== undefined ? { updatedAt } : {}),
       ...(preview !== undefined && preview !== '' ? { preview } : {}),
+      ...(input.isDone?.(card.sessionId) === true ? { lamp: 'done' as const } : {}),
     })
   }
   // Finished sessions without a card: synthesized so the rail and the queue agree.
@@ -80,6 +83,7 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
       stamp: updatedAt ?? 0,
       ...(updatedAt !== undefined ? { updatedAt } : {}),
       ...(preview !== undefined && preview !== '' ? { preview } : {}),
+      ...(input.isDone?.(sessionId) === true ? { lamp: 'done' as const } : {}),
     })
   }
 

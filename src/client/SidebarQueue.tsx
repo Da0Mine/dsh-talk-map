@@ -581,6 +581,13 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               <div className={styles['cardTop']}>
                 <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
+        {row.lamp === 'done'
+          ? (
+              <span className={styles['cardChip'] + ' ' + styles[LAMP_CHIP.done.className]}>
+                {t(LAMP_CHIP.done.key)}
+              </span>
+            )
+          : null}
         <span className={styles['cardTitle']}>{row.title}</span>
       </>
               </div>

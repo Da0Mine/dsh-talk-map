@@ -196,10 +196,12 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
       key: 'unread',
       icon: 'unread',
       // One item, two directions: a card that already waits for review offers the opposite.
-      label: unreadNow ? t('menu.markRead') : t('menu.markUnread'),
+      label: t('menu.markUnread'),
       onPick: () => {
         const target = props.target.sessionId
-        if (unreadNow) {
+        // Click-time decision, mirroring the map menu.
+        const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target)
+        if (alreadyDone) {
           sessionActivity.acknowledge(target)
           flash(t('menu.markAllReadDone'))
         } else {

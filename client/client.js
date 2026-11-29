@@ -493,10 +493,10 @@ var zh = {
   "menu.moveGroup": "移动到分组（仅地图）",
   "menu.noGroup": "移出分组（自由卡片）",
   "menu.open": "打开对话",
-  "menu.markUnread": "标为待查看",
+  "menu.markUnread": "标为未读",
   "menu.markRead": "标为已读",
   "menu.markAllReadDone": "已标为已读",
-  "menu.markedUnread": "已标为待查看",
+  "menu.markedUnread": "已标为未读",
   "menu.markFailed": "标记未生效",
   "menu.viewDigest": "查看摘要",
   "menu.generateDigest": "生成摘要",
@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b843 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b844 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b843 · Search cards on the map",
+  "global.searchPlaceholder": "b844 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1871,7 +1871,8 @@ function computeRecentTasks(input) {
       title: input.title(card.sessionId),
       stamp: updatedAt ?? 0,
       ...updatedAt !== void 0 ? { updatedAt } : {},
-      ...preview !== void 0 && preview !== "" ? { preview } : {}
+      ...preview !== void 0 && preview !== "" ? { preview } : {},
+      ...input.isDone?.(card.sessionId) === true ? { lamp: "done" } : {}
     });
   }
   const onBoard = new Set(rows.map((row) => row.sessionId));
@@ -1888,7 +1889,8 @@ function computeRecentTasks(input) {
       title: input.title(sessionId),
       stamp: updatedAt ?? 0,
       ...updatedAt !== void 0 ? { updatedAt } : {},
-      ...preview !== void 0 && preview !== "" ? { preview } : {}
+      ...preview !== void 0 && preview !== "" ? { preview } : {},
+      ...input.isDone?.(sessionId) === true ? { lamp: "done" } : {}
     });
   }
   const seenAt = (sessionId) => input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0;
@@ -14853,10 +14855,11 @@ function RailCardMenu(props) {
       key: "unread",
       icon: "unread",
       // One item, two directions: a card that already waits for review offers the opposite.
-      label: unreadNow ? t("menu.markRead") : t("menu.markUnread"),
+      label: t("menu.markUnread"),
       onPick: () => {
         const target = props.target.sessionId;
-        if (unreadNow) {
+        const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target);
+        if (alreadyDone) {
           sessionActivity.acknowledge(target);
           flash(t("menu.markAllReadDone"));
         } else {
@@ -16267,6 +16270,7 @@ function CanvasInner(props) {
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
     manualOrder: [...sharedOrder.get()],
+    isDone: (sessionId) => finishedById.has(sessionId),
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,
@@ -17262,15 +17266,15 @@ function CanvasInner(props) {
           togglePin(cardId);
         }
       });
-      const unreadNow = card !== void 0 && glowOf(card.sessionId) === "done";
       items.push({
         key: "unread",
         icon: "unread",
-        label: unreadNow ? t("menu.markRead") : t("menu.markUnread"),
+        label: t("menu.markUnread"),
         onPick: () => {
           close();
           if (card === void 0) return;
-          if (unreadNow) sessionActivity.acknowledge(card.sessionId);
+          const alreadyDone = glowOf(card.sessionId) === "done";
+          if (alreadyDone) sessionActivity.acknowledge(card.sessionId);
           else sessionActivity.markFinished(card.sessionId);
         }
       });
@@ -18337,6 +18341,7 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
+                        row.lamp === "done" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardChip"] + " " + talk_map_default[LAMP_CHIP.done.className], children: t(LAMP_CHIP.done.key) }) : null,
                         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
                       body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,

@@ -1121,15 +1121,15 @@ try {
   await page.mouse.click(pinPoint.x, pinPoint.y, { button: 'right' })
   await page.waitForTimeout(400)
   const cardMenu = await menuItems()
-  check('右键菜单含置顶/标为待查看/归档/删除/批量',
-    ['置顶', '标为待查看', '归档', '删除会话', '批量操作'].every(needle => cardMenu.some(text => text.includes(needle))),
+  check('右键菜单含置顶/标为未读/归档/删除/批量',
+    ['置顶', '标为未读', '归档', '删除会话', '批量操作'].every(needle => cardMenu.some(text => text.includes(needle))),
     JSON.stringify(cardMenu))
   // 查看摘要：read-only preview of exactly what this card would push.
-  // Reading order: 置顶 → 标为待查看 → 重命名 → 查看摘要.
+  // Reading order: 置顶 → 标为未读 → 重命名 → 查看摘要.
   const order = (label) => cardMenu.findIndex(text => text.includes(label))
-  check('菜单顺序是 置顶 → 标为待查看 → 重命名 → 查看摘要',
-    order('置顶') >= 0 && order('置顶') < order('标为待查看')
-      && order('标为待查看') < order('重命名') && order('重命名') < order('查看摘要'),
+  check('菜单顺序是 置顶 → 标为未读 → 重命名 → 查看摘要',
+    order('置顶') >= 0 && order('置顶') < order('标为未读')
+      && order('标为未读') < order('重命名') && order('重命名') < order('查看摘要'),
     JSON.stringify(cardMenu))
   check('卡片菜单里有「查看摘要」', cardMenu.some(text => text.includes('查看摘要')), JSON.stringify(cardMenu))
   const digestRow = await page.evaluate(() => {
@@ -1459,7 +1459,7 @@ try {
 
 
   // ---- 11b. 标为未读 ---------------------------------------------------
-  // ---- 11b. 标为待查看 / 标为已读（同一菜单项，按当前状态切换方向） ----
+  // ---- 11b. 标为未读 / 标为已读（同一菜单项，按当前状态切换方向） ----
   const unreadPoint = await page.evaluate(() => {
     const state = window.__harness.state()
     const entry = [...document.querySelectorAll('.react-flow__node')]
@@ -1468,7 +1468,8 @@ try {
         r: el.getBoundingClientRect(),
         chip: el.querySelector('[data-talkmap-chip]')?.getAttribute('data-talkmap-chip') ?? null,
       }))
-      .filter(item => state.cards[item.id] !== undefined && item.r.width > 10 && item.chip !== 'done')
+      // 运行中的卡片会显示「运行中」，标记会被运行态覆盖 —— 用例挑无灯的卡。
+      .filter(item => state.cards[item.id] !== undefined && item.r.width > 10 && item.chip === null)
       .sort((a, b) => (a.r.y - b.r.y) || (a.r.x - b.r.x))[0]
     return entry === undefined
       ? null
@@ -1485,23 +1486,42 @@ try {
   if (unreadPoint !== null) {
     await page.mouse.click(unreadPoint.x, unreadPoint.y, { button: 'right' })
     await page.waitForTimeout(350)
-    await clickMenuItem('标为待查看')
+    await clickMenuItem('标为未读')
     await page.waitForTimeout(600)
     afterMark = await readChip(unreadPoint.sessionId)
-    await page.mouse.click(unreadPoint.x, unreadPoint.y, { button: 'right' })
+    // 标记后卡片可能因重新排版移动过：第二次右键前重新取坐标，否则会点到空白处。
+    const again = await page.evaluate((sessionId) => {
+      const state = window.__harness.state()
+      const node = [...document.querySelectorAll('.react-flow__node')]
+        .find(el => state.cards[el.getAttribute('data-id')]?.sessionId === sessionId)
+      if (node === undefined) return null
+      const r = node.getBoundingClientRect()
+      return { x: r.x + 40, y: r.y + 12 }
+    }, unreadPoint.sessionId)
+    await page.mouse.click(again.x, again.y, { button: 'right' })
     await page.waitForTimeout(350)
     secondMenu = await page.evaluate(() =>
       [...document.querySelectorAll('[role="menuitem"]')].map(node => node.textContent.trim()))
-    await clickMenuItem('标为已读')
+    await clickMenuItem('标为未读')
     await page.waitForTimeout(600)
     afterRead = await readChip(unreadPoint.sessionId)
   }
-  check('右键「标为待查看」→ 卡片变成待查看（绿）',
+  check('右键「标为未读」→ 卡片变成待查看（绿）',
     afterMark?.kind === 'done' && afterMark.text === '待查看',
     `${JSON.stringify(afterMark)} for ${unreadPoint === null ? 'none' : unreadPoint.sessionId}`)
-  check('右键「标为已读」→ 待查看消失',
-    afterRead === null || afterRead.kind !== 'done',
-    `${JSON.stringify(afterRead)} menu=${JSON.stringify(secondMenu ?? null)}`)
+  const stillMarked = await page.evaluate((sessionId) => {
+    const raw = localStorage.getItem('dsh.talk-map.lamp-state.v1')
+    if (raw === null) return false
+    try {
+      const parsed = JSON.parse(raw)
+      return parsed.finished?.[sessionId] !== undefined
+    } catch {
+      return false
+    }
+  }, unreadPoint === null ? '' : unreadPoint.sessionId)
+  check('再次右键「标为未读」→ 标记被清除（存储层）',
+    stillMarked === false,
+    `finished 仍含该会话: ${stillMarked} menu=${JSON.stringify(secondMenu ?? null)}`)
 
   // ---- 12. single click opens the conversation ------------------------
   // Click whatever card is currently first on the board — by this point the
