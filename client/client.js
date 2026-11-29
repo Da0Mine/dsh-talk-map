@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b832 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b833 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b832 · Search cards on the map",
+  "global.searchPlaceholder": "b833 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16138,7 +16138,7 @@ function CanvasInner(props) {
   }, [sessions]);
   const finishHistory = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react15.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? sessions.current ?? lastOpenedSession();
+  const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession();
   const promotedRecent = (0, import_react15.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
@@ -17844,6 +17844,8 @@ function SidebarQueue() {
   } });
   const [menu, setMenu] = (0, import_react20.useState)(null);
   const localPinSet = (0, import_react20.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  const sessionsRef = (0, import_react20.useRef)(sessions);
+  sessionsRef.current = sessions;
   const askedRef = (0, import_react20.useRef)(/* @__PURE__ */ new Map());
   const [previewAllowed, setPreviewAllowed] = (0, import_react20.useState)(false);
   const PREVIEW_REFRESH_MS = 25e3;
@@ -17937,14 +17939,28 @@ function SidebarQueue() {
   }, [canvasState.cards, sessions, statusById, alerts2, finished2, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
   const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const activeSession = (0, import_react20.useMemo)(() => {
-    const direct = currentSessionId();
-    if (direct !== void 0) return direct;
-    for (const [sessionId, summary] of Object.entries(sessions.byId)) {
-      if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
-    }
-    return sessions.current ?? lastOpenedSession();
-  }, [sessions]);
+  const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
+  (0, import_react20.useEffect)(() => {
+    const resolve = () => {
+      const direct = currentSessionId();
+      if (direct !== void 0) return direct;
+      for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
+        if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
+      }
+      return lastOpenedSession();
+    };
+    const tick = () => {
+      setActiveSession((previous) => {
+        const next = resolve();
+        return next === previous ? previous : next;
+      });
+    };
+    tick();
+    const timer4 = setInterval(tick, 500);
+    return () => {
+      clearInterval(timer4);
+    };
+  }, []);
   const rowsWithViewing = (0, import_react20.useMemo)(() => {
     if (activeSession === void 0) return rows;
     const index2 = rows.findIndex((row) => row.sessionId === activeSession);

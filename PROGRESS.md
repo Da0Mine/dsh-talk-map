@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.33`：修「内侧置顶生效、外侧不生效并导致两侧顺序不同」。外侧的 `activeSession` 是 `useMemo([sessions])`，而**切换会话不一定改变 sessions 对象**（它只在会话内容变化时更新），于是外侧的"当前会话"一直是旧值；内侧在地图里会被 `mapUi`/状态频繁重渲染，所以能跟上。改法：外侧改为 `useState` + **500ms 轮询重算**（`sessionsRef` 供定时器读最新列表），判定表达式与内侧完全一致：`currentSessionId() ?? 主视图保留 ?? lastOpenedSession()`；同时**去掉 `sessions.current`**（它与瞄准镜不同源，是 0.8.32 之前置顶错人的原因）。probe 150/150。
+
 - 2026-11-29 `0.8.32`：置顶终于和"瞄准镜"用**同一个信号**。之前置顶判定是 `sessions.current ?? mainView ?? currentSessionId()`，而卡片的四角括号用的是 `currentSessionId() ?? mainView`——括号是对的、置顶却打到了别的会话上，两边判定不同源是根因。改正为与括号完全一致：`currentSessionId() ?? mainViewSessionId ?? sessions.current ?? lastOpenedSession()`，外侧栏同序。另外补充语义：正在看的会话若**在队列区**（有灯/草稿），也临时提到队列第一位（原来只处理最近区）。probe 150/150。
 
 - 2026-11-29 `0.8.31`：修 0.8.30 的运行时崩溃（`ReferenceError: lastOpenedSession is not defined`）——两个文件的 `map-state` import 没补上新符号（脚本先插了用法、后判断"是否已包含"于是跳过 import）。补 `lastOpenedSession` / `rememberOpenedSession` 到 `MapCanvas`，`lastOpenedSession` 到 `SidebarQueue`。probe 150/150（首次有一条 `堆叠格子悬浮恢复` flaky，复跑通过）；`test/recent-promoted.test.mjs` 仍全过。

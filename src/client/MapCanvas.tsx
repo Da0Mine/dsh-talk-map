@@ -1139,7 +1139,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // MUST be the same expression as the reticle below (currentSessionId() ?? mainViewSessionId):
   // that signal demonstrably works — the corner brackets show up on the right card — while
   // sessions.current turned out to be unreliable here and promoted the wrong session.
-  const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? sessions.current ?? lastOpenedSession()
+  const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession()
   const promotedRecent = useMemo<StatusRailEntry | undefined>(() => {
     if (viewingSessionId === undefined) return undefined
     const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === viewingSessionId)

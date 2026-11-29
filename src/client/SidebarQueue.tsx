@@ -144,6 +144,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const moreRef = useRef({ hasMore: false, loadMore: () => {} })
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
   const localPinSet = useSyncExternalStore(localPins.subscribe, () => localPins.get())
+  /** Latest session feed for the 500 ms viewing-session poll (timers cannot close over state). */
+  const sessionsRef = useRef(sessions)
+  sessionsRef.current = sessions
   /**
    * sessionId → when we last asked. Reads cost a whole session surface each, and a running
    * session's updatedAt changes constantly; keying on the stamp meant re-reading forever.
@@ -261,15 +264,29 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
   // Same rule as the map rail: main-view retention first, currentSessionId() as the fallback.
-  const activeSession = useMemo(() => {
-    // Same order as the map rail's reticle: currentSessionId() first, main view second.
-    const direct = currentSessionId()
-    if (direct !== undefined) return direct
-    for (const [sessionId, summary] of Object.entries(sessions.byId)) {
-      if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
+  // Same expression as the map rail, and re-evaluated on a timer: the sidebar does not re-render
+  // when you merely switch conversations, so a memo keyed on the session list went stale and the
+  // promotion looked dead outside the map.
+  const [activeSession, setActiveSession] = useState<string | undefined>(() => currentSessionId() ?? lastOpenedSession())
+  useEffect(() => {
+    const resolve = (): string | undefined => {
+      const direct = currentSessionId()
+      if (direct !== undefined) return direct
+      for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
+        if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
+      }
+      return lastOpenedSession()
     }
-    return sessions.current ?? lastOpenedSession()
-  }, [sessions])
+    const tick = (): void => {
+      setActiveSession(previous => {
+        const next = resolve()
+        return next === previous ? previous : next
+      })
+    }
+    tick()
+    const timer = setInterval(tick, 500)
+    return () => { clearInterval(timer) }
+  }, [])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
   /** The viewed conversation floats to the front of whichever section it belongs to. */
   const rowsWithViewing = useMemo(() => {
