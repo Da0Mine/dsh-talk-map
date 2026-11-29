@@ -270,16 +270,15 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const [activeSession, setActiveSession] = useState<string | undefined>(() => currentSessionId() ?? lastOpenedSession())
   useEffect(() => {
     const resolve = (): string | undefined => {
-      // Outside the map the Host's `current` is often stale; the session we last opened from the
-      // UI is the reliable signal here, with the other two as fallbacks.
-      const opened = lastOpenedSession()
-      if (opened !== undefined) return opened
+      // Order matters and `lastOpenedSession()` must NOT be first: the map writes it only while it
+      // is open, so after closing the map it froze — which is exactly why the 查看中 chip stayed on
+      // the first card you opened. `currentSessionId()` is the same signal the map rail trusts.
       const direct = currentSessionId()
       if (direct !== undefined) return direct
       for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
         if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
       }
-      return undefined
+      return lastOpenedSession()
     }
     const tick = (): void => {
       setActiveSession(previous => {
@@ -457,6 +456,14 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       <div className={styles['sidebarQueueHead']}>
         <span className={styles['sidebarQueueHeadText']}>{atRecent ? t('statusRail.recent') : t('statusRail.title')}</span>
         <span className={styles['sidebarQueueCount']}>{atRecent ? unpinnedRecentRows.length : rows.length}</span>
+      </div>
+      <div style={{ fontSize: 9, opacity: 0.55, padding: '0 6px 2px', fontFamily: 'monospace' }}>
+        {(() => {
+          const viewing = activeSession
+          const rowIndex = viewing === undefined ? -1 : rows.findIndex(row => row.sessionId === viewing)
+          const recentIndex = viewing === undefined ? -1 : recentRows.findIndex(row => row.sessionId === viewing)
+          return `view:${viewing === undefined ? 'none' : viewing.slice(0, 8)} rows:${rowIndex} recent:${recentIndex} n:${rows.length}/${recentRows.length}`
+        })()}
       </div>
       <div
         ref={listRef}

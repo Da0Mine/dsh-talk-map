@@ -507,7 +507,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b835 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b836 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -709,7 +709,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b835 · Search cards on the map",
+  "global.searchPlaceholder": "b836 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -17977,14 +17977,12 @@ function SidebarQueue() {
   const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
   (0, import_react20.useEffect)(() => {
     const resolve = () => {
-      const opened2 = lastOpenedSession();
-      if (opened2 !== void 0) return opened2;
       const direct = currentSessionId();
       if (direct !== void 0) return direct;
       for (const [sessionId, summary] of Object.entries(sessionsRef.current.byId)) {
         if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
       }
-      return void 0;
+      return lastOpenedSession();
     };
     const tick = () => {
       setActiveSession((previous) => {
@@ -18147,6 +18145,12 @@ function SidebarQueue() {
           /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueHeadText"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
           /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueCount"], children: atRecent ? unpinnedRecentRows.length : rows.length })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { style: { fontSize: 9, opacity: 0.55, padding: "0 6px 2px", fontFamily: "monospace" }, children: (() => {
+          const viewing = activeSession;
+          const rowIndex = viewing === void 0 ? -1 : rows.findIndex((row) => row.sessionId === viewing);
+          const recentIndex = viewing === void 0 ? -1 : recentRows.findIndex((row) => row.sessionId === viewing);
+          return `view:${viewing === void 0 ? "none" : viewing.slice(0, 8)} rows:${rowIndex} recent:${recentIndex} n:${rows.length}/${recentRows.length}`;
+        })() }),
         /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
           "div",
           {
