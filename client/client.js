@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b829 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b830 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b829 · Search cards on the map",
+  "global.searchPlaceholder": "b830 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16127,7 +16127,7 @@ function CanvasInner(props) {
   }, [sessions]);
   const finishHistory = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react15.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const viewingSessionId = mainViewSessionId ?? currentSessionId();
+  const viewingSessionId = sessions.current ?? mainViewSessionId ?? currentSessionId() ?? lastOpenedSession();
   const promotedRecent = (0, import_react15.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
@@ -17927,10 +17927,11 @@ function SidebarQueue() {
   const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const activeSession = (0, import_react20.useMemo)(() => {
+    if (sessions.current !== void 0) return sessions.current;
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
     }
-    return currentSessionId();
+    return currentSessionId() ?? lastOpenedSession();
   }, [sessions]);
   const recentRows = (0, import_react20.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));

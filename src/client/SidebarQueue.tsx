@@ -262,10 +262,12 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
   // Same rule as the map rail: main-view retention first, currentSessionId() as the fallback.
   const activeSession = useMemo(() => {
+    // The Host's own answer first, then the two weaker signals.
+    if (sessions.current !== undefined) return sessions.current
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
     }
-    return currentSessionId()
+    return currentSessionId() ?? lastOpenedSession()
   }, [sessions])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
   const recentRows = useMemo(() => {

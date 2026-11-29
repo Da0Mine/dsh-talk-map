@@ -414,3 +414,18 @@ export function claimBatchIntent(): string | null {
   pendingBatchSession = null
   return value
 }
+
+/**
+ * The last conversation this plugin opened. The Host reports the current session as
+ * `sessions.current`, but not every build/path fills it — this keeps the "you are viewing X"
+ * behaviour working after you open something from the rail or the queue.
+ */
+let lastOpened: string | undefined
+
+export function rememberOpenedSession(sessionId: string): void {
+  lastOpened = sessionId
+}
+
+export function lastOpenedSession(): string | undefined {
+  return lastOpened
+}
