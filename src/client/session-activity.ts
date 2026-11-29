@@ -40,6 +40,10 @@ let panelEpoch = 0
 const markedEpoch = new Map<string, number>()
 /** Last completionUnread we saw per session, to detect a real transition. */
 const lastUnread = new Map<string, boolean | undefined>()
+/** Monotonic "this conversation was shown" counter, plus the counter of its last unread mark. */
+let viewSeq = 0
+const viewedAt = new Map<string, number>()
+const markedView = new Map<string, number>()
 let snapshot: ReadonlySet<string> = new Set()
 let interruptedSnapshot: ReadonlySet<string> = new Set()
 const listenerSet = new Set<() => void>()
@@ -189,12 +193,15 @@ export const sessionActivity = {
         changed = true
       }
       if (finished.has(sessionId)) {
+        // Lazy release: the conversation has been shown again since it was marked unread.
+        const shownAgain = (viewedAt.get(sessionId) ?? 0) > (markedView.get(sessionId) ?? 0)
         const readElsewhere = previousUnread === true && unread === false
         const cameBackToIt = (row?.retainedBy?.mainView ?? 0) > 0
           && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch
-        if (readElsewhere || cameBackToIt) {
+        if (readElsewhere || cameBackToIt || shownAgain) {
           finished.delete(sessionId)
           markedEpoch.delete(sessionId)
+          markedView.delete(sessionId)
           changed = true
         }
       }
@@ -210,10 +217,25 @@ export const sessionActivity = {
    */
   markFinished(sessionId: string): void {
     hydrated.delete(sessionId)
-    if (finished.has(sessionId)) return
     finished.add(sessionId)
+    // Valid for the current view only: the next time this conversation is shown again the mark is
+    // released (see observe), which is the lazy behaviour the menu promises.
+    markedEpoch.set(sessionId, panelEpoch)
+    markedView.set(sessionId, viewSeq)
     persist()
     publish()
+  },
+  /**
+   * Lazy viewing bookkeeping. "Marking as unread while you are looking at it" must survive until you
+   * actually look at it again — leaving and coming back, or opening and closing the map. Every rail
+   * reports the conversation it is showing; a mark older than the latest view of that id is cleared.
+   */
+  markViewing(sessionId: string | undefined): void {
+    if (sessionId === undefined) return
+    viewSeq += 1
+    viewedAt.set(sessionId, viewSeq)
+    // No publish(): nothing renders from this, and notifying every subscriber on each view
+    // made the rails re-render in a loop (cards stopped appearing at all).
   },
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId: string): void {

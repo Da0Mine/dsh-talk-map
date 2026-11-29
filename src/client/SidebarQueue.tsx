@@ -290,6 +290,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     const timer = setInterval(tick, 500)
     return () => { clearInterval(timer) }
   }, [])
+  // Report the viewed conversation so a mark made from this menu is released only when the
+  // conversation is shown again (leaving and coming back, or opening/closing the map).
+  useEffect(() => { sessionActivity.markViewing(activeSession) }, [activeSession])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
   /** The viewed conversation floats to the front of whichever section it belongs to. */
   const rowsWithViewing = useMemo(() => {

@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b838 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b839 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b838 · Search cards on the map",
+  "global.searchPlaceholder": "b839 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11633,6 +11633,9 @@ var needsBaseline = true;
 var panelEpoch = 0;
 var markedEpoch = /* @__PURE__ */ new Map();
 var lastUnread = /* @__PURE__ */ new Map();
+var viewSeq = 0;
+var viewedAt = /* @__PURE__ */ new Map();
+var markedView = /* @__PURE__ */ new Map();
 var snapshot4 = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
 var listenerSet = /* @__PURE__ */ new Set();
@@ -11750,11 +11753,13 @@ var sessionActivity = {
         changed = true;
       }
       if (finished.has(sessionId)) {
+        const shownAgain = (viewedAt.get(sessionId) ?? 0) > (markedView.get(sessionId) ?? 0);
         const readElsewhere = previousUnread === true && unread === false;
         const cameBackToIt = (row?.retainedBy?.mainView ?? 0) > 0 && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch;
-        if (readElsewhere || cameBackToIt) {
+        if (readElsewhere || cameBackToIt || shownAgain) {
           finished.delete(sessionId);
           markedEpoch.delete(sessionId);
+          markedView.delete(sessionId);
           changed = true;
         }
       }
@@ -11770,10 +11775,21 @@ var sessionActivity = {
    */
   markFinished(sessionId) {
     hydrated.delete(sessionId);
-    if (finished.has(sessionId)) return;
     finished.add(sessionId);
+    markedEpoch.set(sessionId, panelEpoch);
+    markedView.set(sessionId, viewSeq);
     persist4();
     publish3();
+  },
+  /**
+   * Lazy viewing bookkeeping. "Marking as unread while you are looking at it" must survive until you
+   * actually look at it again — leaving and coming back, or opening and closing the map. Every rail
+   * reports the conversation it is showing; a mark older than the latest view of that id is cleared.
+   */
+  markViewing(sessionId) {
+    if (sessionId === void 0) return;
+    viewSeq += 1;
+    viewedAt.set(sessionId, viewSeq);
   },
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId) {
@@ -16187,6 +16203,7 @@ function CanvasInner(props) {
   }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews]);
   (0, import_react15.useEffect)(() => {
     if (viewingSessionId !== void 0) rememberOpenedSession(viewingSessionId);
+    sessionActivity.markViewing(viewingSessionId);
   }, [viewingSessionId]);
   const recentEntries = (0, import_react15.useMemo)(() => computeRecentTasks({
     cards: Object.entries(visibleCards).filter(([, card]) => card.boardId === INBOX_BOARD_ID).map(([cardId, card]) => ({ cardId, sessionId: card.sessionId })),
@@ -17997,6 +18014,9 @@ function SidebarQueue() {
       clearInterval(timer4);
     };
   }, []);
+  (0, import_react20.useEffect)(() => {
+    sessionActivity.markViewing(activeSession);
+  }, [activeSession]);
   const rowsWithViewing = (0, import_react20.useMemo)(() => {
     if (activeSession === void 0) return rows;
     const index2 = rows.findIndex((row) => row.sessionId === activeSession);

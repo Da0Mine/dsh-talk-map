@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.39`：右键「标记为待查看」对**正在查看的会话**也生效，并引入懒释放：`session-activity` 新增 `markViewing(id)`（两侧栏分别在 `viewingSessionId` / `activeSession` 变化时上报）+ 模块级 `viewSeq / viewedAt / markedView`；`markFinished` 记录标记时的视角序号，`observe` 中新增第三条释放规则 `shownAgain = viewedAt > markedView`——即"切换走再切回来"或"开一次地图再退出"都算重新看过，标记随之释放；`readElsewhere`（宿主 completionUnread true→false）与 `cameBackToIt`（地图 epoch）两条旧规则保留。坑：`markViewing` 里调 `publish()` 会让两侧栏重渲染成环（卡片一个都不渲染），已去掉。probe 150/150。
+
 - 2026-11-29 `0.8.38`：删掉临时诊断行与「查看中」标记（含 i18n 键 `statusRail.viewing` 与 `.statusRailViewing` 样式）。置顶与拖动在 0.8.37 之后已确认正常，功能保留、标记移除。probe 150/150；GitHub 无线程新动态（#3/#6 仍 open，最近外部活动为 11-26 的 #7，已由我们回复关闭）。
 
 - 2026-11-29 `0.8.37`：靠诊断行 `view:session- rows:-1 recent:1` 定位到两处硬伤：① **外侧栏的 `computeRecentTasks` 调用丢了 `promoted` / `sessionIds` / `isHidden`**（早前删合成块时一并删掉），所以"查看中"标签有、位置不动——标签用的是 `activeSession`，排序用的是参数，两者断链；② **`manualOrder` 在"按最后看完排序"之前执行**，排序把它整个覆盖 → 拖动完全无效（这是"拖不动"的真因，和绑定无关）。改法：参数补回、`manualOrder` 移到排序之后。harness 复测内侧最近区拖动：`before=[标注工具离, 云盘同步目]` → `after=[云盘同步目, 标注工具离]`，`changed:true`；`after` 同步经 `sharedOrder`，外侧跟随。probe 150/150。

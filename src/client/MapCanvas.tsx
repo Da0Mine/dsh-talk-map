@@ -1165,6 +1165,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // the Host's own signal is stale) promotes the very same conversation.
   useEffect(() => {
     if (viewingSessionId !== undefined) rememberOpenedSession(viewingSessionId)
+    sessionActivity.markViewing(viewingSessionId)
   }, [viewingSessionId])
 
   const recentEntries = useMemo<StatusRailEntry[]>(() => computeRecentTasks({
