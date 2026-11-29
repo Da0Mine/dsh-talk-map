@@ -1133,6 +1133,28 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
 
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
+  /** The conversation on screen right now: it is pinned to the top of the strip while viewed. */
+  const viewingSessionId = currentSessionId() ?? mainViewSessionId
+  const promotedRecent = useMemo<StatusRailEntry | undefined>(() => {
+    if (viewingSessionId === undefined) return undefined
+    const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === viewingSessionId)
+    const card = pair?.[1]
+    const title = renamedTitles[viewingSessionId]
+      ?? sessions.byId[viewingSessionId]?.displayTitle
+      ?? card?.title
+      ?? t('card.loadingTitle')
+    return {
+      cardId: pair?.[0] ?? viewingSessionId,
+      sessionId: viewingSessionId,
+      title,
+      stamp: sessions.byId[viewingSessionId]?.updatedAt ?? 0,
+      ...(sessions.byId[viewingSessionId]?.updatedAt !== undefined
+        ? { updatedAt: sessions.byId[viewingSessionId]!.updatedAt }
+        : {}),
+      ...(previews[viewingSessionId] !== undefined ? { preview: previews[viewingSessionId] } : {}),
+    }
+  }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews])
+
   const recentEntries = useMemo<StatusRailEntry[]>(() => computeRecentTasks({
     cards: Object.entries(visibleCards)
       .filter(([, card]) => card.boardId === INBOX_BOARD_ID)
@@ -1147,7 +1169,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     updatedAt: sessionId => sessions.byId[sessionId]?.updatedAt,
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
-  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks])
+    promoted: promotedRecent,
+  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent])
 
   /** Bring one card into view and select it (a double click on a rail row). */
   const focusCard = useCallback((cardId: string) => {

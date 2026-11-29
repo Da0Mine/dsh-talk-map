@@ -134,6 +134,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const [recentOrder, setRecentOrder] = useState<string[]>([])
   /** Mirrors the map rail: five visible, +5 per 「查看更多」 or bottom wheel. */
   const [recentLimit, setRecentLimit] = useState(RECENT_PAGE_SIZE)
+  /** Scrolled into 「最近的任务」: the sticky header names that section instead of the queue. */
+  const [atRecent, setAtRecent] = useState(false)
+  const recentHeadRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
   const moreRef = useRef({ hasMore: false, loadMore: () => {} })
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
@@ -254,6 +257,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   /** Same idea as the rail: the three most recent sessions with nothing to report. */
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
+  const activeSession = currentSessionId()
   // Same computation as the map rail — one source, so the two lists cannot disagree.
   const recentRows = useMemo(() => {
     const boardCards = Object.entries(canvasState.cards)
@@ -293,7 +297,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
   }).map(entry => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...(entry.updatedAt !== undefined ? { updatedAt: entry.updatedAt } : {}) }))
-  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds])
+  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession])
   // Same pager as the map rail: at the bottom, one more wheel tick loads five more.
   useEffect(() => {
     const list = listRef.current
@@ -305,11 +309,17 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       event.preventDefault()
       moreRef.current.loadMore()
     }
+    const onScroll = (): void => {
+      const head = recentHeadRef.current
+      if (head === null) { setAtRecent(false); return }
+      setAtRecent(head.getBoundingClientRect().top <= list.getBoundingClientRect().top + 8)
+    }
+    onScroll()
+    list.addEventListener('scroll', onScroll, { passive: true })
     list.addEventListener('wheel', onWheel, { passive: false })
     return () => { list.removeEventListener('wheel', onWheel) }
   }, [])
 
-  const activeSession = currentSessionId()
 
   const queueIds = rows.map(row => row.sessionId)
   useEffect(() => {
@@ -435,8 +445,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
         ? <RailCardMenu target={menu} onClose={() => { setMenu(null) }} />
         : null}
       <div className={styles['sidebarQueueHead']}>
-        <span className={styles['sidebarQueueHeadText']}>{t('statusRail.title')}</span>
-        <span className={styles['sidebarQueueCount']}>{rows.length}</span>
+        <span className={styles['sidebarQueueHeadText']}>{atRecent ? t('statusRail.recent') : t('statusRail.title')}</span>
+        <span className={styles['sidebarQueueCount']}>{atRecent ? unpinnedRecentRows.length : rows.length}</span>
       </div>
       <div
         ref={listRef}
@@ -564,7 +574,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
         {recentRows.length > 0
           ? (
             <>
-              <div className={styles['sidebarQueueRecentHead']}>{t('statusRail.recent')}</div>
+              <div ref={recentHeadRef} className={styles['sidebarQueueRecentHead']}>{t('statusRail.recent')}</div>
               {visibleRecentRows.map((row) => (
                 <div
                   key={'recent-' + row.sessionId}

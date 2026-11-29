@@ -2833,3 +2833,21 @@
   color: var(--dsw-alias-label-primary, #fff);
   border-color: var(--dsw-alias-border-l3, rgba(255, 255, 255, 0.24));
 }
+
+/* The rail's header sticks: once you scroll into 「最近的任务」 it renames itself, and it has to be
+   visible for that swap to mean anything. */
+.statusRailHead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base, #17181c) 82%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Same idea for the sidebar queue: it scrolls inside .sidebarQueueList. */
+.sidebarQueueHead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}

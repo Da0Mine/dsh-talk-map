@@ -32,6 +32,12 @@ export interface RecentTaskInput {
   updatedAt: (sessionId: string) => number | undefined
   preview: (sessionId: string) => string | undefined
   limit: number
+  /**
+   * The conversation being viewed right now. It is pinned to the top of the strip for as long as
+   * it is being viewed — even if it never finished (history) — and falls back to its natural place
+   * (or disappears) as soon as another conversation is selected.
+   */
+  promoted?: RecentTaskEntry | undefined
 }
 
 export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
@@ -53,5 +59,11 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
   const seenAt = (sessionId: string): number =>
     input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0
   rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId))
-  return rows.slice(0, input.limit)
+  // A conversation that is on screen right now floats to the top of the strip, temporarily.
+  // It only does so when the queue above does not already list it (then it belongs there).
+  const promoted = input.promoted
+  const kept = promoted === undefined || input.listed.has(promoted.sessionId)
+    ? rows
+    : [promoted, ...rows.filter(row => row.sessionId !== promoted.sessionId)]
+  return kept.slice(0, input.limit)
 }

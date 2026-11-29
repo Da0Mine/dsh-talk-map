@@ -174,6 +174,9 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   const [recentOrder, setRecentOrder] = useState<string[]>([])
   /** How many recent tasks are on screen; +RECENT_PAGE_SIZE per 「查看更多」/ bottom wheel. */
   const [recentLimit, setRecentLimit] = useState(RECENT_PAGE_SIZE)
+  /** Scrolled into 「最近的任务」: the sticky header should name that section, not the queue. */
+  const [atRecent, setAtRecent] = useState(false)
+  const recentHeadRef = useRef<HTMLDivElement | null>(null)
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
   const localPinSet = useSyncExternalStore(localPins.subscribe, () => localPins.get())
   const recentIds = (props.recent ?? []).map(entry => entry.cardId)
@@ -253,8 +256,19 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
       event.preventDefault()
       moreRef.current.loadMore()
     }
+    const onScroll = (): void => {
+      const head = recentHeadRef.current
+      if (head === null) { setAtRecent(false); return }
+      const panelRect = panel.getBoundingClientRect()
+      setAtRecent(head.getBoundingClientRect().top <= panelRect.top + 8)
+    }
+    onScroll()
+    panel.addEventListener('scroll', onScroll, { passive: true })
     panel.addEventListener('wheel', onWheel, { passive: false })
-    return () => { panel.removeEventListener('wheel', onWheel) }
+    return () => {
+      panel.removeEventListener('wheel', onWheel)
+      panel.removeEventListener('scroll', onScroll)
+    }
   }, [open])
 
   const orderRef = useRef(order)
@@ -514,8 +528,8 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
     >
       <div className={styles['statusRailPanel']} aria-hidden={!open} ref={panelRef}>
         <div className={styles['statusRailHead']}>
-          <span className={styles['statusRailTitle']}>{t('statusRail.title')}</span>
-          <span className={styles['statusRailCount']}>{props.entries.length}</span>
+          <span className={styles['statusRailTitle']}>{atRecent ? t('statusRail.recent') : t('statusRail.title')}</span>
+          <span className={styles['statusRailCount']}>{atRecent ? unpinnedRecentEntries.length : props.entries.length}</span>
         </div>
         <div className={styles['statusRailList']} role="list">
           {ordered.length === 0
@@ -560,7 +574,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
           {visibleRecentEntries.length > 0
             ? (
               <>
-                <div className={styles['statusRailRecentHead']}>{t('statusRail.recent')}</div>
+                <div ref={recentHeadRef} className={styles['statusRailRecentHead']}>{t('statusRail.recent')}</div>
                 {visibleRecentEntries.map(entry => {
                   const dragging = recentDrag.draggingId === entry.cardId
                   return (
