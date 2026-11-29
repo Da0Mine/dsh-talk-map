@@ -11,6 +11,7 @@
  * floats a copy under the pointer, and slides the cards between the old and the new index
  * out of the way — both directions, which is what makes the column read as "making room".
  */
+import { sharedOrder } from './shared-order.ts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { installLiquidGlass } from './liquid-glass.ts'
 import { readArchive } from './read-archive.ts'
@@ -169,7 +170,8 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
 
 
-  const [order, setOrder] = useState<string[]>(() => readOrder())
+  const order = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  const setOrder = sharedOrder.update
   /** Order of the「最近的任务」strip; independent from the queue's own order. */
   const [recentOrder, setRecentOrder] = useState<string[]>([])
   /** How many recent tasks are on screen; +RECENT_PAGE_SIZE per 「查看更多」/ bottom wheel. */
@@ -305,7 +307,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
         if (!next.includes(entry.cardId)) next.push(entry.cardId)
       }
       if (next.length === kept.length && next.every((cardId, index) => cardId === kept[index])) return kept
-      writeOrder(next)
+      sharedOrder.set(next)
       return next
     })
     for (const cardId of [...seen.keys()]) {
@@ -419,7 +421,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
           next.splice(from, 1)
           const to = Math.min(Math.max(current.hover, 0), next.length)
           next.splice(to, 0, current.cardId)
-          writeOrder(next)
+          sharedOrder.set(next)
           return next
         })
       }

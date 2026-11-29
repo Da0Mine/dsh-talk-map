@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b827 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b828 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b827 · Search cards on the map",
+  "global.searchPlaceholder": "b828 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -807,18 +807,18 @@ function pushUndo() {
   if (undoStack.length > 50) undoStack.shift();
   redoStack.length = 0;
 }
-function restoreSnapshot(snapshot5) {
+function restoreSnapshot(snapshot6) {
   const previousCards = state.cards;
   const previousEdges = state.edges;
   const currentCamera = state.global?.cameraByBoard;
-  const global = snapshot5.global === null ? state.global : { ...snapshot5.global, cameraByBoard: currentCamera ?? snapshot5.global.cameraByBoard };
-  setState({ cards: snapshot5.cards, edges: snapshot5.edges, ...global !== null ? { global } : {} });
-  const goneCards = Object.keys(previousCards).filter((id2) => snapshot5.cards[id2] === void 0);
-  const goneEdges = Object.keys(previousEdges).filter((id2) => snapshot5.edges[id2] === void 0);
+  const global = snapshot6.global === null ? state.global : { ...snapshot6.global, cameraByBoard: currentCamera ?? snapshot6.global.cameraByBoard };
+  setState({ cards: snapshot6.cards, edges: snapshot6.edges, ...global !== null ? { global } : {} });
+  const goneCards = Object.keys(previousCards).filter((id2) => snapshot6.cards[id2] === void 0);
+  const goneEdges = Object.keys(previousEdges).filter((id2) => snapshot6.edges[id2] === void 0);
   void (async () => {
-    if (Object.keys(snapshot5.cards).length > 0) await talkMapApi.upsertCards({ ...snapshot5.cards });
+    if (Object.keys(snapshot6.cards).length > 0) await talkMapApi.upsertCards({ ...snapshot6.cards });
     if (goneCards.length > 0) await talkMapApi.deleteCards(goneCards);
-    if (Object.keys(snapshot5.edges).length > 0) await talkMapApi.upsertEdges({ ...snapshot5.edges });
+    if (Object.keys(snapshot6.edges).length > 0) await talkMapApi.upsertEdges({ ...snapshot6.edges });
     if (goneEdges.length > 0) await talkMapApi.deleteEdges(goneEdges);
     if (global !== null) await persistGlobal(global, "undo");
   })().catch((error) => {
@@ -1115,16 +1115,16 @@ var canvas = {
   },
   /** Cmd/Ctrl+Z — board operations only (conversations are not undoable). */
   undo() {
-    const snapshot5 = undoStack.pop();
-    if (snapshot5 === void 0) return;
+    const snapshot6 = undoStack.pop();
+    if (snapshot6 === void 0) return;
     redoStack.push(takeSnapshot());
-    restoreSnapshot(snapshot5);
+    restoreSnapshot(snapshot6);
   },
   redo() {
-    const snapshot5 = redoStack.pop();
-    if (snapshot5 === void 0) return;
+    const snapshot6 = redoStack.pop();
+    if (snapshot6 === void 0) return;
     undoStack.push(takeSnapshot());
-    restoreSnapshot(snapshot5);
+    restoreSnapshot(snapshot6);
   },
   savedCamera(boardId) {
     return state.global?.cameraByBoard[boardId];
@@ -2874,7 +2874,7 @@ function defaultTouchable() {
   return navigator.maxTouchPoints || "ontouchstart" in this;
 }
 function drag_default() {
-  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners8 = dispatch_default("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
+  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners9 = dispatch_default("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
   function drag(selection2) {
     selection2.on("mousedown.drag", mousedowned).filter(touchable).on("touchstart.drag", touchstarted).on("touchmove.drag", touchmoved, nonpassive).on("touchend.drag touchcancel.drag", touchended).style("touch-action", "none").style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -2937,7 +2937,7 @@ function drag_default() {
     }
   }
   function beforestart(that, container2, event, d, identifier, touch) {
-    var dispatch2 = listeners8.copy(), p = pointer_default(touch || event, container2), dx, dy, s;
+    var dispatch2 = listeners9.copy(), p = pointer_default(touch || event, container2), dx, dy, s;
     if ((s = subject.call(that, new DragEvent("beforestart", {
       sourceEvent: event,
       target: drag,
@@ -2996,8 +2996,8 @@ function drag_default() {
     return arguments.length ? (touchable = typeof _ === "function" ? _ : constant_default2(!!_), drag) : touchable;
   };
   drag.on = function() {
-    var value = listeners8.on.apply(listeners8, arguments);
-    return value === listeners8 ? drag : value;
+    var value = listeners9.on.apply(listeners9, arguments);
+    return value === listeners9 ? drag : value;
   };
   drag.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, drag) : Math.sqrt(clickDistance2);
@@ -4599,7 +4599,7 @@ function defaultConstrain(transform2, extent, translateExtent) {
   );
 }
 function zoom_default2() {
-  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate = zoom_default, listeners8 = dispatch_default("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
+  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate = zoom_default, listeners9 = dispatch_default("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
   function zoom(selection2) {
     selection2.property("__zoom", defaultTransform).on("wheel.zoom", wheeled, { passive: false }).on("mousedown.zoom", mousedowned).on("dblclick.zoom", dblclicked).filter(touchable).on("touchstart.zoom", touchstarted).on("touchmove.zoom", touchmoved).on("touchend.zoom touchcancel.zoom", touchended).style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -4711,7 +4711,7 @@ function zoom_default2() {
     },
     emit: function(type) {
       var d = select_default2(this.that).datum();
-      listeners8.call(
+      listeners9.call(
         type,
         this.that,
         new ZoomEvent(type, {
@@ -4719,7 +4719,7 @@ function zoom_default2() {
           target: zoom,
           type,
           transform: this.that.__zoom,
-          dispatch: listeners8
+          dispatch: listeners9
         }),
         d
       );
@@ -4869,8 +4869,8 @@ function zoom_default2() {
     return arguments.length ? (interpolate = _, zoom) : interpolate;
   };
   zoom.on = function() {
-    var value = listeners8.on.apply(listeners8, arguments);
-    return value === listeners8 ? zoom : value;
+    var value = listeners9.on.apply(listeners9, arguments);
+    return value === listeners9 ? zoom : value;
   };
   zoom.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, zoom) : Math.sqrt(clickDistance2);
@@ -7575,20 +7575,20 @@ var import_with_selector = __toESM(require_with_selector(), 1);
 var import_meta = {};
 var createStoreImpl = (createState) => {
   let state3;
-  const listeners8 = /* @__PURE__ */ new Set();
+  const listeners9 = /* @__PURE__ */ new Set();
   const setState2 = (partial, replace) => {
     const nextState = typeof partial === "function" ? partial(state3) : partial;
     if (!Object.is(nextState, state3)) {
       const previousState = state3;
       state3 = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state3, nextState);
-      listeners8.forEach((listener) => listener(state3, previousState));
+      listeners9.forEach((listener) => listener(state3, previousState));
     }
   };
   const getState = () => state3;
   const getInitialState2 = () => initialState;
   const subscribe2 = (listener) => {
-    listeners8.add(listener);
-    return () => listeners8.delete(listener);
+    listeners9.add(listener);
+    return () => listeners9.delete(listener);
   };
   const destroy = () => {
     if ((import_meta.env ? import_meta.env.MODE : void 0) !== "production") {
@@ -7596,7 +7596,7 @@ var createStoreImpl = (createState) => {
         "[DEPRECATED] The `destroy` method will be unsupported in a future version. Instead use unsubscribe function returned by subscribe. Everything will be garbage-collected if store is garbage-collected."
       );
     }
-    listeners8.clear();
+    listeners9.clear();
   };
   const api = { setState: setState2, getState, getInitialState: getInitialState2, subscribe: subscribe2, destroy };
   const initialState = state3 = createState(setState2, getState, api);
@@ -14071,6 +14071,68 @@ function StackNode(props) {
   );
 }
 
+// src/client/shared-order.ts
+var STORAGE_KEY5 = "dsh.talk-map.order.v1";
+var listeners7 = /* @__PURE__ */ new Set();
+var order = [];
+var loaded2 = false;
+var snapshot5 = order;
+function emit3() {
+  snapshot5 = order;
+  for (const listener of listeners7) listener();
+}
+function load2() {
+  if (loaded2) return;
+  loaded2 = true;
+  if (typeof localStorage === "undefined") return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY5);
+    if (raw === null) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    const next = parsed.filter((value) => typeof value === "string");
+    if (next.length > 0) {
+      order = next;
+      snapshot5 = order;
+    }
+  } catch {
+  }
+}
+function persist5() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY5, JSON.stringify(order));
+  } catch {
+  }
+}
+var sharedOrder = {
+  get() {
+    load2();
+    return snapshot5;
+  },
+  subscribe(listener) {
+    load2();
+    listeners7.add(listener);
+    return () => {
+      listeners7.delete(listener);
+    };
+  },
+  set(next) {
+    load2();
+    order = [...next];
+    persist5();
+    emit3();
+  },
+  /** Functional update; a no-op when the callback returns the same sequence. */
+  update(work) {
+    load2();
+    const next = work(snapshot5);
+    if (next === snapshot5) return;
+    if (next.length === snapshot5.length && next.every((id2, index2) => id2 === snapshot5[index2])) return;
+    sharedOrder.set(next);
+  }
+};
+
 // src/client/StatusRail.tsx
 var import_react13 = require("react");
 
@@ -14320,16 +14382,16 @@ function installLiquidGlass(element, options = {}) {
 }
 
 // src/client/pins.ts
-var STORAGE_KEY5 = "dsh.talk-map.pins.v1";
-var listeners7 = /* @__PURE__ */ new Set();
+var STORAGE_KEY6 = "dsh.talk-map.pins.v1";
+var listeners8 = /* @__PURE__ */ new Set();
 var pinned = /* @__PURE__ */ new Set();
-var loaded2 = false;
-function emit3() {
-  for (const listener of listeners7) listener();
+var loaded3 = false;
+function emit4() {
+  for (const listener of listeners8) listener();
 }
 function readStored() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY5);
+    const raw = window.localStorage.getItem(STORAGE_KEY6);
     if (raw === null) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((value) => typeof value === "string") : [];
@@ -14338,14 +14400,14 @@ function readStored() {
   }
 }
 function ensureLoaded() {
-  if (loaded2) return;
-  loaded2 = true;
+  if (loaded3) return;
+  loaded3 = true;
   const stored = readStored();
   if (stored.length > 0) pinned = new Set(stored);
 }
-function persist5() {
+function persist6() {
   try {
-    window.localStorage.setItem(STORAGE_KEY5, JSON.stringify([...pinned]));
+    window.localStorage.setItem(STORAGE_KEY6, JSON.stringify([...pinned]));
   } catch {
   }
 }
@@ -14356,9 +14418,9 @@ var localPins = {
   },
   subscribe(listener) {
     ensureLoaded();
-    listeners7.add(listener);
+    listeners8.add(listener);
     return () => {
-      listeners7.delete(listener);
+      listeners8.delete(listener);
     };
   },
   set(sessionId, next) {
@@ -14368,8 +14430,8 @@ var localPins = {
     if (next) copy.add(sessionId);
     else copy.delete(sessionId);
     pinned = copy;
-    persist5();
-    emit3();
+    persist6();
+    emit4();
   },
   toggle(sessionId) {
     ensureLoaded();
@@ -14809,7 +14871,6 @@ var import_jsx_runtime17 = require("react/jsx-runtime");
 var MAX_RECENT_TASKS = 30;
 var RECENT_PAGE_SIZE = 5;
 var OPEN_KEY = "dsh.talk-map.status-rail.open.v1";
-var ORDER_KEY = "dsh.talk-map.status-rail.order.v1";
 var FLIP_MS = 180;
 var LAMP_CLASS3 = {
   running: "cardLampRunning",
@@ -14849,22 +14910,6 @@ function setOpenState(next) {
   writeOpen(next);
   for (const listener of openListeners) listener();
 }
-function readOrder() {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(ORDER_KEY);
-    const parsed = raw === null ? [] : JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
-function writeOrder(order) {
-  try {
-    window.localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-  } catch {
-  }
-}
 function StatusRail(props) {
   const open = (0, import_react13.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
   (0, import_react13.useEffect)(() => {
@@ -14877,7 +14922,8 @@ function StatusRail(props) {
     if (element === null) return void 0;
     return installLiquidGlass(element);
   }, []);
-  const [order, setOrder] = (0, import_react13.useState)(() => readOrder());
+  const order2 = (0, import_react13.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const setOrder = sharedOrder.update;
   const [recentOrder, setRecentOrder] = (0, import_react13.useState)([]);
   const [recentLimit, setRecentLimit] = (0, import_react13.useState)(RECENT_PAGE_SIZE);
   const [atRecent, setAtRecent] = (0, import_react13.useState)(false);
@@ -14966,8 +15012,8 @@ function StatusRail(props) {
       panel.removeEventListener("scroll", onScroll);
     };
   }, [open]);
-  const orderRef = (0, import_react13.useRef)(order);
-  orderRef.current = order;
+  const orderRef = (0, import_react13.useRef)(order2);
+  orderRef.current = order2;
   const dragRef = (0, import_react13.useRef)(null);
   dragRef.current = drag;
   const movedRef = (0, import_react13.useRef)(false);
@@ -14994,7 +15040,7 @@ function StatusRail(props) {
         if (!next.includes(entry.cardId)) next.push(entry.cardId);
       }
       if (next.length === kept.length && next.every((cardId, index2) => cardId === kept[index2])) return kept;
-      writeOrder(next);
+      sharedOrder.set(next);
       return next;
     });
     for (const cardId of [...seen.keys()]) {
@@ -15003,14 +15049,14 @@ function StatusRail(props) {
   }, [signature]);
   const ordered = (0, import_react13.useMemo)(() => {
     const manualIndex = (cardId) => {
-      const index2 = order.indexOf(cardId);
+      const index2 = order2.indexOf(cardId);
       return index2 < 0 ? Number.MAX_SAFE_INTEGER : index2;
     };
     return sortQueueRows(props.entries.map((entry) => ({
       ...entry,
       manualIndex: manualIndex(entry.cardId)
     })));
-  }, [order, props.entries]);
+  }, [order2, props.entries]);
   (0, import_react13.useLayoutEffect)(() => {
     if (drag !== null) return;
     const next = /* @__PURE__ */ new Map();
@@ -15035,7 +15081,7 @@ function StatusRail(props) {
       cancelAnimationFrame(outer);
       if (inner !== 0) cancelAnimationFrame(inner);
     };
-  }, [order, drag === null]);
+  }, [order2, drag === null]);
   (0, import_react13.useEffect)(() => {
     if (drag === null) return;
     const { cardId } = drag;
@@ -15095,7 +15141,7 @@ function StatusRail(props) {
           next.splice(from, 1);
           const to = Math.min(Math.max(current.hover, 0), next.length);
           next.splice(to, 0, current.cardId);
-          writeOrder(next);
+          sharedOrder.set(next);
           return next;
         });
       }
@@ -16093,7 +16139,7 @@ function CanvasInner(props) {
   }, [sessions]);
   const finishHistory = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react15.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const viewingSessionId = currentSessionId() ?? mainViewSessionId;
+  const viewingSessionId = mainViewSessionId ?? currentSessionId();
   const promotedRecent = (0, import_react15.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
@@ -17778,7 +17824,8 @@ function SidebarQueue() {
   const [height, setHeight] = (0, import_react20.useState)(() => storedHeight());
   const drag = (0, import_react20.useRef)(null);
   const [opened, setOpened] = (0, import_react20.useState)(() => /* @__PURE__ */ new Set());
-  const [queueOrder, setQueueOrder] = (0, import_react20.useState)([]);
+  const queueOrder = (0, import_react20.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const setQueueOrder = sharedOrder.update;
   const [recentOrder, setRecentOrder] = (0, import_react20.useState)([]);
   const [recentLimit, setRecentLimit] = (0, import_react20.useState)(RECENT_PAGE_SIZE);
   const [atRecent, setAtRecent] = (0, import_react20.useState)(false);
@@ -17881,7 +17928,12 @@ function SidebarQueue() {
   }, [canvasState.cards, sessions, statusById, alerts2, finished2, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
   const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const activeSession = currentSessionId();
+  const activeSession = (0, import_react20.useMemo)(() => {
+    for (const [sessionId, summary] of Object.entries(sessions.byId)) {
+      if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
+    }
+    return currentSessionId();
+  }, [sessions]);
   const recentRows = (0, import_react20.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));
     const onBoard = new Set(boardCards.map((card) => card.sessionId));
@@ -17928,17 +17980,10 @@ function SidebarQueue() {
     list2.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       list2.removeEventListener("wheel", onWheel);
+      list2.removeEventListener("scroll", onScroll);
     };
   }, []);
   const queueIds = rows.map((row) => row.sessionId);
-  (0, import_react20.useEffect)(() => {
-    setQueueOrder((current) => {
-      const kept = current.filter((id2) => queueIds.includes(id2));
-      const added = queueIds.filter((id2) => !kept.includes(id2));
-      const next = [...kept, ...added];
-      return next.length === current.length && next.every((id2, index2) => id2 === current[index2]) ? current : next;
-    });
-  }, [queueIds.join("|")]);
   const queueDrag = useReorder(queueIds, setQueueOrder);
   const recentIds = recentRows.map((row) => row.sessionId);
   (0, import_react20.useEffect)(() => {

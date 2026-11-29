@@ -10,6 +10,7 @@
  *            plugin's own alert + activity stores, i.e. the same inputs `glowOf` uses on
  *            the map (the panel-only `useSessionStatus` hook is not reachable here).
  */
+import { sharedOrder } from './shared-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -130,7 +131,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   // reports the session as the main view, so without this the card lingers for a while.
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
   /** Manual order for the queue rows (inside each priority bucket) and for the recent strip. */
-  const [queueOrder, setQueueOrder] = useState<string[]>([])
+  // Same persisted order the map rail uses, so both surfaces list the same sequence.
+  const queueOrder = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  const setQueueOrder = sharedOrder.update
   const [recentOrder, setRecentOrder] = useState<string[]>([])
   /** Mirrors the map rail: five visible, +5 per 「查看更多」 or bottom wheel. */
   const [recentLimit, setRecentLimit] = useState(RECENT_PAGE_SIZE)
@@ -257,7 +260,13 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   /** Same idea as the rail: the three most recent sessions with nothing to report. */
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
-  const activeSession = currentSessionId()
+  // Same rule as the map rail: main-view retention first, currentSessionId() as the fallback.
+  const activeSession = useMemo(() => {
+    for (const [sessionId, summary] of Object.entries(sessions.byId)) {
+      if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
+    }
+    return currentSessionId()
+  }, [sessions])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
   const recentRows = useMemo(() => {
     const boardCards = Object.entries(canvasState.cards)
@@ -317,20 +326,14 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     onScroll()
     list.addEventListener('scroll', onScroll, { passive: true })
     list.addEventListener('wheel', onWheel, { passive: false })
-    return () => { list.removeEventListener('wheel', onWheel) }
+    return () => {
+      list.removeEventListener('wheel', onWheel)
+      list.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
 
   const queueIds = rows.map(row => row.sessionId)
-  useEffect(() => {
-    setQueueOrder(current => {
-      const kept = current.filter(id => queueIds.includes(id))
-      const added = queueIds.filter(id => !kept.includes(id))
-      const next = [...kept, ...added]
-      return next.length === current.length && next.every((id, index) => id === current[index]) ? current : next
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queueIds.join('|')])
   // No bucket restriction here: the queue is a flat list and the user expects 让位 in both
   // directions, including across priorities.
   const queueDrag = useReorder(queueIds, setQueueOrder)

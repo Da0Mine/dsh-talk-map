@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.28`：① **两侧栏共用一份排序配置**：新增 `src/client/shared-order.ts`（`dsh.talk-map.order.v1`，`get/subscribe/set/update`，`useSyncExternalStore` 快照按引用比较）。此前内侧持久化 `status-rail.order.v1`、外侧只是内存数组（重启即失），所以两边顺序天然不同且重启后错乱；现在都读写同一份。② **查看中会话置顶没生效**的原因：判定用的是 `currentSessionId()`，它只在"从某个对话进入地图"时有值；改为优先 `mainViewSessionId`（宿主 `retainedBy.mainView > 0`），`currentSessionId()` 作兜底，两侧栏一致。probe 150/150。
+
 - 2026-11-29 `0.8.27`：① **正在查看的会话临时置顶**：`recent-tasks.ts` 新增 `promoted` 输入（当前会话的条目），只要它不在上方队列里（无灯/无草稿）就排到最近任务第一位；它本身不在历史里也会临时出现，切换会话后自动回到原位或消失。内侧栏用 `currentSessionId() ?? mainViewSessionId`，外侧栏用 `currentSessionId()`。② **滚动到最近任务时栏头改名**：两侧栏头改为 `position: sticky`，并监听滚动容器，当最近任务标题滚到顶时栏头文字从「队列中的任务」切成「最近的任务」，计数同步切换。实测（强制把面板压到 320px 制造滚动）：滚到底后栏头读到 `最近的任务`。probe 150/150。
 
 - 2026-11-29 `0.8.26`：修「重启后最近任务只剩几条」。0.8.24 为了过滤 Mnemon 子代理，把合成条目收紧成"必须在 `sessions.byId` 里"——而重启后 `sessions.ids` 只含**当前工作区**的会话，于是大部分历史被误杀。改法：① 合成条目**允许列表里暂时没有的会话**（只有能拿到 summary 时才校验 `origin/blank`），归档过滤保留；② 从源头处理子代理：`session-activity` 写完成历史时跳过 `row.origin === "subagent"` 的会话，以后不再污染历史。probe 150/150。
