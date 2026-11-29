@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.31`：修 0.8.30 的运行时崩溃（`ReferenceError: lastOpenedSession is not defined`）——两个文件的 `map-state` import 没补上新符号（脚本先插了用法、后判断"是否已包含"于是跳过 import）。补 `lastOpenedSession` / `rememberOpenedSession` 到 `MapCanvas`，`lastOpenedSession` 到 `SidebarQueue`。probe 150/150（首次有一条 `堆叠格子悬浮恢复` flaky，复跑通过）；`test/recent-promoted.test.mjs` 仍全过。
+
 - 2026-11-29 `0.8.30`：临时置顶一直不生效的原因：观看者判定拿不到当前会话。宿主 `SessionListState` 其实直接带 `current`（`dsh.ts` 契约里就有），而之前只用 `currentSessionId()`（仅"从对话进入地图"时有值）和 `retainedBy.mainView`。改为优先级 `sessions.current → retainedBy.mainView → currentSessionId() → lastOpenedSession()`（本插件自己记录最近一次打开的会话，`map-state` 新增 `rememberOpenedSession/lastOpenedSession`，`openRailCard` 里写入）。另外把置顶规则做成单元测试 `test/recent-promoted.test.mjs`：`plain=[b,a]`、`promoted=[x,b,a]`、已在队列时 `=[b,a]`，全部通过；probe 150/150。
 
 - 2026-11-29 `0.8.29`：**把两侧列表做成同一份计算结果**。0.8.28 只统一了"手动顺序"（`shared-order.v1`），但两侧仍有三处不同：① 最近区各自维护 `recentOrder` 本地手动顺序；② 条目集合不同（内侧只看板卡片，外侧额外合成"已完成但没卡片"的会话）；③ 外侧合成条目还带自己的过滤。改法：合成逻辑下沉进 `computeRecentTasks`（新增 `sessionIds` / `isHidden` 参数），两侧传入**完全相同的输入**（`sessions.ids` + 同一套 subagent/blank/archived 谓词）；最近区顺序改为完全由共享计算决定（最后看完优先），移除两侧最近区的拖拽改序（拖动只作用于上方队列）。`openRailCard` 对合成条目回退成按 sessionId 打开。probe 150/150。
