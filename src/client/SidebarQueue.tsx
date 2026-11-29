@@ -144,6 +144,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const moreRef = useRef({ hasMore: false, loadMore: () => {} })
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
   const localPinSet = useSyncExternalStore(localPins.subscribe, () => localPins.get())
+  const manualUnread = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.manualSnapshot())
+  const forcedRead = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot())
   /** Latest session feed for the 500 ms viewing-session poll (timers cannot close over state). */
   const sessionsRef = useRef(sessions)
   sessionsRef.current = sessions
@@ -206,7 +208,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     if (opened.size === 0) return
     const stale = [...opened].filter((sessionId) => {
       const summary = sessions.byId[sessionId]
-      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts, finished)
+      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts, finished, manualUnread, forcedRead)
       return lamp !== 'done'
     })
     if (stale.length === 0) return
@@ -239,7 +241,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       const draftText = drafts[sessionId]
       const hasDraft = draftText !== undefined && draftText.trim() !== ''
       if (lamp === undefined && !hasDraft) continue
-      if (lamp === 'done' && opened.has(sessionId)) continue
+      if (lamp === 'done' && opened.has(sessionId) && manualUnread?.has(sessionId) !== true) continue
       const draftOnly = lamp === undefined
       const manual = queueOrder.indexOf(sessionId)
       out.push({
@@ -498,7 +500,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               onClick={() => { openSessionInUi(row.sessionId); setOpened(current => new Set([...current, row.sessionId])) }}
               onContextMenu={(event) => {
                 event.preventDefault()
-                setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), x: event.clientX, y: event.clientY })
+                setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), unread: row.lamp === 'done', x: event.clientX, y: event.clientY })
               }}
             >
               <div className={styles[`cardTop`]}>
@@ -532,6 +534,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                   sessionId: row.sessionId,
                   title: row.title,
                   pinned: isPinnedSession(localPinSet, row.sessionId) || pinnedSessions.has(row.sessionId),
+                  unread: row.lamp === 'done',
                   x: event.clientX,
                   y: event.clientY,
                 })
@@ -630,6 +633,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                       sessionId: row.sessionId,
                       title: row.title,
                       pinned: isPinnedSession(localPinSet, row.sessionId) || pinnedSessions.has(row.sessionId),
+                      unread: row.lamp === 'done',
                       x: event.clientX,
                       y: event.clientY,
                     })

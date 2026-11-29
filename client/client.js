@@ -493,7 +493,11 @@ var zh = {
   "menu.moveGroup": "移动到分组（仅地图）",
   "menu.noGroup": "移出分组（自由卡片）",
   "menu.open": "打开对话",
-  "menu.markUnread": "标为未读",
+  "menu.markUnread": "标为待查看",
+  "menu.markRead": "标为已读",
+  "menu.markAllReadDone": "已标为已读",
+  "menu.markedUnread": "已标为待查看",
+  "menu.markFailed": "标记未生效",
   "menu.viewDigest": "查看摘要",
   "menu.generateDigest": "生成摘要",
   "toast.digestGenerating": "正在生成摘要…",
@@ -707,6 +711,10 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
+  "menu.markRead": "Mark as read",
+  "menu.markAllReadDone": "Marked as read",
+  "menu.markedUnread": "Marked as unread",
+  "menu.markFailed": "Mark did not apply",
   "global.searchPlaceholder": "b842 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
@@ -11629,6 +11637,8 @@ var history = /* @__PURE__ */ new Map();
 var historySnapshot = /* @__PURE__ */ new Map();
 var interrupted = /* @__PURE__ */ new Set();
 var hydrated = /* @__PURE__ */ new Set();
+var manualUnread = /* @__PURE__ */ new Set();
+var readOverride = /* @__PURE__ */ new Set();
 var needsBaseline = true;
 var panelEpoch = 0;
 var markedEpoch = /* @__PURE__ */ new Map();
@@ -11638,10 +11648,14 @@ var lastViewer;
 var viewedAt = /* @__PURE__ */ new Map();
 var markedView = /* @__PURE__ */ new Map();
 var snapshot4 = /* @__PURE__ */ new Set();
+var manualSnapshot = /* @__PURE__ */ new Set();
+var forcedReadSnapshot = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
 var listenerSet = /* @__PURE__ */ new Set();
 function publish3() {
   snapshot4 = new Set(finished);
+  manualSnapshot = new Set(manualUnread);
+  forcedReadSnapshot = new Set(readOverride);
   historySnapshot = new Map(history);
   interruptedSnapshot = new Set(interrupted);
   for (const listener of listenerSet) listener();
@@ -11687,6 +11701,18 @@ var sessionActivity = {
       listenerSet.delete(listener);
     };
   },
+  /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
+  forcedReadSnapshot() {
+    return forcedReadSnapshot;
+  },
+  /** Subscribable view of the hand-made marks (the rails pass it to lampOf). */
+  manualSnapshot() {
+    return manualSnapshot;
+  },
+  /** True only for marks the user made from the menu (not host-derived lamps). */
+  isManualUnread(sessionId) {
+    return manualUnread.has(sessionId);
+  },
   isFinished(sessionId) {
     return finished.has(sessionId);
   },
@@ -11728,6 +11754,7 @@ var sessionActivity = {
       const wasRunning = lastRunning.get(sessionId);
       lastRunning.set(sessionId, running);
       if (running || blocked) {
+        readOverride.delete(sessionId);
         if (finished.delete(sessionId)) changed = true;
         if (interrupted.delete(sessionId)) changed = true;
         hydrated.delete(sessionId);
@@ -11748,7 +11775,8 @@ var sessionActivity = {
       const unread = fact?.completionUnread;
       const previousUnread = lastUnread.get(sessionId);
       if (typeof unread === "boolean") lastUnread.set(sessionId, unread);
-      if (unread === true && !finished.has(sessionId)) {
+      if (unread === false) readOverride.delete(sessionId);
+      if (unread === true && !finished.has(sessionId) && !readOverride.has(sessionId)) {
         finished.add(sessionId);
         markedEpoch.set(sessionId, panelEpoch);
         changed = true;
@@ -11759,6 +11787,7 @@ var sessionActivity = {
         const cameBackToIt = (row?.retainedBy?.mainView ?? 0) > 0 && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch;
         if (readElsewhere || cameBackToIt || shownAgain) {
           finished.delete(sessionId);
+          manualUnread.delete(sessionId);
           markedEpoch.delete(sessionId);
           markedView.delete(sessionId);
           changed = true;
@@ -11776,6 +11805,7 @@ var sessionActivity = {
    */
   markFinished(sessionId) {
     hydrated.delete(sessionId);
+    manualUnread.add(sessionId);
     readArchive.forget(sessionId);
     finished.add(sessionId);
     markedEpoch.set(sessionId, panelEpoch);
@@ -11799,10 +11829,14 @@ var sessionActivity = {
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId) {
     readArchive.mark(sessionId);
+    readOverride.add(sessionId);
     hydrated.delete(sessionId);
+    const hadOverride = !readOverride.has(sessionId);
+    readOverride.add(sessionId);
     const removedFinished = finished.delete(sessionId);
+    manualUnread.delete(sessionId);
     const removedInterrupted = interrupted.delete(sessionId);
-    if (removedFinished || removedInterrupted) {
+    if (removedFinished || removedInterrupted || hadOverride) {
       persist4();
       publish3();
     }
@@ -11812,6 +11846,7 @@ var sessionActivity = {
     if (finished.has(sessionId)) readArchive.mark(sessionId);
     lastRunning.delete(sessionId);
     hydrated.delete(sessionId);
+    manualUnread.delete(sessionId);
     const removed = finished.delete(sessionId) || interrupted.delete(sessionId);
     if (removed) {
       persist4();
@@ -14668,6 +14703,7 @@ function RailCardMenu(props) {
   const [rename, setRename] = (0, import_react12.useState)(false);
   const [renameValue, setRenameValue] = (0, import_react12.useState)(props.target.title);
   const [busy, setBusy] = (0, import_react12.useState)(false);
+  const unreadNow = props.target.unread === true;
   const [error, setError] = (0, import_react12.useState)(null);
   const [notice, setNotice] = (0, import_react12.useState)(null);
   const flash = (text) => {
@@ -14816,11 +14852,17 @@ function RailCardMenu(props) {
     {
       key: "unread",
       icon: "unread",
-      label: t("menu.markUnread"),
+      // One item, two directions: a card that already waits for review offers the opposite.
+      label: unreadNow ? t("menu.markRead") : t("menu.markUnread"),
       onPick: () => {
         const target = props.target.sessionId;
-        sessionActivity.markFinished(target);
-        flash(`${sessionActivity.isFinished(target) ? "已标为未读" : "标记未生效"} · ${target.slice(0, 6)}`);
+        if (unreadNow) {
+          sessionActivity.acknowledge(target);
+          flash(t("menu.markAllReadDone"));
+        } else {
+          sessionActivity.markFinished(target);
+          flash(sessionActivity.isFinished(target) ? t("menu.markedUnread") : t("menu.markFailed"));
+        }
         props.onChanged?.();
         props.onClose();
       }
@@ -15251,6 +15293,7 @@ function StatusRail(props) {
           sessionId: entry.sessionId,
           title: entry.title,
           pinned: isPinnedSession(localPinSet, entry.sessionId) || props.pinned?.has(entry.sessionId) === true,
+          unread: entry.lamp === "done",
           x: event.clientX,
           y: event.clientY
         });
@@ -15497,6 +15540,7 @@ function CanvasInner(props) {
   const statusById = typeof props.useSessionStatus === "function" ? props.useSessionStatus((status) => status) : EMPTY_SESSION_STATUS;
   const alertById = (0, import_react15.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
   const finishedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
+  const forcedReadIds = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot);
   const interruptedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getInterrupted);
   (0, import_react15.useEffect)(() => {
     const onUnload = () => {
@@ -16144,6 +16188,7 @@ function CanvasInner(props) {
     if (alertById.has(sessionId)) return "error";
     if (status !== void 0 && status.pendingInteraction !== void 0) return "waiting";
     if (status?.running === true || summary?.running === true) return "running";
+    if (forcedReadIds.has(sessionId)) return void 0;
     if (status?.completionUnread === true || finishedById.has(sessionId)) return "done";
     return void 0;
   };
@@ -17217,13 +17262,16 @@ function CanvasInner(props) {
           togglePin(cardId);
         }
       });
+      const unreadNow = card !== void 0 && glowOf(card.sessionId) === "done";
       items.push({
         key: "unread",
         icon: "unread",
-        label: t("menu.markUnread"),
+        label: unreadNow ? t("menu.markRead") : t("menu.markUnread"),
         onPick: () => {
           close();
-          if (card !== void 0) sessionActivity.markFinished(card.sessionId);
+          if (card === void 0) return;
+          if (unreadNow) sessionActivity.acknowledge(card.sessionId);
+          else sessionActivity.markFinished(card.sessionId);
         }
       });
       items.push({
@@ -17903,6 +17951,8 @@ function SidebarQueue() {
   } });
   const [menu, setMenu] = (0, import_react20.useState)(null);
   const localPinSet = (0, import_react20.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  const manualUnread2 = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.manualSnapshot());
+  const forcedRead = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot());
   const sessionsRef = (0, import_react20.useRef)(sessions);
   sessionsRef.current = sessions;
   const askedRef = (0, import_react20.useRef)(/* @__PURE__ */ new Map());
@@ -17952,7 +18002,7 @@ function SidebarQueue() {
     if (opened.size === 0) return;
     const stale = [...opened].filter((sessionId) => {
       const summary = sessions.byId[sessionId];
-      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts2, finished2);
+      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts2, finished2, manualUnread2, forcedRead);
       return lamp !== "done";
     });
     if (stale.length === 0) return;
@@ -17979,7 +18029,7 @@ function SidebarQueue() {
       const draftText = drafts[sessionId];
       const hasDraft = draftText !== void 0 && draftText.trim() !== "";
       if (lamp === void 0 && !hasDraft) continue;
-      if (lamp === "done" && opened.has(sessionId)) continue;
+      if (lamp === "done" && opened.has(sessionId) && manualUnread2?.has(sessionId) !== true) continue;
       const draftOnly = lamp === void 0;
       const manual = queueOrder.indexOf(sessionId);
       out.push({
@@ -18208,7 +18258,7 @@ function SidebarQueue() {
                     },
                     onContextMenu: (event) => {
                       event.preventDefault();
-                      setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), x: event.clientX, y: event.clientY });
+                      setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), unread: row.lamp === "done", x: event.clientX, y: event.clientY });
                     },
                     children: [
                       /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default[`cardTop`], children: [
@@ -18241,6 +18291,7 @@ function SidebarQueue() {
                         sessionId: row.sessionId,
                         title: row.title,
                         pinned: isPinnedSession(localPinSet, row.sessionId) || pinnedSessions.has(row.sessionId),
+                        unread: row.lamp === "done",
                         x: event.clientX,
                         y: event.clientY
                       });
@@ -18332,6 +18383,7 @@ function SidebarQueue() {
                         sessionId: row.sessionId,
                         title: row.title,
                         pinned: isPinnedSession(localPinSet, row.sessionId) || pinnedSessions.has(row.sessionId),
+                        unread: row.lamp === "done",
                         x: event.clientX,
                         y: event.clientY
                       });

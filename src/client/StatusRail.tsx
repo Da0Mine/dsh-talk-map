@@ -485,6 +485,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
           sessionId: entry.sessionId,
           title: entry.title,
           pinned: isPinnedSession(localPinSet, entry.sessionId) || props.pinned?.has(entry.sessionId) === true,
+          unread: entry.lamp === 'done',
           x: event.clientX,
           y: event.clientY,
         })

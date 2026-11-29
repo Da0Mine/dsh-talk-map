@@ -33,6 +33,10 @@ let historySnapshot: ReadonlyMap<string, number> = new Map()
 const interrupted = new Set<string>()
 /** Ids restored from storage: the first observation may clear them (see observe). */
 const hydrated = new Set<string>()
+/** Marks the user made by hand: they must win over the "main view counts as read" rule. */
+const manualUnread = new Set<string>()
+/** Ids the user marked as read while the Host still reports them unread: do not re-import. */
+const readOverride = new Set<string>()
 /** Set when the panel mounts; the first observation then re-establishes the baseline. */
 let needsBaseline = true
 /** Bumped every time the map panel mounts: marks carry the epoch they were made in. */
@@ -46,11 +50,15 @@ let lastViewer: string | undefined
 const viewedAt = new Map<string, number>()
 const markedView = new Map<string, number>()
 let snapshot: ReadonlySet<string> = new Set()
+let manualSnapshot: ReadonlySet<string> = new Set()
+let forcedReadSnapshot: ReadonlySet<string> = new Set()
 let interruptedSnapshot: ReadonlySet<string> = new Set()
 const listenerSet = new Set<() => void>()
 
 function publish(): void {
   snapshot = new Set(finished)
+  manualSnapshot = new Set(manualUnread)
+  forcedReadSnapshot = new Set(readOverride)
   historySnapshot = new Map(history)
   interruptedSnapshot = new Set(interrupted)
   for (const listener of listenerSet) listener()
@@ -100,6 +108,18 @@ export const sessionActivity = {
     listenerSet.add(listener)
     return () => { listenerSet.delete(listener) }
   },
+  /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
+  forcedReadSnapshot(): ReadonlySet<string> {
+    return forcedReadSnapshot
+  },
+  /** Subscribable view of the hand-made marks (the rails pass it to lampOf). */
+  manualSnapshot(): ReadonlySet<string> {
+    return manualSnapshot
+  },
+  /** True only for marks the user made from the menu (not host-derived lamps). */
+  isManualUnread(sessionId: string): boolean {
+    return manualUnread.has(sessionId)
+  },
   isFinished(sessionId: string): boolean {
     return finished.has(sessionId)
   },
@@ -146,6 +166,7 @@ export const sessionActivity = {
       const wasRunning = lastRunning.get(sessionId)
       lastRunning.set(sessionId, running)
       if (running || blocked) {
+        readOverride.delete(sessionId)
         // A new run (or a question) supersedes both marks.
         if (finished.delete(sessionId)) changed = true
         if (interrupted.delete(sessionId)) changed = true
@@ -185,10 +206,11 @@ export const sessionActivity = {
       const unread = fact?.completionUnread
       const previousUnread = lastUnread.get(sessionId)
       if (typeof unread === 'boolean') lastUnread.set(sessionId, unread)
+      if (unread === false) readOverride.delete(sessionId)
       // The shell flags a completion as unread whenever the session was not on screen — that
       // mark is NOT persisted by the host, so a restart lost every lamp for sessions the user
       // had not opened yet. Import it into our own store so it survives.
-      if (unread === true && !finished.has(sessionId)) {
+      if (unread === true && !finished.has(sessionId) && !readOverride.has(sessionId)) {
         finished.add(sessionId)
         markedEpoch.set(sessionId, panelEpoch)
         changed = true
@@ -201,6 +223,7 @@ export const sessionActivity = {
           && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch
         if (readElsewhere || cameBackToIt || shownAgain) {
           finished.delete(sessionId)
+          manualUnread.delete(sessionId)
           markedEpoch.delete(sessionId)
           markedView.delete(sessionId)
           changed = true
@@ -218,6 +241,7 @@ export const sessionActivity = {
    */
   markFinished(sessionId: string): void {
     hydrated.delete(sessionId)
+    manualUnread.add(sessionId)
     // "Unread" also means "not read yet": drop the read record, otherwise the queue keeps hiding
     // the row (it skips a done lamp for sessions that were already opened) and the mark looks
     // like it did nothing.
@@ -250,10 +274,14 @@ export const sessionActivity = {
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId: string): void {
     readArchive.mark(sessionId)
+    readOverride.add(sessionId)
     hydrated.delete(sessionId)
+    const hadOverride = !readOverride.has(sessionId)
+    readOverride.add(sessionId)
     const removedFinished = finished.delete(sessionId)
+    manualUnread.delete(sessionId)
     const removedInterrupted = interrupted.delete(sessionId)
-    if (removedFinished || removedInterrupted) {
+    if (removedFinished || removedInterrupted || hadOverride) {
       persist()
       publish()
     }
@@ -263,6 +291,7 @@ export const sessionActivity = {
     if (finished.has(sessionId)) readArchive.mark(sessionId)
     lastRunning.delete(sessionId)
     hydrated.delete(sessionId)
+    manualUnread.delete(sessionId)
     const removed = finished.delete(sessionId) || interrupted.delete(sessionId)
     if (removed) {
       persist()

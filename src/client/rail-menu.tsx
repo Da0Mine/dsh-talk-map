@@ -26,6 +26,8 @@ export interface RailMenuTarget {
   /** Viewport position of the click. */
   x: number
   y: number
+  /** The row this menu was opened on currently shows the 待查看 lamp. */
+  unread?: boolean
 }
 
 export interface RailCardMenuProps {
@@ -39,6 +41,10 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
   const [rename, setRename] = useState(false)
   const [renameValue, setRenameValue] = useState(props.target.title)
   const [busy, setBusy] = useState(false)
+  /** The target is already waiting to be reviewed: the menu offers "mark as read" instead.
+   *  Subscribed, not read once — the menu component is reused between opens, so a plain const froze
+   *  the label at whatever the first open saw. */
+  const unreadNow = props.target.unread === true
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const flash = (text: string): void => {
@@ -189,15 +195,20 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
     {
       key: 'unread',
       icon: 'unread',
-      label: t('menu.markUnread'),
+      // One item, two directions: a card that already waits for review offers the opposite.
+      label: unreadNow ? t('menu.markRead') : t('menu.markUnread'),
       onPick: () => {
-    const target = props.target.sessionId
-    sessionActivity.markFinished(target)
-    // Diagnostic wording: tells whether the click reached the store at all.
-    flash(`${sessionActivity.isFinished(target) ? '已标为未读' : '标记未生效'} · ${target.slice(0, 6)}`)
-    props.onChanged?.()
-    props.onClose()
-  },
+        const target = props.target.sessionId
+        if (unreadNow) {
+          sessionActivity.acknowledge(target)
+          flash(t('menu.markAllReadDone'))
+        } else {
+          sessionActivity.markFinished(target)
+          flash(sessionActivity.isFinished(target) ? t('menu.markedUnread') : t('menu.markFailed'))
+        }
+        props.onChanged?.()
+        props.onClose()
+      },
     },
     { key: 'rename', icon: 'rename', label: t('menu.rename'), onPick: () => { setRename(true) } },
     { key: 'digest', icon: 'digest', label: t('menu.viewDigest'), onPick: openDigest },

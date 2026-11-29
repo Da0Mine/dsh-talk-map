@@ -195,6 +195,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // "Ran to completion while the map was up" — the map's own projection, because
   // the shell keeps the session you came from as the main view (see the module).
   const finishedById = useSyncExternalStore(sessionActivity.subscribe, sessionActivity.getSnapshot)
+  const forcedReadIds = useSyncExternalStore(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot)
   // Runs cut off by closing the app ("已中断"): persisted, so a restart still
   // tells you which conversations did not finish cleanly.
   const interruptedById = useSyncExternalStore(sessionActivity.subscribe, sessionActivity.getInterrupted)
@@ -1072,6 +1073,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     if (status?.running === true || summary?.running === true) return 'running'
     // Either the shell noticed it (the session was not on screen) or the map did
     // (the session you came from stays "main view", so the shell stays quiet).
+    if (forcedReadIds.has(sessionId)) return undefined
     if (status?.completionUnread === true || finishedById.has(sessionId)) return 'done'
     return undefined
   }
@@ -2505,15 +2507,17 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
           togglePin(cardId)
         },
       })
-      // Mark it unread by hand: exactly the "finished, nobody looked" state the
-      // map computes on its own, cleared the same way (open the conversation).
+      // One item, two directions: a card already waiting for review offers the opposite action.
+      const unreadNow = card !== undefined && glowOf(card.sessionId) === 'done'
       items.push({
         key: 'unread',
         icon: 'unread',
-        label: t('menu.markUnread'),
+        label: unreadNow ? t('menu.markRead') : t('menu.markUnread'),
         onPick: () => {
           close()
-          if (card !== undefined) sessionActivity.markFinished(card.sessionId)
+          if (card === undefined) return
+          if (unreadNow) sessionActivity.acknowledge(card.sessionId)
+          else sessionActivity.markFinished(card.sessionId)
         },
       })
       items.push({
