@@ -42,6 +42,7 @@ const markedEpoch = new Map<string, number>()
 const lastUnread = new Map<string, boolean | undefined>()
 /** Monotonic "this conversation was shown" counter, plus the counter of its last unread mark. */
 let viewSeq = 0
+let lastViewer: string | undefined
 const viewedAt = new Map<string, number>()
 const markedView = new Map<string, number>()
 let snapshot: ReadonlySet<string> = new Set()
@@ -222,6 +223,7 @@ export const sessionActivity = {
     // released (see observe), which is the lazy behaviour the menu promises.
     markedEpoch.set(sessionId, panelEpoch)
     markedView.set(sessionId, viewSeq)
+    if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq)
     persist()
     publish()
   },
@@ -232,6 +234,10 @@ export const sessionActivity = {
    */
   markViewing(sessionId: string | undefined): void {
     if (sessionId === undefined) return
+    // Only an actual change of the conversation counts. The rails re-report the same id on many
+    // renders; bumping on every report released a freshly made mark within a frame.
+    if (sessionId === lastViewer) return
+    lastViewer = sessionId
     viewSeq += 1
     viewedAt.set(sessionId, viewSeq)
     // No publish(): nothing renders from this, and notifying every subscriber on each view
