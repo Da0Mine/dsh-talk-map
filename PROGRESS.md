@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.42`：找到「右键标记为待查看没反应」的真因——外侧 `rows` 里有一行 `if (lamp === done && opened.has(sessionId)) continue`：标记本身写进去了，但刚看过的会话在「已读集合」里，于是整行被跳过，界面没有任何变化。改法：`markFinished` 同时调用 `readArchive.forget(sessionId)`（标为未读即"还没读过"），清掉已读记录后该卡片立刻以「待查看」回到队列与最近任务。probe 150/150；`test/unread-lazy.test.mjs` 仍通过。
+
 - 2026-11-30 `0.8.41`：右键「标记为待查看」仍然无效，改为**让结果自己说话**：菜单的 toast 现在写成 `已标为未读 · <id前6位>` 或 `标记未生效 · <id前6位>`（调用 `markFinished` 之后立即读 `isFinished`）。三种可能一次分清：无 toast = 点击没进处理函数；「标记未生效」= 存储层拒了；「已标为未读」但卡片无变化 = 渲染/灯位那条链。probe 150/150。
 
 - 2026-11-30 `0.8.40`：修「右键标记为待查看没反应」。根因：`markViewing()` 每次调用都 `viewSeq += 1`，而两侧栏每个渲染都会重报同一会话 → 标记刚写入，下一次 observe 就命中 `shownAgain` 立刻释放。改法：`markViewing` 增加 `lastViewer` 去抖（同一会话重复上报直接 return），`markFinished` 把 `viewedAt` 对齐到当前序号。新增单测 `test/unread-lazy.test.mjs`：`afterMark=true`、同会话重复观察/上报后 `afterRepeat=true`、切走再切回 `afterReturn=false`，全部通过；probe 150/150。
