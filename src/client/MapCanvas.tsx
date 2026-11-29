@@ -1136,7 +1136,10 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   /** The conversation on screen right now: it is pinned to the top of the strip while viewed. */
   // "The conversation being viewed" is the one the shell keeps in the main view; currentSessionId()
   // is only set when the map was opened from a conversation, so it is the fallback.
-  const viewingSessionId = sessions.current ?? mainViewSessionId ?? currentSessionId() ?? lastOpenedSession()
+  // MUST be the same expression as the reticle below (currentSessionId() ?? mainViewSessionId):
+  // that signal demonstrably works — the corner brackets show up on the right card — while
+  // sessions.current turned out to be unreliable here and promoted the wrong session.
+  const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? sessions.current ?? lastOpenedSession()
   const promotedRecent = useMemo<StatusRailEntry | undefined>(() => {
     if (viewingSessionId === undefined) return undefined
     const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === viewingSessionId)

@@ -262,14 +262,23 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
   // Same rule as the map rail: main-view retention first, currentSessionId() as the fallback.
   const activeSession = useMemo(() => {
-    // The Host's own answer first, then the two weaker signals.
-    if (sessions.current !== undefined) return sessions.current
+    // Same order as the map rail's reticle: currentSessionId() first, main view second.
+    const direct = currentSessionId()
+    if (direct !== undefined) return direct
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId
     }
-    return currentSessionId() ?? lastOpenedSession()
+    return sessions.current ?? lastOpenedSession()
   }, [sessions])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
+  /** The viewed conversation floats to the front of whichever section it belongs to. */
+  const rowsWithViewing = useMemo(() => {
+    if (activeSession === undefined) return rows
+    const index = rows.findIndex(row => row.sessionId === activeSession)
+    if (index <= 0) return rows
+    return [rows[index]!, ...rows.slice(0, index), ...rows.slice(index + 1)]
+  }, [rows, activeSession])
+
   const recentRows = useMemo(() => {
     const boardCards = Object.entries(canvasState.cards)
       .filter(([, card]) => (card as { boardId?: string }).boardId === 'inbox')
@@ -460,7 +469,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
             </div>
           )
         })}
-        {rows.map((row) => {
+        {rowsWithViewing.map((row) => {
           // Unsent text wins (it is what the card is about), otherwise the last message.
           const draftText = row.draftText
           const body = draftText !== undefined && draftText.trim() !== ''

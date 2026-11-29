@@ -195,6 +195,9 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   }, [recentIds.join('|')])
   // Order comes from the shared computation (last read first) — no surface-local list, which is
   // why the two rails used to disagree.
+  // A viewed conversation that carries a lamp lives in the queue above; putting it first there
+  // is the same "temporarily lift what I am looking at" rule applied to the other section.
+
   const recentEntriesOrdered = useMemo(() => [...(props.recent ?? [])], [props.recent])
   const pinnedRecentEntries = recentEntriesOrdered.filter(entry => isPinnedSession(localPinSet, entry.sessionId))
   const unpinnedRecentEntries = recentEntriesOrdered.filter(entry => !isPinnedSession(localPinSet, entry.sessionId))
@@ -297,6 +300,14 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
       manualIndex: manualIndex(entry.cardId),
     })))
   }, [order, props.entries])
+
+  const orderedWithViewing = useMemo(() => {
+    const viewing = props.currentSessionId
+    if (viewing === undefined) return ordered
+    const index = ordered.findIndex(entry => entry.sessionId === viewing)
+    if (index <= 0) return ordered
+    return [ordered[index]!, ...ordered.slice(0, index), ...ordered.slice(index + 1)]
+  }, [ordered, props.currentSessionId])
 
   // FLIP for status-driven moves; dragging has its own gap logic below.
   useLayoutEffect(() => {
@@ -512,7 +523,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
               {renderCard(entry, false, false, () => { if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId) })}
             </div>
           ))}
-          {ordered.map((entry, index) => {
+          {orderedWithViewing.map((entry, index) => {
             const dragging = drag !== null && drag.cardId === entry.cardId
             // Cards between the old and the new index slide one row out of the way; the
             // picked card's own slot stays in flow (hidden) so the column keeps its height.
