@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.41`：右键「标记为待查看」仍然无效，改为**让结果自己说话**：菜单的 toast 现在写成 `已标为未读 · <id前6位>` 或 `标记未生效 · <id前6位>`（调用 `markFinished` 之后立即读 `isFinished`）。三种可能一次分清：无 toast = 点击没进处理函数；「标记未生效」= 存储层拒了；「已标为未读」但卡片无变化 = 渲染/灯位那条链。probe 150/150。
+
 - 2026-11-30 `0.8.40`：修「右键标记为待查看没反应」。根因：`markViewing()` 每次调用都 `viewSeq += 1`，而两侧栏每个渲染都会重报同一会话 → 标记刚写入，下一次 observe 就命中 `shownAgain` 立刻释放。改法：`markViewing` 增加 `lastViewer` 去抖（同一会话重复上报直接 return），`markFinished` 把 `viewedAt` 对齐到当前序号。新增单测 `test/unread-lazy.test.mjs`：`afterMark=true`、同会话重复观察/上报后 `afterRepeat=true`、切走再切回 `afterReturn=false`，全部通过；probe 150/150。
 
 - 2026-11-30 `0.8.39`：右键「标记为待查看」对**正在查看的会话**也生效，并引入懒释放：`session-activity` 新增 `markViewing(id)`（两侧栏分别在 `viewingSessionId` / `activeSession` 变化时上报）+ 模块级 `viewSeq / viewedAt / markedView`；`markFinished` 记录标记时的视角序号，`observe` 中新增第三条释放规则 `shownAgain = viewedAt > markedView`——即"切换走再切回来"或"开一次地图再退出"都算重新看过，标记随之释放；`readElsewhere`（宿主 completionUnread true→false）与 `cameBackToIt`（地图 epoch）两条旧规则保留。坑：`markViewing` 里调 `publish()` 会让两侧栏重渲染成环（卡片一个都不渲染），已去掉。probe 150/150。

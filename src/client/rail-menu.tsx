@@ -190,7 +190,14 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
       key: 'unread',
       icon: 'unread',
       label: t('menu.markUnread'),
-      onPick: () => { sessionActivity.markFinished(props.target.sessionId); flash('已标为未读'); props.onChanged?.(); props.onClose() },
+      onPick: () => {
+    const target = props.target.sessionId
+    sessionActivity.markFinished(target)
+    // Diagnostic wording: tells whether the click reached the store at all.
+    flash(`${sessionActivity.isFinished(target) ? '已标为未读' : '标记未生效'} · ${target.slice(0, 6)}`)
+    props.onChanged?.()
+    props.onClose()
+  },
     },
     { key: 'rename', icon: 'rename', label: t('menu.rename'), onPick: () => { setRename(true) } },
     { key: 'digest', icon: 'digest', label: t('menu.viewDigest'), onPick: openDigest },
