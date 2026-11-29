@@ -1172,7 +1172,17 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
-  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent])
+    // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
+    // the queue already shows. This is what makes the two lists identical instead of merely similar.
+    sessionIds: sessions.ids,
+    isHidden: sessionId => {
+      const summary = sessions.byId[sessionId]
+      if (summary === undefined) return false
+      if (summary.origin === 'subagent') return true
+      if (summary.blank === true) return true
+      return archivedSessionIds.has(sessionId)
+    },
+  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent, archivedSessionIds])
 
   /** Bring one card into view and select it (a double click on a rail row). */
   const focusCard = useCallback((cardId: string) => {

@@ -272,29 +272,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     const boardCards = Object.entries(canvasState.cards)
       .filter(([, card]) => (card as { boardId?: string }).boardId === 'inbox')
       .map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }))
-    // Cards are created by the map's auto-sync, so a session that finished while the map was
-    // closed has no card yet — which is why it vanished from this queue until the map was opened.
-    // Synthesize an entry straight from the finish history: clicking it opens the session anyway.
-    const onBoard = new Set(boardCards.map(card => card.sessionId))
-    const synthetic = [...finishHistory.keys()]
-      .filter(sessionId => !onBoard.has(sessionId))
-      // Only real sessions of the loaded list: subagent runs (dsh-mnemon spawns a lot of them,
-      // e.g. "Mnemon · Idle review") and sessions from other workspaces have no business in a
-      // user-facing queue — they were showing up as unexplained cards.
-      .filter(sessionId => {
-        const summary = sessions.byId[sessionId]
-        // A missing summary is normal right after a restart (the list only holds the current
-        // workspace): requiring it dropped most of the history and the list looked truncated.
-        if (summary !== undefined) {
-          if (summary.origin === 'subagent') return false
-          if (summary.blank === true) return false
-        }
-        if (archivedSessionIds.has(sessionId)) return false
-        return true
-      })
-      .map(sessionId => ({ cardId: sessionId, sessionId }))
     return computeRecentTasks({
-      cards: [...boardCards, ...synthetic],
+      cards: boardCards,
     listed: new Set(rows.map(row => row.sessionId)),
     history: finishHistory,
     readMarks,
@@ -350,15 +329,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recentIds.join('|')])
-  const recentRowsOrdered = useMemo(() => {
-    const byId = new Map(recentRows.map(row => [row.sessionId, row]))
-    const ordered = recentOrder.map(id => byId.get(id)).filter((row): row is (typeof recentRows)[number] => row !== undefined)
-    for (const row of recentRows) if (!recentOrder.includes(row.sessionId)) ordered.push(row)
-    const pinnedFirst = ordered.filter(row => isPinnedSession(localPinSet, row.sessionId))
-    const rest = ordered.filter(row => !isPinnedSession(localPinSet, row.sessionId))
-    return [...pinnedFirst, ...rest]
-  }, [recentRows, recentOrder, localPinSet])
-  // Pinned recent sessions behave like queue rows: they move above the strip.
+  // Shared order only (see the map rail).
+  const recentRowsOrdered = recentRows
   const pinnedExtraRows = useMemo(() => recentRowsOrdered
     .filter(row => isPinnedSession(localPinSet, row.sessionId))
     .map(row => ({
@@ -581,8 +553,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               {visibleRecentRows.map((row) => (
                 <div
                   key={'recent-' + row.sessionId}
-                  ref={element => { recentDrag.register(row.sessionId, element) }}
-                  onPointerDown={event => { recentDrag.begin(event, row.sessionId) }}
+                  
                   className={`${styles['card']} ${styles['statusRailCard']} ${styles['sidebarQueueCard']}`}
                   style={{
                     width: '100%',

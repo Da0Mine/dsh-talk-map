@@ -193,41 +193,11 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recentIds.join('|')])
-  const recentEntriesOrdered = useMemo(() => {
-    const byId = new Map((props.recent ?? []).map(entry => [entry.cardId, entry]))
-    const ordered = recentOrder.map(id => byId.get(id)).filter((entry): entry is StatusRailEntry => entry !== undefined)
-    // Anything the sync effect has not seen yet is BRAND NEW (just read): it belongs on top.
-    // Appending it to the end was why a freshly viewed task landed at the bottom.
-    const fresh = (props.recent ?? []).filter(entry => !recentOrder.includes(entry.cardId))
-    ordered.unshift(...fresh)
-    // Pinned first inside the strip, manual order preserved within each group.
-    const pinnedFirst = ordered.filter(entry => isPinnedSession(localPinSet, entry.sessionId))
-    const rest = ordered.filter(entry => !isPinnedSession(localPinSet, entry.sessionId))
-    return [...pinnedFirst, ...rest]
-  }, [props.recent, recentOrder, localPinSet])
-  // Pinned cards leave the「最近的任务」strip and float to the very top of the list.
+  // Order comes from the shared computation (last read first) — no surface-local list, which is
+  // why the two rails used to disagree.
+  const recentEntriesOrdered = useMemo(() => [...(props.recent ?? [])], [props.recent])
   const pinnedRecentEntries = recentEntriesOrdered.filter(entry => isPinnedSession(localPinSet, entry.sessionId))
   const unpinnedRecentEntries = recentEntriesOrdered.filter(entry => !isPinnedSession(localPinSet, entry.sessionId))
-  // Re-reading an old task must also lift it: compare the read marks and move whoever changed.
-  const lastReadAt = useRef<Map<string, number>>(new Map())
-  const readMarks = useSyncExternalStore(readArchive.subscribe, () => readArchive.get())
-  useEffect(() => {
-    const lifted: string[] = []
-    for (const [sessionId, at] of readMarks) {
-      if (lastReadAt.current.get(sessionId) !== at) lifted.push(sessionId)
-    }
-    lastReadAt.current = new Map(readMarks)
-    if (lifted.length === 0) return
-    setRecentOrder(current => {
-      const byCard = new Map((props.recent ?? []).map(entry => [entry.sessionId, entry.cardId]))
-      const moved = lifted
-        .map(sessionId => byCard.get(sessionId))
-        .filter((cardId): cardId is string => cardId !== undefined && current.includes(cardId))
-      if (moved.length === 0) return current
-      return [...moved, ...current.filter(cardId => !moved.includes(cardId))]
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readMarks])
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit)
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length
   const recentRenderedIds = recentEntriesOrdered.map(entry => entry.cardId)
@@ -539,7 +509,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
             : null}
           {pinnedRecentEntries.map(entry => (
             <div key={entry.cardId} className={styles[`statusRailSlot`] ?? undefined}>
-              {renderCard(entry, false, false, event => { recentDrag.begin(event, entry.cardId) }, () => { if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId) })}
+              {renderCard(entry, false, false, () => { if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId) })}
             </div>
           ))}
           {ordered.map((entry, index) => {
@@ -582,8 +552,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
                   return (
                     <div
                       key={entry.cardId}
-                      ref={element => { recentDrag.register(entry.cardId, element) }}
-                      className={styles['statusRailSlot']}
+                        className={styles['statusRailSlot']}
                       style={{
                         transform: `translateY(${dragging ? recentDrag.offsetY : recentDrag.shiftOf(entry.cardId) + recentDrag.flipOf(entry.cardId)}px)`,
                         transition: dragging || recentDrag.flipping ? 'none' : 'transform 150ms ease',

@@ -506,7 +506,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b828 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b829 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -707,7 +707,7 @@ var en = {
   "menu.noGroup": "Remove from group (free card)",
   "menu.open": "Open conversation",
   "menu.markUnread": "Mark as unread",
-  "global.searchPlaceholder": "b828 · Search cards on the map",
+  "global.searchPlaceholder": "b829 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1792,6 +1792,23 @@ function computeRecentTasks(input) {
       cardId: card.cardId,
       sessionId: card.sessionId,
       title: input.title(card.sessionId),
+      stamp: updatedAt ?? 0,
+      ...updatedAt !== void 0 ? { updatedAt } : {},
+      ...preview !== void 0 && preview !== "" ? { preview } : {}
+    });
+  }
+  const onBoard = new Set(rows.map((row) => row.sessionId));
+  for (const sessionId of input.sessionIds ?? []) {
+    if (onBoard.has(sessionId)) continue;
+    if (input.listed.has(sessionId)) continue;
+    if (!input.history.has(sessionId)) continue;
+    if (input.isHidden?.(sessionId) === true) continue;
+    const updatedAt = input.updatedAt(sessionId);
+    const preview = input.preview(sessionId);
+    rows.push({
+      cardId: sessionId,
+      sessionId,
+      title: input.title(sessionId),
       stamp: updatedAt ?? 0,
       ...updatedAt !== void 0 ? { updatedAt } : {},
       ...preview !== void 0 && preview !== "" ? { preview } : {}
@@ -14939,33 +14956,9 @@ function StatusRail(props) {
       return next.length === current.length && next.every((id2, index2) => id2 === current[index2]) ? current : next;
     });
   }, [recentIds.join("|")]);
-  const recentEntriesOrdered = (0, import_react13.useMemo)(() => {
-    const byId2 = new Map((props.recent ?? []).map((entry) => [entry.cardId, entry]));
-    const ordered2 = recentOrder.map((id2) => byId2.get(id2)).filter((entry) => entry !== void 0);
-    const fresh = (props.recent ?? []).filter((entry) => !recentOrder.includes(entry.cardId));
-    ordered2.unshift(...fresh);
-    const pinnedFirst = ordered2.filter((entry) => isPinnedSession(localPinSet, entry.sessionId));
-    const rest = ordered2.filter((entry) => !isPinnedSession(localPinSet, entry.sessionId));
-    return [...pinnedFirst, ...rest];
-  }, [props.recent, recentOrder, localPinSet]);
+  const recentEntriesOrdered = (0, import_react13.useMemo)(() => [...props.recent ?? []], [props.recent]);
   const pinnedRecentEntries = recentEntriesOrdered.filter((entry) => isPinnedSession(localPinSet, entry.sessionId));
   const unpinnedRecentEntries = recentEntriesOrdered.filter((entry) => !isPinnedSession(localPinSet, entry.sessionId));
-  const lastReadAt = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
-  const readMarks = (0, import_react13.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  (0, import_react13.useEffect)(() => {
-    const lifted = [];
-    for (const [sessionId, at] of readMarks) {
-      if (lastReadAt.current.get(sessionId) !== at) lifted.push(sessionId);
-    }
-    lastReadAt.current = new Map(readMarks);
-    if (lifted.length === 0) return;
-    setRecentOrder((current) => {
-      const byCard = new Map((props.recent ?? []).map((entry) => [entry.sessionId, entry.cardId]));
-      const moved = lifted.map((sessionId) => byCard.get(sessionId)).filter((cardId) => cardId !== void 0 && current.includes(cardId));
-      if (moved.length === 0) return current;
-      return [...moved, ...current.filter((cardId) => !moved.includes(cardId))];
-    });
-  }, [readMarks]);
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit);
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length;
   const recentRenderedIds = recentEntriesOrdered.map((entry) => entry.cardId);
@@ -15239,9 +15232,7 @@ function StatusRail(props) {
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailList"], role: "list", children: [
             ordered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["statusRailEmpty"], children: t("statusRail.empty") }) : null,
-            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, (event) => {
-              recentDrag.begin(event, entry.cardId);
-            }, () => {
+            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, () => {
               if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId);
             }) }, entry.cardId)),
             ordered.map((entry, index2) => {
@@ -15274,9 +15265,6 @@ function StatusRail(props) {
                 return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                   "div",
                   {
-                    ref: (element) => {
-                      recentDrag.register(entry.cardId, element);
-                    },
                     className: talk_map_default["statusRailSlot"],
                     style: {
                       transform: `translateY(${dragging ? recentDrag.offsetY : recentDrag.shiftOf(entry.cardId) + recentDrag.flipOf(entry.cardId)}px)`,
@@ -16163,8 +16151,18 @@ function CanvasInner(props) {
     updatedAt: (sessionId) => sessions.byId[sessionId]?.updatedAt,
     preview: (sessionId) => previews[sessionId],
     limit: MAX_RECENT_TASKS,
-    promoted: promotedRecent
-  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent]);
+    promoted: promotedRecent,
+    // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
+    // the queue already shows. This is what makes the two lists identical instead of merely similar.
+    sessionIds: sessions.ids,
+    isHidden: (sessionId) => {
+      const summary = sessions.byId[sessionId];
+      if (summary === void 0) return false;
+      if (summary.origin === "subagent") return true;
+      if (summary.blank === true) return true;
+      return archivedSessionIds.has(sessionId);
+    }
+  }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent, archivedSessionIds]);
   const focusCard = (0, import_react15.useCallback)((cardId) => {
     const slot = cardLayout[cardId];
     const card = visibleCards[cardId];
@@ -17936,18 +17934,8 @@ function SidebarQueue() {
   }, [sessions]);
   const recentRows = (0, import_react20.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));
-    const onBoard = new Set(boardCards.map((card) => card.sessionId));
-    const synthetic = [...finishHistory.keys()].filter((sessionId) => !onBoard.has(sessionId)).filter((sessionId) => {
-      const summary = sessions.byId[sessionId];
-      if (summary !== void 0) {
-        if (summary.origin === "subagent") return false;
-        if (summary.blank === true) return false;
-      }
-      if (archivedSessionIds.has(sessionId)) return false;
-      return true;
-    }).map((sessionId) => ({ cardId: sessionId, sessionId }));
     return computeRecentTasks({
-      cards: [...boardCards, ...synthetic],
+      cards: boardCards,
       listed: new Set(rows.map((row) => row.sessionId)),
       history: finishHistory,
       readMarks,
@@ -17994,14 +17982,7 @@ function SidebarQueue() {
       return next.length === current.length && next.every((id2, index2) => id2 === current[index2]) ? current : next;
     });
   }, [recentIds.join("|")]);
-  const recentRowsOrdered = (0, import_react20.useMemo)(() => {
-    const byId2 = new Map(recentRows.map((row) => [row.sessionId, row]));
-    const ordered = recentOrder.map((id2) => byId2.get(id2)).filter((row) => row !== void 0);
-    for (const row of recentRows) if (!recentOrder.includes(row.sessionId)) ordered.push(row);
-    const pinnedFirst = ordered.filter((row) => isPinnedSession(localPinSet, row.sessionId));
-    const rest = ordered.filter((row) => !isPinnedSession(localPinSet, row.sessionId));
-    return [...pinnedFirst, ...rest];
-  }, [recentRows, recentOrder, localPinSet]);
+  const recentRowsOrdered = recentRows;
   const pinnedExtraRows = (0, import_react20.useMemo)(() => recentRowsOrdered.filter((row) => isPinnedSession(localPinSet, row.sessionId)).map((row) => ({
     cardId: row.cardId,
     sessionId: row.sessionId,
@@ -18211,12 +18192,6 @@ function SidebarQueue() {
                 visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
                   "div",
                   {
-                    ref: (element) => {
-                      recentDrag.register(row.sessionId, element);
-                    },
-                    onPointerDown: (event) => {
-                      recentDrag.begin(event, row.sessionId);
-                    },
                     className: `${talk_map_default["card"]} ${talk_map_default["statusRailCard"]} ${talk_map_default["sidebarQueueCard"]}`,
                     style: {
                       width: "100%",

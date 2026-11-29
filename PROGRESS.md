@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-29 `0.8.29`：**把两侧列表做成同一份计算结果**。0.8.28 只统一了"手动顺序"（`shared-order.v1`），但两侧仍有三处不同：① 最近区各自维护 `recentOrder` 本地手动顺序；② 条目集合不同（内侧只看板卡片，外侧额外合成"已完成但没卡片"的会话）；③ 外侧合成条目还带自己的过滤。改法：合成逻辑下沉进 `computeRecentTasks`（新增 `sessionIds` / `isHidden` 参数），两侧传入**完全相同的输入**（`sessions.ids` + 同一套 subagent/blank/archived 谓词）；最近区顺序改为完全由共享计算决定（最后看完优先），移除两侧最近区的拖拽改序（拖动只作用于上方队列）。`openRailCard` 对合成条目回退成按 sessionId 打开。probe 150/150。
+
 - 2026-11-29 `0.8.28`：① **两侧栏共用一份排序配置**：新增 `src/client/shared-order.ts`（`dsh.talk-map.order.v1`，`get/subscribe/set/update`，`useSyncExternalStore` 快照按引用比较）。此前内侧持久化 `status-rail.order.v1`、外侧只是内存数组（重启即失），所以两边顺序天然不同且重启后错乱；现在都读写同一份。② **查看中会话置顶没生效**的原因：判定用的是 `currentSessionId()`，它只在"从某个对话进入地图"时有值；改为优先 `mainViewSessionId`（宿主 `retainedBy.mainView > 0`），`currentSessionId()` 作兜底，两侧栏一致。probe 150/150。
 
 - 2026-11-29 `0.8.27`：① **正在查看的会话临时置顶**：`recent-tasks.ts` 新增 `promoted` 输入（当前会话的条目），只要它不在上方队列里（无灯/无草稿）就排到最近任务第一位；它本身不在历史里也会临时出现，切换会话后自动回到原位或消失。内侧栏用 `currentSessionId() ?? mainViewSessionId`，外侧栏用 `currentSessionId()`。② **滚动到最近任务时栏头改名**：两侧栏头改为 `position: sticky`，并监听滚动容器，当最近任务标题滚到顶时栏头文字从「队列中的任务」切成「最近的任务」，计数同步切换。实测（强制把面板压到 320px 制造滚动）：滚到底后栏头读到 `最近的任务`。probe 150/150。

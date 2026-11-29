@@ -38,6 +38,12 @@ export interface RecentTaskInput {
    * (or disappears) as soon as another conversation is selected.
    */
   promoted?: RecentTaskEntry | undefined
+  /**
+   * Predicates used to synthesize entries for finished sessions that have no board card yet
+   * (the map creates cards lazily). Both surfaces pass the same ones, so the two lists match.
+   */
+  sessionIds?: readonly string[]
+  isHidden?: (sessionId: string) => boolean
 }
 
 export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
@@ -56,6 +62,25 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
       ...(preview !== undefined && preview !== '' ? { preview } : {}),
     })
   }
+  // Finished sessions without a card: synthesized so the rail and the queue agree.
+  const onBoard = new Set(rows.map(row => row.sessionId))
+  for (const sessionId of input.sessionIds ?? []) {
+    if (onBoard.has(sessionId)) continue
+    if (input.listed.has(sessionId)) continue
+    if (!input.history.has(sessionId)) continue
+    if (input.isHidden?.(sessionId) === true) continue
+    const updatedAt = input.updatedAt(sessionId)
+    const preview = input.preview(sessionId)
+    rows.push({
+      cardId: sessionId,
+      sessionId,
+      title: input.title(sessionId),
+      stamp: updatedAt ?? 0,
+      ...(updatedAt !== undefined ? { updatedAt } : {}),
+      ...(preview !== undefined && preview !== '' ? { preview } : {}),
+    })
+  }
+
   const seenAt = (sessionId: string): number =>
     input.readMarks.get(sessionId) ?? input.history.get(sessionId) ?? 0
   rows.sort((a, b) => seenAt(b.sessionId) - seenAt(a.sessionId))
