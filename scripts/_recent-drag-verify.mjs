@@ -41,6 +41,8 @@ if (boxes.length >= 2) {
   await page.mouse.up()
   await page.waitForTimeout(400)
 }
+const storedOrder = await page.evaluate(() => localStorage.getItem('dsh.talk-map.order.v1'))
 const after = await recentTitles()
+console.log('storedOrder =', storedOrder)
 console.log(JSON.stringify({ before, dragPath, after, changed: JSON.stringify(before)!==JSON.stringify(after), errs }, null, 1))
 await page.close(); await browser.close(); child.kill()

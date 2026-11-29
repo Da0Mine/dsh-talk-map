@@ -12,6 +12,7 @@
  * Interaction: right/middle-drag pans, plain right-click opens the context
  * menu, left-drag box-selects on the pane and drags nodes.
  */
+import { sharedOrder } from './shared-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -1160,6 +1161,12 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     }
   }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews])
 
+  // Publish the resolved viewer to the module so the sidebar queue (where the map is closed and
+  // the Host's own signal is stale) promotes the very same conversation.
+  useEffect(() => {
+    if (viewingSessionId !== undefined) rememberOpenedSession(viewingSessionId)
+  }, [viewingSessionId])
+
   const recentEntries = useMemo<StatusRailEntry[]>(() => computeRecentTasks({
     cards: Object.entries(visibleCards)
       .filter(([, card]) => card.boardId === INBOX_BOARD_ID)
@@ -1175,6 +1182,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
+    manualOrder: [...sharedOrder.get()],
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,

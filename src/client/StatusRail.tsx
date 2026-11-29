@@ -172,18 +172,20 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
   /** Shared order stores SESSION ids (the sidebar queue always did); the rail drags by card id. */
   const sharedOrderIds = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  /** Both sections share the order, so the maps must cover queue AND recent entries. */
+  const allEntries = useMemo(() => [...props.entries, ...(props.recent ?? [])], [props.entries, props.recent])
   const order = useMemo(() => {
-    const bySession = new Map(props.entries.map(entry => [entry.sessionId, entry.cardId]))
+    const bySession = new Map(allEntries.map(entry => [entry.sessionId, entry.cardId]))
     const cards: string[] = []
     for (const sessionId of sharedOrderIds) {
       const cardId = bySession.get(sessionId)
       if (cardId !== undefined) cards.push(cardId)
     }
     return cards
-  }, [sharedOrderIds, props.entries])
+  }, [sharedOrderIds, allEntries])
   const sessionOfCard = useMemo(
-    () => new Map(props.entries.map(entry => [entry.cardId, entry.sessionId])),
-    [props.entries],
+    () => new Map(allEntries.map(entry => [entry.cardId, entry.sessionId])),
+    [allEntries],
   )
   /** Writes are converted back to session ids so both surfaces share one vocabulary. */
   const writeSharedOrder = (next: readonly string[]): void => {

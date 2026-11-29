@@ -316,6 +316,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     updatedAt: sessionId => sessions.byId[sessionId]?.updatedAt,
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
+    manualOrder: [...queueOrder],
   }).map(entry => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...(entry.updatedAt !== undefined ? { updatedAt: entry.updatedAt } : {}) }))
   }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession])
   // Same pager as the map rail: at the bottom, one more wheel tick loads five more.
@@ -587,7 +588,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               {visibleRecentRows.map((row) => (
                 <div
                   key={'recent-' + row.sessionId}
-                  
                   className={`${styles['card']} ${styles['statusRailCard']} ${styles['sidebarQueueCard']}`}
                   style={{
                     width: '100%',
@@ -626,6 +626,10 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                     ? <span className={styles['cardReticle']} aria-hidden="true"><i /><i /><i /><i /></span>
                     : null}
                   <div className={styles['cardTop']}>
+                    {/* recentViewingChip */}
+                    {activeSession !== undefined && row.sessionId === activeSession
+                      ? <span className={styles['statusRailViewing']}>{t('statusRail.viewing')}</span>
+                      : null}
                     <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
         <span className={styles['cardTitle']}>{row.title}</span>
