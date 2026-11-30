@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.63`：① **留出余地**：0.8.62 把侧边距压到 4px，卡片圆角在面板圆角处溢出；现改左右各 12px，面板 = 卡 250 + 24 + 1px 右边线 = **275**（`--rail-pad: 12px`，`--rail-w` 里补 `+1px` 容纳展开时的右边线）。实测：面板 275 / 槽位 250 / 卡片 250，不再溢出。② **描边只留右侧**：去掉整圈 `outline`（之前连顶边、左边都描了），改为 `border-right: 1px solid rgba(255,255,255,.28)` + `box-shadow: 12px 0 28px -10px rgba(255,255,255,.24)`——正 x 偏移加负 spread，光晕只在与地图接壤的那一侧；`railEdgeGlow` 900ms 缓慢亮起，收起时无边框无光晕。probe 151/151。
+
 - 2026-11-30 `0.8.62`：① 再收窄：列表内边距 10 → 4、`--rail-pad` → 4，面板 270 → **258**（恰好卡 250 + 8）；`.statusRailCard` 加 `flex: none` 防止被 flex 压窄（之前面板变窄时卡片被挤到 238）。② **卡片比例与地图卡一致**：删掉 `.statusRailCard` 的 `min-height: 84px` 覆盖，沿用 `.card` 的 224×104 基准；实测卡片 250×126，与地图 100% 缩放下同尺寸。③ **展开时的白光描边**：`.statusRail[data-open="1"] .statusRailPanel` 加 `outline: 1px solid rgba(255,255,255,0.3)` + `animation: railEdgeGlow 900ms cubic-bezier(.22,.61,.36,1) both`（从 0.06 内描边/无外发光 缓慢过渡到 0.34 内描边 + 22px/52px 白色光晕），收起状态不带动画也不发光。probe 151/151。
 
 - 2026-11-30 `0.8.61`：按用户要求**不改卡片比例**，改为收窄侧栏。撤销 0.8.60 的「卡片填满槽位」，` .statusRailCard` 恢复 `width: var(--rail-card-w)`；`.statusRailSlot` 改 `display:flex; justify-content:center`，多余宽度两侧平分（不再贴左）；面板宽度公式去掉多余的 `+38px`：`--rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2)`。实测：面板 308 → **270**，列表内边距 10，槽位 250，卡片 250（自然宽度，未拉伸、无裁切）。毛玻璃保持不变（68% 半透明 + `blur(14px) saturate(1.15)`）。probe 151/151。

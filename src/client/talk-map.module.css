@@ -2227,12 +2227,13 @@
   z-index: 6;
   pointer-events: none;
   --rail-card-w: 224px;
-  --rail-pad: 4px;
+  --rail-pad: 12px;
   /* .card is content-box: 224 content + 13px padding each side paints 250 wide. */
   --rail-card-outer: calc(var(--rail-card-w) + 26px);
   /* +2px: the card's own 1px border on each side must not be clipped */
   /* Exactly card + list padding: the previous +38px is what made cards sit off-centre. */
-  --rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2);
+  /* +1px: the open-state right edge line lives inside the panel's width. */
+  --rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2 + 1px);
 }
 
 .statusRailPanel {
@@ -2729,26 +2730,21 @@
 }
 
 /* Open: a white edge glow eases in slowly so the rail separates from the canvas behind it. */
+/* Only the edge that meets the canvas is lit: a right-side hairline plus a right-only halo. */
 .statusRail[data-open="1"] .statusRailPanel {
-  /* A real edge line plus a soft halo: the frosted panel alone did not separate from the canvas. */
-  outline: 1px solid rgba(255, 255, 255, 0.3);
-  outline-offset: -1px;
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
   animation: railEdgeGlow 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @keyframes railEdgeGlow {
   from {
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-      0 0 0 rgba(255, 255, 255, 0);
-    outline-color: rgba(255, 255, 255, 0);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+    border-right-color: rgba(255, 255, 255, 0.1);
   }
   to {
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-      0 0 22px rgba(255, 255, 255, 0.22),
-      0 0 52px rgba(255, 255, 255, 0.12);
-    outline-color: rgba(255, 255, 255, 0.3);
+    /* Positive x-offset with a negative spread keeps the glow on the right edge only. */
+    box-shadow: 12px 0 28px -10px rgba(255, 255, 255, 0.24);
+    border-right-color: rgba(255, 255, 255, 0.32);
   }
 }
 
@@ -2768,8 +2764,8 @@
 
 .statusRailList {
   overflow: visible;
-  /* 4px: the rail is card-width only, so the side padding is what sets its total width. */
-  padding: 10px 4px 12px;
+  /* Card + 12px gutters: at 4px the cards' rounded corners poked out of the panel's own radius. */
+  padding: 10px 12px 12px;
 }
 
 /* Empty state inside the sidebar queue board (it used to unmount instead). */
