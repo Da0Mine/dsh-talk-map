@@ -2231,7 +2231,8 @@
   /* .card is content-box: 224 content + 13px padding each side paints 250 wide. */
   --rail-card-outer: calc(var(--rail-card-w) + 26px);
   /* +2px: the card's own 1px border on each side must not be clipped */
-  --rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2 + 38px);
+  /* Exactly card + list padding: the previous +38px is what made cards sit off-centre. */
+  --rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2);
 }
 
 .statusRailPanel {
@@ -2303,8 +2304,11 @@
 
 .statusRailSlot {
   position: relative;
+  /* Cards keep their own width; any surplus is split evenly so they never hug the left edge. */
   width: 100%;
   box-sizing: border-box;
+  display: flex;
+  justify-content: center;
 }
 
 .statusRailSlot[draggable="true"] {
@@ -2317,11 +2321,7 @@
 
 /* A rail card is a board card: same width, same faces, same lamp. */
 .statusRailCard {
-  /* Fill the slot instead of a fixed width: the fixed value left a gap on the right when the rail
-     was wider and got clipped when it was narrower. */
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
+  width: var(--rail-card-w);
   min-height: 84px;
   cursor: grab;
   transition: transform 120ms ease, box-shadow 120ms ease;
