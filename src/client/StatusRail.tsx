@@ -13,7 +13,6 @@
  */
 import { sharedOrder } from './shared-order.ts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { installLiquidGlass } from './liquid-glass.ts'
 import { readArchive } from './read-archive.ts'
 import { PinMark } from './PinMark.tsx'
 import { isPinnedSession, localPins } from './pins.ts'
@@ -150,25 +149,8 @@ function writeOrder(order: readonly string[]): void {
 export function StatusRail(props: StatusRailProps): React.JSX.Element {
   const open = useSyncExternalStore(subscribeOpen, openSnapshot, openSnapshot)
 
-  // Real refraction on the panel: the backdrop is bent along the bezel by an SVG
-  // displacement filter (ported from EchoMusic's echo-liquid-glass).
-  useEffect(() => {
-    const element = panelRef.current
-    if (element === null) return undefined
-    // Plugin defaults are thickness 100 / bezel 40 / ior 2.5 / specular 0.5. Widened here:
-    // a thicker slab and a 60px bezel push the bent band further into the surface.
-    return installLiquidGlass(element, { thickness: 160, bezelWidth: 60, ior: 2.6, specularOpacity: 0.6, scale: 96 })
-  }, [])
-
-  // The handle runs the plugin's own recipe with the panel's values — no blur, no fill.
-  useEffect(() => {
-    const element = tabRef.current
-    if (element === null) return undefined
-    return installLiquidGlass(element)
-  }, [])
-
-
-
+  // The panel is a plain solid surface on purpose: the SVG displacement filter that used to sit
+  // here ("liquid glass") cost a full backdrop pass every frame for an effect that was hard to see.
 
   /** Shared order stores SESSION ids (the sidebar queue always did); the rail drags by card id. */
   const sharedOrderIds = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
