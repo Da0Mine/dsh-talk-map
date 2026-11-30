@@ -27,6 +27,8 @@ const info = await page.evaluate(() => ({
   footer: document.querySelectorAll('[class*="tm_sidebarEntry"],[data-harness-footer] *').length,
   footerHtml: (document.querySelector('[data-harness-footer]')?.innerHTML ?? '').slice(0, 400),
   wrap: document.querySelectorAll('[class*="toggleWrap"]').length,
+  toggleButtons: [...document.querySelectorAll('[data-harness-footer] button')].map(n => (n.textContent ?? '').trim().slice(0, 12)),
+  footerRect: (() => { const el = document.querySelector('[data-harness-footer]'); if (el === null) return null; const r = el.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width) } })(),
 }))
 console.log(JSON.stringify({ info, errs }, null, 1))
 await page.close()

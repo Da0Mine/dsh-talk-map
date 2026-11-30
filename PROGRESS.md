@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.58`：① **修 0.8.57 引入的"侧栏与跳转按钮一起消失"**：0.8.57 让 `hydrate()` 在清理子代理后直接 `persist()` —— 那是在**模块求值阶段**写 localStorage，宿主早期启动时抛错会让整个插件条目激活失败，于是队列、地图按钮、设置页全部不见。改为：`hydrate` 不再写盘（下一次真实变更时才存），整个调用包 `try/catch`，坏存储也绝不阻止插件激活。② **地图内层侧栏去液态玻璃**（用户要求）：`.statusRailPanel` 去掉 `backdrop-filter: blur(10px)`、背景改纯色 `var(--dsw-alias-bg-elevated)`；收起拉手同样纯色；粘性栏头去掉半透明+模糊。仅保留两处对话框遮罩的 `blur(2px)`（一次性遮罩，不常驻）。probe 151/151、两个单测通过、离线 `?queue=1` 队列与「对话地图」按钮均正常渲染（errs 为空）。
+
 - 2026-11-30 `0.8.57`：① **恢复"切回即读"语义**：0.8.51 为了让"边看边标记"留得住，把 `cameBackToIt` 一并关了，结果切走再切回来也清不掉标记。现在用"标记时的观看者"区分两种情形——`markFinished` 记下 `markedViewer`，`markViewing` 只在**切回该会话**（`markedViewer === id` 且不是重复上报）时释放；地图关闭、无观看者时打的标记不受影响。② **清理子代理历史**：`isSubagentId()`（`mnemon-run` / `subagent-` 前缀）在 `hydrate()` 与 `persistUnsafe()` 两处剔除，启动时若清理过会立刻回写；`finished` 从 500+ 条回落到真实会话量，配额压力解除。单测更新：`afterSwitchBack=false`（切回应释放）、`afterForget=true`、`afterHostFlip=true`；probe 151/151。
 
 - 2026-11-30 `0.8.56`：清理 —— 移除「调试」按钮与调试面板（`DebugPanel.tsx` 已入回收区 batch `20261130T091945600Z-bcce`），保留轻量 `debug-log.ts`（仅内存环形缓冲，供 `session-activity` 的释放路径打点）。`probe 151/151`、`unread-mainview` / `unread-lazy` 单测通过。**「标为未读」问题的完整根因链见 `## 坑与未决

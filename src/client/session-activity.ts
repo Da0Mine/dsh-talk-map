@@ -171,10 +171,18 @@ function hydrate(): void {
   // The snapshots — not the sets — are what the components read, so publish them
   // or the restored marks stay invisible until something else changes.
   publish()
-  if (cleaned) persist()
+  // Deliberately no persist() here: writing storage during module evaluation can throw in the
+  // host's early boot and take the whole plugin entry down with it. The next real mutation saves,
+  // and persistUnsafe() prunes the same ids anyway.
+  if (cleaned) debugLog('cleaned subagent leftovers (unsaved)')
 }
 
-hydrate()
+try {
+  hydrate()
+} catch (error) {
+  // Never let a broken stored state stop the plugin from activating.
+  debugLog('hydrate failed: ' + String(error).slice(0, 120))
+}
 
 export const sessionActivity = {
   /** Sessions the map believes "finished, unread" (drives the green lamp). */
