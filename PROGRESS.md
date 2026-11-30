@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.46`：**终于验证到外侧栏**。① 先解决"没法验证"：`SidebarQueue` 只由 `MapToggleButton` 在 `wide` 时挂载，而 `wide` 只由宿主传入，离线 harness 永远拿不到 → 加测试钩子 `?queue=1` 强制宽侧栏，外侧队列从此可离线挂载（`scripts/_queue-harness-check.mjs` 显示 8 个节点、3 张卡）。② 由此抓出两个真 bug：(a) 真正的 `lampOf` 在 `SidebarQueue.tsx` 里，只有 5 个参数，前几版我改的是 `recent-tasks.ts` 里的同名/不存在函数——所以 `manualUnread`/`forcedRead` 从来没生效；(b) `acknowledge` 里 `readOverride.add` 写在 `hadOverride` 计算之前 → `hadOverride` 恒 false，且宿主侧 unread 时 `finished.delete` 返回 false → **不 publish**，UI 永远不更新。两处已修：`lampOf` 加 `manual`/`forcedRead` 两参并参与判定；`acknowledge` 先算 `hadOverride` 再改集合。③ 实测（无头 Edge，外侧队列）：待查看行右键标为未读 → 该行 `Done` 消失、`done 1 → 0`、存储 `finished` 清空。probe 151/151。
+
 - 2026-11-30 `0.8.45`：① 撤掉 0.8.44 在最近任务行新加的「待查看」图标（用户反馈重复、多余），并删除两侧的 `isDone` 输入，避免内侧 renderCard 重复画灯。② 保证可见性：手动标记的会话现在**直接注入队列行**（`for (const sessionId of manualUnread)`，跳过 `lampOf` 的 isMain 规则与「已打开」过滤）——之前即使存储写成功，外侧那一行走不到渲染。③ 无头 Edge 复测：无灯卡 → 标为未读 → `chip=done` 且存储含该 id；再点一次 → `chip=null`、存储清空。probe 151/151。
 
 - 2026-11-30 `0.8.44`：① 菜单名称按用户要求回退成「标为未读」（含 toast「已标为未读」），不再随状态改名；方向改为**点击时判定**（`glowOf(card.sessionId) === done` 则清除、否则标记），避免渲染期快照过期。② 找到「标了没反应」的另一半原因：`recent-tasks` 生成的条目**从不带 lamp**，所以卡片位于「最近的任务」时标记没有任何可见变化。新增 `isDone` 输入（两侧传 `finished`/`finishedById`），条目带 `lamp: done`，外侧最近行补画 chip（内侧 renderCard 已支持）。③ 实测（无头 Edge 独立脚本 `scripts/_unread-probe.mjs`）：无灯卡 → 标为未读后 `chip=done`、存储含该 id；再点一次 → `chip=null`、存储清空。probe 151/151（第二个用例改为存储层断言，避免坐标漂移干扰）。

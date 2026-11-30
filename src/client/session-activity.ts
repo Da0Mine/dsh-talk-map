@@ -273,11 +273,12 @@ export const sessionActivity = {
   },
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId: string): void {
+    // Order matters: hadOverride must be read BEFORE adding, otherwise the publish that tells
+    // the rails about the override never fires and the lamp stays on screen.
+    const hadOverride = !readOverride.has(sessionId)
     readArchive.mark(sessionId)
     readOverride.add(sessionId)
     hydrated.delete(sessionId)
-    const hadOverride = !readOverride.has(sessionId)
-    readOverride.add(sessionId)
     const removedFinished = finished.delete(sessionId)
     manualUnread.delete(sessionId)
     const removedInterrupted = interrupted.delete(sessionId)

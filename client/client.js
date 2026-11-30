@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b845 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b846 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b845 · Search cards on the map",
+  "global.searchPlaceholder": "b846 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -4634,8 +4634,8 @@ Transform.prototype = {
   applyY: function(y) {
     return y * this.k + this.y;
   },
-  invert: function(location) {
-    return [(location[0] - this.x) / this.k, (location[1] - this.y) / this.k];
+  invert: function(location2) {
+    return [(location2[0] - this.x) / this.k, (location2[1] - this.y) / this.k];
   },
   invertX: function(x) {
     return (x - this.x) / this.k;
@@ -11830,11 +11830,10 @@ var sessionActivity = {
   },
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId) {
+    const hadOverride = !readOverride.has(sessionId);
     readArchive.mark(sessionId);
     readOverride.add(sessionId);
     hydrated.delete(sessionId);
-    const hadOverride = !readOverride.has(sessionId);
-    readOverride.add(sessionId);
     const removedFinished = finished.delete(sessionId);
     manualUnread.delete(sessionId);
     const removedInterrupted = interrupted.delete(sessionId);
@@ -17903,10 +17902,12 @@ function storedHeight() {
 }
 var PREVIEW_PAGE = 3;
 var PREVIEW_START_DELAY_MS = 5e3;
-function lampOf(sessionId, status, summary, alerts2, finished2) {
+function lampOf(sessionId, status, summary, alerts2, finished2, manual, forcedRead) {
   if (alerts2.has(sessionId)) return "error";
   if (status?.pendingInteraction !== void 0) return "waiting";
   if (status?.running === true || summary?.running === true) return "running";
+  if (forcedRead?.has(sessionId) === true) return void 0;
+  if (manual?.has(sessionId) === true) return "done";
   const isMain = (summary?.retainedBy?.mainView ?? 0) > 0;
   if (!isMain && (status?.completionUnread === true || finished2.has(sessionId))) return "done";
   return void 0;
@@ -18028,7 +18029,7 @@ function SidebarQueue() {
       if (summary.blank === true) continue;
       if (summary.origin === "subagent") continue;
       if (archivedSessionIds.has(sessionId)) continue;
-      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts2, finished2);
+      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts2, finished2, manualUnread2, forcedRead);
       const draftText = drafts[sessionId];
       const hasDraft = draftText !== void 0 && draftText.trim() !== "";
       if (lamp === void 0 && !hasDraft) continue;
@@ -18062,7 +18063,7 @@ function SidebarQueue() {
       });
     }
     return sortQueueRows(out);
-  }, [canvasState.cards, sessions, statusById, alerts2, finished2, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
+  }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
   const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
@@ -18471,7 +18472,8 @@ function BackIcon2() {
 function MapToggleButton(props) {
   const open = (0, import_react21.useSyncExternalStore)(mapUi.subscribe, () => mapUi.get().open);
   const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const wide = props.wide;
+  const forceWideForTest = typeof location !== "undefined" && new URLSearchParams(location.search).has("queue");
+  const wide = props.wide === true || forceWideForTest;
   (0, import_react21.useEffect)(() => {
     reportSidebarWide(wide);
   }, [wide]);

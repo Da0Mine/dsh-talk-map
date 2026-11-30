@@ -77,10 +77,16 @@ function lampOf(
   summary: SessionSummary | undefined,
   alerts: ReadonlySet<string>,
   finished: ReadonlyMap<string, unknown>,
+  /** Marks the user made from the menu: they outrank the "main view counts as read" rule. */
+  manual?: ReadonlySet<string>,
+  /** Ids the user explicitly marked read: never show a lamp for them. */
+  forcedRead?: ReadonlySet<string>,
 ): CardGlow | undefined {
   if (alerts.has(sessionId)) return 'error'
   if (status?.pendingInteraction !== undefined) return 'waiting'
   if (status?.running === true || summary?.running === true) return 'running'
+  if (forcedRead?.has(sessionId) === true) return undefined
+  if (manual?.has(sessionId) === true) return 'done'
   // A session that is currently the main view has been read — the Host reconciles this
   // asynchronously, so honour the same rule here instead of keeping a stale lamp.
   const isMain = (summary?.retainedBy?.mainView ?? 0) > 0
@@ -236,7 +242,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       if (summary.blank === true) continue
       if (summary.origin === 'subagent') continue
       if (archivedSessionIds.has(sessionId)) continue
-      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts, finished)
+      const lamp = lampOf(sessionId, statusById.get(sessionId), summary, alerts, finished, manualUnread, forcedRead)
       // Draft-only rows join at the lowest priority (after every lamped row).
       const draftText = drafts[sessionId]
       const hasDraft = draftText !== undefined && draftText.trim() !== ''
@@ -277,7 +283,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     // rail uses. Letting the manual order win outright made a card that just started running keep
     // its old slot, i.e. sink below drafts until something forced a re-sort.
     return sortQueueRows(out)
-  }, [canvasState.cards, sessions, statusById, alerts, finished, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet])
+  }, [canvasState.cards, sessions, statusById, alerts, finished, manualUnread, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet])
 
   /** Same idea as the rail: the three most recent sessions with nothing to report. */
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())

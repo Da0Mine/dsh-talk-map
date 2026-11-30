@@ -36,7 +36,10 @@ export function MapToggleButton(props: SidebarFooterActionOwnerProps): React.JSX
   // This button lives outside the overlay, so it needs its own subscription
   // to re-render when the language changes.
   const locale = useSyncExternalStore(subscribeLocale, activeLocale, activeLocale)
-  const wide = props.wide
+  // Offline harness hook: the host is the only thing that reports "wide", so ?queue=1 lets the
+  // test page mount the sidebar queue and verify it (it cannot be reached otherwise).
+  const forceWideForTest = typeof location !== 'undefined' && new URLSearchParams(location.search).has('queue')
+  const wide = props.wide === true || forceWideForTest
   // The map collapses the sidebar when it opens; this is how it learns whether
   // the sidebar is already a rail (the layout service has no read-only probe).
   useEffect(() => { reportSidebarWide(wide) }, [wide])
