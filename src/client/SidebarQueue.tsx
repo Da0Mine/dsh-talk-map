@@ -27,7 +27,7 @@ import { MAX_RECENT_TASKS, RECENT_PAGE_SIZE } from './StatusRail.tsx'
 import { PinMark } from './PinMark.tsx'
 import { isPinnedSession, localPins } from './pins.ts'
 import { useReorder } from './reorder.ts'
-import { RailCardMenu, menuJustClosed, type RailMenuTarget } from './rail-menu.tsx'
+import { RailCardMenu, type RailMenuTarget } from './rail-menu.tsx'
 import { readPreviewTexts } from './preview-cache.ts'
 import { DebugPanel } from './DebugPanel.tsx'
 import { debugLog } from './debug-log.ts'
@@ -597,7 +597,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                 // Drop this plugin's own "finished, unread" mark immediately: it is only
                 // ever cleared when the map panel remounts, which is why the card used to
                 // linger until the map was opened.
-                if (menuJustClosed()) return
                 sessionActivity.forget(row.sessionId)
                 setOpened((current) => new Set(current).add(row.sessionId))
                 closeMapPanel()
@@ -606,7 +605,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                if (menuJustClosed()) return
                 sessionActivity.forget(row.sessionId)
                 setOpened((current) => new Set(current).add(row.sessionId))
                 closeMapPanel()
@@ -682,7 +680,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                   onClick={() => {
                     if (recentDrag.shouldIgnoreClick()) return
                     // The menu closed on pointerdown; its click lands here. Do not wipe the mark.
-                    if (menuJustClosed()) return
                     sessionActivity.forget(row.sessionId)
                     setOpened((current) => new Set(current).add(row.sessionId))
                     openSessionInUi(row.sessionId)

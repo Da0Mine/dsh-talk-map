@@ -376,6 +376,13 @@ export const sessionActivity = {
   },
   /** The session is gone (deleted / archived): drop both records. */
   forget(sessionId: string): void {
+    // A hand-made mark is the user's own statement and survives anything except acknowledge():
+    // forget() is called by the sidebar's card click and by session removal, and both used to
+    // silently wipe a mark made a moment earlier.
+    if (manualUnread.has(sessionId)) {
+      debugLog(`keep forget ${sessionId.slice(0, 10)}`)
+      return
+    }
     if (finished.has(sessionId)) readArchive.mark(sessionId)
     lastRunning.delete(sessionId)
     hydrated.delete(sessionId)
