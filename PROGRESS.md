@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.60`：① **毛玻璃恢复**（用户要求），但只用 CSS：`.statusRailPanel` = `color-mix(in srgb, #14161c 68%, transparent)` + `backdrop-filter: blur(14px) saturate(1.15)`；不做 SVG 位移滤镜（那才是被删的昂贵部分）。计算样式复核：`backdropFilter: blur(14px) saturate(1.15)`、背景 68% 半透明。② **修卡片错位**：`.statusRailCard` 原来写死 `width: var(--rail-card-w)`（224 内容宽），比槽窄就左对齐留白、比槽宽就被面板 `overflow:hidden` 裁掉——控制台量到 card 250 / slot 288。改为 `width:100%; max-width:100%; box-sizing:border-box`，并给 `.statusRailSlot` 加 `width:100%`；复测 card=288=slot。侧栏队列的 `.sidebarQueueCard` 早已是 100%，未受影响。probe 151/151。
+
 - 2026-11-30 `0.8.59`：**真正的液态玻璃找到了**。0.8.58 只删了 CSS 的 `backdrop-filter: blur()`，用户看仍有玻璃感——用无头 Edge 读计算样式才发现面板实际是 `backdropFilter: url("#dsh-talk-map-liquid-glass-1")`：`liquid-glass.ts`（EchoMusic echo-liquid-glass 的移植）往 SSR 里插 SVG `feTurbulence + feDisplacementMap` 滤镜并在 `StatusRail` 挂到面板与拉手上，每帧对整个背板做位移折射。改法：删掉 `StatusRail` 里两处 `installLiquidGlass()` 调用，模块文件移入回收区（batch `20261130T101827459Z-ff4a`），面板改纯色。复测计算样式：`background: rgb(20,22,28)`、`backdropFilter: none`、只余 1px 内描边；bundle 从 839.5 kB 降到 829.1 kB。另外把 `.statusRailPanel` 那条 26px/64px 的白色 inset 洗白改成 1px 细边（那是"薄雾感"的另一来源）。probe 151/151。
 
 - 2026-11-30 `0.8.58`：① **修 0.8.57 引入的"侧栏与跳转按钮一起消失"**：0.8.57 让 `hydrate()` 在清理子代理后直接 `persist()` —— 那是在**模块求值阶段**写 localStorage，宿主早期启动时抛错会让整个插件条目激活失败，于是队列、地图按钮、设置页全部不见。改为：`hydrate` 不再写盘（下一次真实变更时才存），整个调用包 `try/catch`，坏存储也绝不阻止插件激活。② **地图内层侧栏去液态玻璃**（用户要求）：`.statusRailPanel` 去掉 `backdrop-filter: blur(10px)`、背景改纯色 `var(--dsw-alias-bg-elevated)`；收起拉手同样纯色；粘性栏头去掉半透明+模糊。仅保留两处对话框遮罩的 `blur(2px)`（一次性遮罩，不常驻）。probe 151/151、两个单测通过、离线 `?queue=1` 队列与「对话地图」按钮均正常渲染（errs 为空）。
