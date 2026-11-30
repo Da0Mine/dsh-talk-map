@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.48`：调试面板给出决定性证据——点「标为未读」后日志有 `menu unread target=…`，但面板 `manual(0)` 仍为空，说明标记写进去又被立刻抹掉。真因是 0.8.39 引入的 `shownAgain` 规则（`viewedAt > markedView` 即释放）：两侧栏每 500ms 上报当前会话，viewSeq 一直递增，标记写下后下一拍就被判成"又看了一次"。改法：**删掉 shownAgain 规则**，只保留两条释放路径——宿主 `completionUnread` true→false，以及地图重新打开后命中该会话（`cameBackToIt`）；打开会话时本来就走 `acknowledge`。单测改为 `afterSwitchBack=true`、`acknowledge` 后 `=false`。离线实测（外侧真实队列，`?queue=1`）：recent 里无灯卡 `s6` 右键标为未读 → `finished(1): s6`、`manual(1): s6`、`rows` 从 3 变 4 且出现 `s6 → done`、recent 只剩 `s5`。调试面板暂时保留。
+
 - 2026-11-30 `0.8.47`：加**调试面板**（队列标题右侧「调试」按钮）——按用户要求把"到底谁把标记吃了"变成可读事实。面板显示：`viewing`（判定出的当前会话）、`finished` / `manual` / `forcedRead` 三个集合、`rows` 与 `recent` 每条的 lamp、以及菜单点击日志（`menu unread target=… unread=… done=…`）。离线实测（`?queue=1`）：点「调试」后面板显示 `rows(3): s2→waiting s3→done s1→running`；对待查看行点标为未读后变成 `forcedRead(1): s3`、`rows(2)`，日志 `menu unread target=s3 unread=true done=true`。确认服务端加载的确是本地副本：profile 的 `dsh-talk-map` 是指向 `D:/Plugins/dsh-talk-map` 的 Junction，bundle `b846`、0.8.46，与开发副本逐字节一致。
 
 - 2026-11-30 `0.8.46`：**终于验证到外侧栏**。① 先解决"没法验证"：`SidebarQueue` 只由 `MapToggleButton` 在 `wide` 时挂载，而 `wide` 只由宿主传入，离线 harness 永远拿不到 → 加测试钩子 `?queue=1` 强制宽侧栏，外侧队列从此可离线挂载（`scripts/_queue-harness-check.mjs` 显示 8 个节点、3 张卡）。② 由此抓出两个真 bug：(a) 真正的 `lampOf` 在 `SidebarQueue.tsx` 里，只有 5 个参数，前几版我改的是 `recent-tasks.ts` 里的同名/不存在函数——所以 `manualUnread`/`forcedRead` 从来没生效；(b) `acknowledge` 里 `readOverride.add` 写在 `hadOverride` 计算之前 → `hadOverride` 恒 false，且宿主侧 unread 时 `finished.delete` 返回 false → **不 publish**，UI 永远不更新。两处已修：`lampOf` 加 `manual`/`forcedRead` 两参并参与判定；`acknowledge` 先算 `hadOverride` 再改集合。③ 实测（无头 Edge，外侧队列）：待查看行右键标为未读 → 该行 `Done` 消失、`done 1 → 0`、存储 `finished` 清空。probe 151/151。

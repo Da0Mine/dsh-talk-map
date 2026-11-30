@@ -216,12 +216,13 @@ export const sessionActivity = {
         changed = true
       }
       if (finished.has(sessionId)) {
-        // Lazy release: the conversation has been shown again since it was marked unread.
-        const shownAgain = (viewedAt.get(sessionId) ?? 0) > (markedView.get(sessionId) ?? 0)
+        // Released by real reading only: the Host flipped unread→read, the map was reopened onto
+        // it, or the user marked it read. A plain "it is on screen again" must NOT clear it — that
+        // rule wiped the mark the instant it was made for the conversation being viewed.
         const readElsewhere = previousUnread === true && unread === false
         const cameBackToIt = (row?.retainedBy?.mainView ?? 0) > 0
           && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch
-        if (readElsewhere || cameBackToIt || shownAgain) {
+        if (readElsewhere || cameBackToIt) {
           finished.delete(sessionId)
           manualUnread.delete(sessionId)
           markedEpoch.delete(sessionId)
