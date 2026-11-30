@@ -41,6 +41,8 @@ interface ActivitySets {
   markedEpoch: Map<string, number>
   markedView: Map<string, number>
   viewedAt: Map<string, number>
+  /** Viewer at the moment the mark was made; a later return to it clears the mark. */
+  markedViewer: Map<string, string | undefined>
   listeners: Set<() => void>
   revision: number
 }
@@ -55,6 +57,7 @@ const shared: ActivitySets = globalStore[sharedKey] ?? {
   markedEpoch: new Map<string, number>(),
   markedView: new Map<string, number>(),
   viewedAt: new Map<string, number>(),
+  markedViewer: new Map<string, string | undefined>(),
   listeners: new Set<() => void>(),
   revision: 0,
 }
@@ -84,6 +87,7 @@ let viewSeq = 0
 let lastViewer: string | undefined
 const viewedAt = shared.viewedAt
 const markedView = shared.markedView
+const markedViewer = shared.markedViewer
 let snapshot: ReadonlySet<string> = new Set()
 /** Last storage failure, surfaced by the debug panel. */
 let lastPersistError: string | undefined
@@ -129,7 +133,15 @@ function persist(): void {
   }
 }
 
+/** Subagent runs are not user tasks and must not accumulate in the persisted store. */
+function isSubagentId(sessionId: string): boolean {
+  return sessionId.startsWith('mnemon-run') || sessionId.startsWith('subagent-')
+}
+
 function persistUnsafe(): void {
+  for (const sessionId of [...finished]) if (isSubagentId(sessionId)) finished.delete(sessionId)
+  for (const sessionId of [...interrupted]) if (isSubagentId(sessionId)) interrupted.delete(sessionId)
+  for (const sessionId of [...history.keys()]) if (isSubagentId(sessionId)) history.delete(sessionId)
   const now = Date.now()
   const finishedRecord: Record<string, number> = {}
   for (const sessionId of finished) finishedRecord[sessionId] = now
@@ -149,9 +161,17 @@ function hydrate(): void {
     interrupted.add(sessionId)
     hydrated.add(sessionId)
   }
+  // Drop subagent ids carried over from older builds before they reach any snapshot: they are not
+  // user tasks and they were what pushed the store into quota errors.
+  let cleaned = false
+  for (const sessionId of [...finished]) if (isSubagentId(sessionId)) { finished.delete(sessionId); cleaned = true }
+  for (const sessionId of [...interrupted]) if (isSubagentId(sessionId)) { interrupted.delete(sessionId); cleaned = true }
+  for (const sessionId of [...history.keys()]) if (isSubagentId(sessionId)) { history.delete(sessionId); cleaned = true }
+  if (cleaned) debugLog('cleaned subagent leftovers')
   // The snapshots — not the sets — are what the components read, so publish them
   // or the restored marks stay invisible until something else changes.
   publish()
+  if (cleaned) persist()
 }
 
 hydrate()
@@ -334,6 +354,7 @@ export const sessionActivity = {
     // Valid for the current view only: the next time this conversation is shown again the mark is
     // released (see observe), which is the lazy behaviour the menu promises.
     markedEpoch.set(sessionId, panelEpoch)
+    markedViewer.set(sessionId, lastViewer)
     markedView.set(sessionId, viewSeq)
     if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq)
     publish()
@@ -349,6 +370,18 @@ export const sessionActivity = {
     // Only an actual change of the conversation counts. The rails re-report the same id on many
     // renders; bumping on every report released a freshly made mark within a frame.
     if (sessionId === lastViewer) return
+    // Coming back to a conversation that was marked unread while it *was* the viewer means you
+    // have now looked at it again: release the mark. Marks made while nothing was on screen (map
+    // closed, no viewer) are not covered by this rule.
+    if (sessionId !== undefined && manualUnread.has(sessionId) && markedViewer.get(sessionId) === sessionId) {
+      debugLog('release cameBackToIt ' + sessionId.slice(0, 10))
+      manualUnread.delete(sessionId)
+      finished.delete(sessionId)
+      markedEpoch.delete(sessionId)
+      markedView.delete(sessionId)
+      markedViewer.delete(sessionId)
+      publish()
+    }
     lastViewer = sessionId
     viewSeq += 1
     viewedAt.set(sessionId, viewSeq)

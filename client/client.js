@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b856 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b857 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b856 · Search cards on the map",
+  "global.searchPlaceholder": "b857 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11655,6 +11655,7 @@ var shared = globalStore[sharedKey] ?? {
   markedEpoch: /* @__PURE__ */ new Map(),
   markedView: /* @__PURE__ */ new Map(),
   viewedAt: /* @__PURE__ */ new Map(),
+  markedViewer: /* @__PURE__ */ new Map(),
   listeners: /* @__PURE__ */ new Set(),
   revision: 0
 };
@@ -11675,6 +11676,7 @@ var viewSeq = 0;
 var lastViewer;
 var viewedAt = shared.viewedAt;
 var markedView = shared.markedView;
+var markedViewer = shared.markedViewer;
 var snapshot4 = /* @__PURE__ */ new Set();
 var lastPersistError;
 var manualSnapshot = /* @__PURE__ */ new Set();
@@ -11710,7 +11712,13 @@ function persist4() {
     }
   }
 }
+function isSubagentId(sessionId) {
+  return sessionId.startsWith("mnemon-run") || sessionId.startsWith("subagent-");
+}
 function persistUnsafe() {
+  for (const sessionId of [...finished]) if (isSubagentId(sessionId)) finished.delete(sessionId);
+  for (const sessionId of [...interrupted]) if (isSubagentId(sessionId)) interrupted.delete(sessionId);
+  for (const sessionId of [...history.keys()]) if (isSubagentId(sessionId)) history.delete(sessionId);
   const now2 = Date.now();
   const finishedRecord = {};
   for (const sessionId of finished) finishedRecord[sessionId] = now2;
@@ -11729,7 +11737,22 @@ function hydrate() {
     interrupted.add(sessionId);
     hydrated.add(sessionId);
   }
+  let cleaned = false;
+  for (const sessionId of [...finished]) if (isSubagentId(sessionId)) {
+    finished.delete(sessionId);
+    cleaned = true;
+  }
+  for (const sessionId of [...interrupted]) if (isSubagentId(sessionId)) {
+    interrupted.delete(sessionId);
+    cleaned = true;
+  }
+  for (const sessionId of [...history.keys()]) if (isSubagentId(sessionId)) {
+    history.delete(sessionId);
+    cleaned = true;
+  }
+  if (cleaned) debugLog("cleaned subagent leftovers");
   publish3();
+  if (cleaned) persist4();
 }
 hydrate();
 var sessionActivity = {
@@ -11870,6 +11893,7 @@ var sessionActivity = {
     readArchive.forget(sessionId);
     finished.add(sessionId);
     markedEpoch.set(sessionId, panelEpoch);
+    markedViewer.set(sessionId, lastViewer);
     markedView.set(sessionId, viewSeq);
     if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq);
     publish3();
@@ -11883,6 +11907,15 @@ var sessionActivity = {
   markViewing(sessionId) {
     if (sessionId === void 0) return;
     if (sessionId === lastViewer) return;
+    if (sessionId !== void 0 && manualUnread.has(sessionId) && markedViewer.get(sessionId) === sessionId) {
+      debugLog("release cameBackToIt " + sessionId.slice(0, 10));
+      manualUnread.delete(sessionId);
+      finished.delete(sessionId);
+      markedEpoch.delete(sessionId);
+      markedView.delete(sessionId);
+      markedViewer.delete(sessionId);
+      publish3();
+    }
     lastViewer = sessionId;
     viewSeq += 1;
     viewedAt.set(sessionId, viewSeq);

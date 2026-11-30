@@ -18,13 +18,13 @@ sessionActivity.markViewing('a')                    // 同一会话重复上报
 sessionActivity.observe(status, summaries)
 const afterRepeat = isUnread()
 sessionActivity.markViewing('b')                    // 切走
-sessionActivity.markViewing('a')                    // 切回：不再因此释放
+sessionActivity.markViewing('a')                    // 切回 = 重新看过 → 释放
 sessionActivity.observe(status, summaries)
 const afterSwitchBack = isUnread()
 sessionActivity.acknowledge('a')                    // 真正打开/标为已读才释放
 sessionActivity.observe(status, summaries)
 const afterReturn = isUnread()
 console.log(JSON.stringify({ afterMark, afterRepeat, afterSwitchBack, afterReturn }))
-const ok = afterMark === true && afterRepeat === true && afterSwitchBack === true && afterReturn === false
+const ok = afterMark === true && afterRepeat === true && afterSwitchBack === false && afterReturn === false
 console.log(ok ? '全部通过' : '有断言失败')
 process.exit(ok ? 0 : 1)
