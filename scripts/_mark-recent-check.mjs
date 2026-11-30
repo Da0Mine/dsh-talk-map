@@ -27,6 +27,15 @@ await page.addInitScript(() => {
     localStorage.setItem('dsh.talk-map.read-finished.v1', JSON.stringify({ s6: now - 30000, s5: now - 20000 }))
   } catch { /* ignore */ }
 })
+// 模拟 localStorage 写满：验证 persist 失败不会再阻断发布
+await page.addInitScript(() => {
+  window.__fillQuota = () => {
+    try {
+      const chunk = 'x'.repeat(256 * 1024)
+      for (let i = 0; i < 40; i += 1) localStorage.setItem('quota-fill-' + i, chunk)
+    } catch { /* 写满即止 */ }
+  }
+})
 await page.goto(`http://127.0.0.1:${PORT}/test/index.html?queue=1&run=${Date.now()}`)
 await page.waitForTimeout(2500)
 
@@ -38,6 +47,7 @@ const openDebug = () => page.evaluate(() => {
 })
 const panel = () => page.evaluate(() => document.querySelector('[data-talkmap-debug]')?.textContent ?? null)
 
+await page.evaluate(() => window.__fillQuota?.())
 await openDebug()
 await page.waitForTimeout(300)
 const before = await panel()

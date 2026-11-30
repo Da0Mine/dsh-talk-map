@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.50`：面板 `build: b849` 证明用户确实在新包上，但点标为未读后 `manual(0)`、`finished(524)` 都没动——这说明**状态改了但订阅方收到的是旧快照**。真因：`markFinished` 里是 `persist(); publish()`，而 `persist()` 会 `localStorage.setItem`；用户的 `finished` 已积到 524 条（含大量 `mnemon-run` 子代理 id），写入超配额直接 throw，publish 永不执行 → 内存里有标记、界面和面板全是旧快照。改法：① `persist()` 永不抛出（内部 try/catch，记 `lastPersistError`）；② `markFinished` / `acknowledge` 改为 **publish 在前、落盘在后**；③ 落盘失败时自救（history 裁到 60 条、finished 裁到 120 条再试一次）；④ 面板新增 `storageError:` 一行。probe 151/151、`unread-lazy` 通过、离线 `?queue=1` 标记链路仍正常。
+
 - 2026-11-30 `0.8.49`：调试面板第一行加**构建戳**（复用 i18n 的 `global.searchPlaceholder` 前缀，如 `build: b849 · …`）——先确认"用户到底加载的是哪个包"，再谈行为。起因：0.8.48 已把 `shownAgain` 那条规则删掉（bundle 里 grep `shownAgain` = 0 命中），但用户反馈依旧；最可能是页面仍跑着 0.8.47 的模块图（client 模块在启动时注册进聚合地址，热加载不一定替换已注册 factory）。离线复测（`?queue=1`，b848）：面板打印 `build: b848`；对 recent 无灯卡 `s6` 点标为未读 → `finished(1): s6`、`manual(1): s6`、`rows(4)` 出现 `s6 → done`。probe 151/151。
 
 - 2026-11-30 `0.8.48`：调试面板给出决定性证据——点「标为未读」后日志有 `menu unread target=…`，但面板 `manual(0)` 仍为空，说明标记写进去又被立刻抹掉。真因是 0.8.39 引入的 `shownAgain` 规则（`viewedAt > markedView` 即释放）：两侧栏每 500ms 上报当前会话，viewSeq 一直递增，标记写下后下一拍就被判成"又看了一次"。改法：**删掉 shownAgain 规则**，只保留两条释放路径——宿主 `completionUnread` true→false，以及地图重新打开后命中该会话（`cameBackToIt`）；打开会话时本来就走 `acknowledge`。单测改为 `afterSwitchBack=true`、`acknowledge` 后 `=false`。离线实测（外侧真实队列，`?queue=1`）：recent 里无灯卡 `s6` 右键标为未读 → `finished(1): s6`、`manual(1): s6`、`rows` 从 3 变 4 且出现 `s6 → done`、recent 只剩 `s5`。调试面板暂时保留。

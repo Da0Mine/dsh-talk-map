@@ -45,6 +45,7 @@ export function DebugPanel(props: {
     `finished(${finished.size}): ${[...finished].map(id => id.slice(0, 10)).join(' ') || '-'}`,
     `manual(${manual.size}): ${[...manual].map(id => id.slice(0, 10)).join(' ') || '-'}`,
     `forcedRead(${forced.size}): ${[...forced].map(id => id.slice(0, 10)).join(' ') || '-'}`,
+    `storageError: ${sessionActivity.lastError() ?? '-'}`,
     `rows(${props.rows.length}):`,
     ...props.rows.map(row => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? 'no-lamp'}`),
     `recent(${props.recent.length}):`,

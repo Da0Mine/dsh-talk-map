@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b849 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b850 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b849 · Search cards on the map",
+  "global.searchPlaceholder": "b850 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11650,6 +11650,7 @@ var lastViewer;
 var viewedAt = /* @__PURE__ */ new Map();
 var markedView = /* @__PURE__ */ new Map();
 var snapshot4 = /* @__PURE__ */ new Set();
+var lastPersistError;
 var manualSnapshot = /* @__PURE__ */ new Set();
 var forcedReadSnapshot = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
@@ -11663,6 +11664,26 @@ function publish3() {
   for (const listener of listenerSet) listener();
 }
 function persist4() {
+  try {
+    persistUnsafe();
+  } catch (error) {
+    lastPersistError = String(error).slice(0, 160);
+    try {
+      const newest = [...history.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60);
+      history.clear();
+      for (const [id2, at] of newest) history.set(id2, at);
+      if (finished.size > 120) {
+        const kept = [...finished].slice(-120);
+        finished.clear();
+        for (const id2 of kept) finished.add(id2);
+      }
+      persistUnsafe();
+      lastPersistError = void 0;
+    } catch {
+    }
+  }
+}
+function persistUnsafe() {
   const now2 = Date.now();
   const finishedRecord = {};
   for (const sessionId of finished) finishedRecord[sessionId] = now2;
@@ -11706,6 +11727,10 @@ var sessionActivity = {
   /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
   forcedReadSnapshot() {
     return forcedReadSnapshot;
+  },
+  /** Storage failure text for the debug panel (undefined when everything is fine). */
+  lastError() {
+    return lastPersistError;
   },
   /** Subscribable view of the hand-made marks (the rails pass it to lampOf). */
   manualSnapshot() {
@@ -11812,8 +11837,8 @@ var sessionActivity = {
     markedEpoch.set(sessionId, panelEpoch);
     markedView.set(sessionId, viewSeq);
     if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq);
-    persist4();
     publish3();
+    persist4();
   },
   /**
    * Lazy viewing bookkeeping. "Marking as unread while you are looking at it" must survive until you
@@ -11837,8 +11862,8 @@ var sessionActivity = {
     manualUnread.delete(sessionId);
     const removedInterrupted = interrupted.delete(sessionId);
     if (removedFinished || removedInterrupted || hadOverride) {
-      persist4();
       publish3();
+      persist4();
     }
   },
   /** The session is gone (deleted / archived): drop both records. */
@@ -14728,6 +14753,7 @@ function DebugPanel(props) {
     `finished(${finished2.size}): ${[...finished2].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
     `manual(${manual.size}): ${[...manual].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
     `forcedRead(${forced.size}): ${[...forced].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
+    `storageError: ${sessionActivity.lastError() ?? "-"}`,
     `rows(${props.rows.length}):`,
     ...props.rows.map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
     `recent(${props.recent.length}):`,

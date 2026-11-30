@@ -50,6 +50,8 @@ let lastViewer: string | undefined
 const viewedAt = new Map<string, number>()
 const markedView = new Map<string, number>()
 let snapshot: ReadonlySet<string> = new Set()
+/** Last storage failure, surfaced by the debug panel. */
+let lastPersistError: string | undefined
 let manualSnapshot: ReadonlySet<string> = new Set()
 let forcedReadSnapshot: ReadonlySet<string> = new Set()
 let interruptedSnapshot: ReadonlySet<string> = new Set()
@@ -65,6 +67,32 @@ function publish(): void {
 }
 
 function persist(): void {
+  // Never throw: a full quota used to abort the caller before publish(), so a mark existed in
+  // memory but every subscriber kept the old snapshot (the mark "did nothing").
+  try {
+    persistUnsafe()
+  } catch (error) {
+    lastPersistError = String(error).slice(0, 160)
+    // Quota relief: keep only the newest slice of the history and try once more. Without this a
+    // full store silently froze every future write (and, before the reorder, every publish too).
+    try {
+      const newest = [...history.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60)
+      history.clear()
+      for (const [id, at] of newest) history.set(id, at)
+      if (finished.size > 120) {
+        const kept = [...finished].slice(-120)
+        finished.clear()
+        for (const id of kept) finished.add(id)
+      }
+      persistUnsafe()
+      lastPersistError = undefined
+    } catch {
+      /* still full: stay in memory only */
+    }
+  }
+}
+
+function persistUnsafe(): void {
   const now = Date.now()
   const finishedRecord: Record<string, number> = {}
   for (const sessionId of finished) finishedRecord[sessionId] = now
@@ -111,6 +139,10 @@ export const sessionActivity = {
   /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
   forcedReadSnapshot(): ReadonlySet<string> {
     return forcedReadSnapshot
+  },
+  /** Storage failure text for the debug panel (undefined when everything is fine). */
+  lastError(): string | undefined {
+    return lastPersistError
   },
   /** Subscribable view of the hand-made marks (the rails pass it to lampOf). */
   manualSnapshot(): ReadonlySet<string> {
@@ -253,8 +285,8 @@ export const sessionActivity = {
     markedEpoch.set(sessionId, panelEpoch)
     markedView.set(sessionId, viewSeq)
     if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq)
-    persist()
     publish()
+    persist()
   },
   /**
    * Lazy viewing bookkeeping. "Marking as unread while you are looking at it" must survive until you
@@ -284,8 +316,8 @@ export const sessionActivity = {
     manualUnread.delete(sessionId)
     const removedInterrupted = interrupted.delete(sessionId)
     if (removedFinished || removedInterrupted || hadOverride) {
-      persist()
       publish()
+      persist()
     }
   },
   /** The session is gone (deleted / archived): drop both records. */
