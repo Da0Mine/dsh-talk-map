@@ -15,6 +15,7 @@ import { MenuIcon, type MenuIconName } from './MenuIcons.tsx'
 import { callRpc } from './rpc.ts'
 import { localPins } from './pins.ts'
 import { archiveSessions, setPinned, trashSessions } from './session-actions.ts'
+import { debugLog } from './DebugPanel.tsx'
 import { sessionActivity } from './session-activity.ts'
 import type { Digest } from '../shared/protocol.ts'
 import styles from './talk-map.module.css'
@@ -201,6 +202,7 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
         const target = props.target.sessionId
         // Click-time decision, mirroring the map menu.
         const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target)
+        debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone}`)
         if (alreadyDone) {
           sessionActivity.acknowledge(target)
           flash(t('menu.markAllReadDone'))

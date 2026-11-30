@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.47`：加**调试面板**（队列标题右侧「调试」按钮）——按用户要求把"到底谁把标记吃了"变成可读事实。面板显示：`viewing`（判定出的当前会话）、`finished` / `manual` / `forcedRead` 三个集合、`rows` 与 `recent` 每条的 lamp、以及菜单点击日志（`menu unread target=… unread=… done=…`）。离线实测（`?queue=1`）：点「调试」后面板显示 `rows(3): s2→waiting s3→done s1→running`；对待查看行点标为未读后变成 `forcedRead(1): s3`、`rows(2)`，日志 `menu unread target=s3 unread=true done=true`。确认服务端加载的确是本地副本：profile 的 `dsh-talk-map` 是指向 `D:/Plugins/dsh-talk-map` 的 Junction，bundle `b846`、0.8.46，与开发副本逐字节一致。
+
 - 2026-11-30 `0.8.46`：**终于验证到外侧栏**。① 先解决"没法验证"：`SidebarQueue` 只由 `MapToggleButton` 在 `wide` 时挂载，而 `wide` 只由宿主传入，离线 harness 永远拿不到 → 加测试钩子 `?queue=1` 强制宽侧栏，外侧队列从此可离线挂载（`scripts/_queue-harness-check.mjs` 显示 8 个节点、3 张卡）。② 由此抓出两个真 bug：(a) 真正的 `lampOf` 在 `SidebarQueue.tsx` 里，只有 5 个参数，前几版我改的是 `recent-tasks.ts` 里的同名/不存在函数——所以 `manualUnread`/`forcedRead` 从来没生效；(b) `acknowledge` 里 `readOverride.add` 写在 `hadOverride` 计算之前 → `hadOverride` 恒 false，且宿主侧 unread 时 `finished.delete` 返回 false → **不 publish**，UI 永远不更新。两处已修：`lampOf` 加 `manual`/`forcedRead` 两参并参与判定；`acknowledge` 先算 `hadOverride` 再改集合。③ 实测（无头 Edge，外侧队列）：待查看行右键标为未读 → 该行 `Done` 消失、`done 1 → 0`、存储 `finished` 清空。probe 151/151。
 
 - 2026-11-30 `0.8.45`：① 撤掉 0.8.44 在最近任务行新加的「待查看」图标（用户反馈重复、多余），并删除两侧的 `isDone` 输入，避免内侧 renderCard 重复画灯。② 保证可见性：手动标记的会话现在**直接注入队列行**（`for (const sessionId of manualUnread)`，跳过 `lampOf` 的 isMain 规则与「已打开」过滤）——之前即使存储写成功，外侧那一行走不到渲染。③ 无头 Edge 复测：无灯卡 → 标为未读 → `chip=done` 且存储含该 id；再点一次 → `chip=null`、存储清空。probe 151/151。
