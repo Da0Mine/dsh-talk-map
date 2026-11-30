@@ -63,12 +63,12 @@ var require_use_sync_external_store_shim_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useState14 = React.useState;
-    var useEffect17 = React.useEffect;
+    var useState13 = React.useState;
+    var useEffect16 = React.useEffect;
     var useLayoutEffect4 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot2) {
-      var value = getSnapshot2(), _useState = useState14({ inst: { value, getSnapshot: getSnapshot2 } }), inst = _useState[0].inst, forceUpdate = _useState[1];
+      var value = getSnapshot2(), _useState = useState13({ inst: { value, getSnapshot: getSnapshot2 } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect4(
         function() {
           inst.value = value;
@@ -77,7 +77,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         },
         [subscribe2, value, getSnapshot2]
       );
-      useEffect17(
+      useEffect16(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           return subscribe2(function() {
@@ -129,9 +129,9 @@ var require_with_selector_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useSyncExternalStore9 = shim.useSyncExternalStore;
+    var useSyncExternalStore8 = shim.useSyncExternalStore;
     var useRef11 = React.useRef;
-    var useEffect17 = React.useEffect;
+    var useEffect16 = React.useEffect;
     var useMemo5 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
     exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot2, getServerSnapshot, selector, isEqual) {
@@ -174,8 +174,8 @@ var require_with_selector_production = __commonJS({
         },
         [getSnapshot2, getServerSnapshot, selector, isEqual]
       );
-      var value = useSyncExternalStore9(subscribe2, instRef[0], instRef[1]);
-      useEffect17(
+      var value = useSyncExternalStore8(subscribe2, instRef[0], instRef[1]);
+      useEffect16(
         function() {
           inst.hasValue = true;
           inst.value = value;
@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b855 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b856 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b855 · Search cards on the map",
+  "global.searchPlaceholder": "b856 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11641,18 +11641,6 @@ function debugLog(text) {
   if (lines.length > 80) lines.splice(0, lines.length - 80);
   for (const listener of listeners7) listener();
 }
-function debugTick() {
-  return lines.length;
-}
-function debugSubscribe(listener) {
-  listeners7.add(listener);
-  return () => {
-    listeners7.delete(listener);
-  };
-}
-function debugLines() {
-  return lines;
-}
 
 // src/client/session-activity.ts
 var lastRunning = /* @__PURE__ */ new Map();
@@ -17960,82 +17948,11 @@ function RemoteControlPanel() {
 }
 
 // src/client/MapToggleButton.tsx
-var import_react22 = require("react");
-
-// src/client/SidebarQueue.tsx
 var import_react21 = require("react");
 
-// src/client/DebugPanel.tsx
+// src/client/SidebarQueue.tsx
 var import_react20 = require("react");
 var import_jsx_runtime21 = require("react/jsx-runtime");
-function DebugPanel(props) {
-  (0, import_react20.useSyncExternalStore)(debugSubscribe, debugTick);
-  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
-  const finished2 = sessionActivity.getSnapshot();
-  const manual = sessionActivity.manualSnapshot();
-  const forced = sessionActivity.forcedReadSnapshot();
-  const [copied, setCopied] = (0, import_react20.useState)(false);
-  const text = [
-    `build: ${t("global.searchPlaceholder")}`,
-    `instance: ${ACTIVITY_INSTANCE}`,
-    `viewing: ${props.viewing ?? "none"}`,
-    `finished(${finished2.size}): ${[...finished2].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `manual(${manual.size}): ${[...manual].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `forcedRead(${forced.size}): ${[...forced].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `storageError: ${sessionActivity.lastError() ?? "-"}`,
-    `rows(${props.rows.length}):`,
-    ...props.rows.map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
-    `recent(${props.recent.length}):`,
-    ...props.recent.slice(0, 12).map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
-    "--- log ---",
-    ...debugLines().slice(-24)
-  ].join("\n");
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
-    "div",
-    {
-      "data-talkmap-debug": "1",
-      style: {
-        position: "fixed",
-        right: 12,
-        bottom: 12,
-        zIndex: 9999,
-        width: 380,
-        maxHeight: "60vh",
-        overflow: "auto",
-        padding: "8px 10px",
-        borderRadius: 8,
-        border: "1px solid rgba(255,255,255,0.16)",
-        background: "rgba(16,17,20,0.94)",
-        color: "#d8dae0",
-        font: "10.5px/1.45 ui-monospace, Consolas, monospace",
-        whiteSpace: "pre-wrap",
-        pointerEvents: "auto"
-      },
-      children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { style: { display: "flex", gap: 8, marginBottom: 6 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-            "button",
-            {
-              type: "button",
-              onClick: () => {
-                void navigator.clipboard?.writeText(text)?.then(() => {
-                  setCopied(true);
-                });
-              },
-              style: { font: "inherit", padding: "2px 8px", borderRadius: 4, border: "1px solid rgba(255,255,255,0.2)", background: "transparent", color: "inherit", cursor: "pointer" },
-              children: copied ? "已复制" : "复制"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { style: { opacity: 0.6 }, children: "队列调试 · 只读" })
-        ] }),
-        text
-      ]
-    }
-  );
-}
-
-// src/client/SidebarQueue.tsx
-var import_jsx_runtime22 = require("react/jsx-runtime");
 var EMPTY_SESSIONS = { ids: [], byId: {} };
 var EMPTY_STATUS = /* @__PURE__ */ new Map();
 var NO_SUBSCRIBE = () => () => {
@@ -18071,60 +17988,59 @@ function lampOf(sessionId, status, summary, alerts2, finished2, manual, forcedRe
   return void 0;
 }
 function SidebarQueue() {
-  const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  const canvasState = (0, import_react20.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
   const list = services2?.sessions.list;
-  const sessions = (0, import_react21.useSyncExternalStore)(
+  const sessions = (0, import_react20.useSyncExternalStore)(
     list === void 0 ? NO_SUBSCRIBE : (listener) => list.subscribe(listener),
     list === void 0 ? emptySnapshot : () => list.getSnapshot()
   );
   const statusStore = services2?.ctx?.get?.("uiSession")?.sessionStatus;
-  const statusById = (0, import_react21.useSyncExternalStore)(
+  const statusById = (0, import_react20.useSyncExternalStore)(
     statusStore === void 0 ? NO_SUBSCRIBE : (listener) => statusStore.subscribe(listener),
     statusStore === void 0 ? emptyStatus : () => statusStore.getSnapshot()
   );
   const workspaceStore = services2?.workspaces;
   const EMPTY_WORKSPACES = {};
   const emptyWorkspaces = () => EMPTY_WORKSPACES;
-  const workspaceState = (0, import_react21.useSyncExternalStore)(
+  const workspaceState = (0, import_react20.useSyncExternalStore)(
     workspaceStore?.subscribe === void 0 ? NO_SUBSCRIBE : (listener) => workspaceStore.subscribe(listener),
     workspaceStore?.getSnapshot === void 0 ? emptyWorkspaces : () => workspaceStore.getSnapshot()
   );
-  const archivedSessionIds = (0, import_react21.useMemo)(
+  const archivedSessionIds = (0, import_react20.useMemo)(
     () => new Set(workspaceState.archivedSessionIds ?? []),
     [workspaceState]
   );
-  const alerts2 = (0, import_react21.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
-  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const alerts2 = (0, import_react20.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
+  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const finished2 = sessionActivity.getSnapshot();
-  const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const [drafts, setDrafts] = (0, import_react21.useState)(() => readDraftTexts());
-  const [previews, setPreviews] = (0, import_react21.useState)(readPreviewTexts);
-  const [height, setHeight] = (0, import_react21.useState)(() => storedHeight());
-  const drag = (0, import_react21.useRef)(null);
-  const [opened, setOpened] = (0, import_react21.useState)(() => /* @__PURE__ */ new Set());
-  const queueOrder = (0, import_react21.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const locale = (0, import_react20.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const [drafts, setDrafts] = (0, import_react20.useState)(() => readDraftTexts());
+  const [previews, setPreviews] = (0, import_react20.useState)(readPreviewTexts);
+  const [height, setHeight] = (0, import_react20.useState)(() => storedHeight());
+  const drag = (0, import_react20.useRef)(null);
+  const [opened, setOpened] = (0, import_react20.useState)(() => /* @__PURE__ */ new Set());
+  const queueOrder = (0, import_react20.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
   const setQueueOrder = sharedOrder.update;
-  const [recentOrder, setRecentOrder] = (0, import_react21.useState)([]);
-  const [recentLimit, setRecentLimit] = (0, import_react21.useState)(RECENT_PAGE_SIZE);
-  const [debugOpen, setDebugOpen] = (0, import_react21.useState)(false);
-  const [atRecent, setAtRecent] = (0, import_react21.useState)(false);
-  const recentHeadRef = (0, import_react21.useRef)(null);
-  const listRef = (0, import_react21.useRef)(null);
-  const moreRef = (0, import_react21.useRef)({ hasMore: false, loadMore: () => {
+  const [recentOrder, setRecentOrder] = (0, import_react20.useState)([]);
+  const [recentLimit, setRecentLimit] = (0, import_react20.useState)(RECENT_PAGE_SIZE);
+  const [atRecent, setAtRecent] = (0, import_react20.useState)(false);
+  const recentHeadRef = (0, import_react20.useRef)(null);
+  const listRef = (0, import_react20.useRef)(null);
+  const moreRef = (0, import_react20.useRef)({ hasMore: false, loadMore: () => {
   } });
-  const [menu, setMenu] = (0, import_react21.useState)(null);
-  const localPinSet = (0, import_react21.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
-  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const [menu, setMenu] = (0, import_react20.useState)(null);
+  const localPinSet = (0, import_react20.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const manualUnread2 = sessionActivity.manualSnapshot();
-  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const forcedRead = sessionActivity.forcedReadSnapshot();
-  const sessionsRef = (0, import_react21.useRef)(sessions);
+  const sessionsRef = (0, import_react20.useRef)(sessions);
   sessionsRef.current = sessions;
-  const askedRef = (0, import_react21.useRef)(/* @__PURE__ */ new Map());
-  const [previewAllowed, setPreviewAllowed] = (0, import_react21.useState)(false);
+  const askedRef = (0, import_react20.useRef)(/* @__PURE__ */ new Map());
+  const [previewAllowed, setPreviewAllowed] = (0, import_react20.useState)(false);
   const PREVIEW_REFRESH_MS = 25e3;
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const timer4 = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       setDrafts(readDraftTexts());
@@ -18155,16 +18071,16 @@ function SidebarQueue() {
     } catch {
     }
   };
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     sessionActivity.observe(statusById, sessions.byId, { onlyBackground: true });
   }, [statusById, sessions]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     for (const sessionId of finished2) {
       const summary = sessions.byId[sessionId];
       if ((summary?.retainedBy?.mainView ?? 0) > 0) sessionActivity.forget(sessionId);
     }
   }, [finished2, sessions]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     if (opened.size === 0) return;
     const stale = [...opened].filter((sessionId) => {
       const summary = sessions.byId[sessionId];
@@ -18178,8 +18094,8 @@ function SidebarQueue() {
       return next;
     });
   }, [opened, sessions, statusById, alerts2, finished2]);
-  const pinnedSessions = (0, import_react21.useMemo)(() => new Set(workspaceState.pinnedSessionIds ?? []), [workspaceState]);
-  const rows = (0, import_react21.useMemo)(() => {
+  const pinnedSessions = (0, import_react20.useMemo)(() => new Set(workspaceState.pinnedSessionIds ?? []), [workspaceState]);
+  const rows = (0, import_react20.useMemo)(() => {
     const cardBySession = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (card.boardId === INBOX_BOARD_ID) cardBySession.set(card.sessionId, cardId);
@@ -18226,10 +18142,10 @@ function SidebarQueue() {
     }
     return sortQueueRows(out);
   }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
-  const finishHistory = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
-  const readMarks = (0, import_react21.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const [activeSession, setActiveSession] = (0, import_react21.useState)(() => currentSessionId() ?? lastOpenedSession());
-  (0, import_react21.useEffect)(() => {
+  const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
+  const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
+  const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
+  (0, import_react20.useEffect)(() => {
     const resolve = () => {
       const direct = currentSessionId();
       if (direct !== void 0) return direct;
@@ -18250,16 +18166,16 @@ function SidebarQueue() {
       clearInterval(timer4);
     };
   }, []);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     sessionActivity.markViewing(activeSession);
   }, [activeSession]);
-  const rowsWithViewing = (0, import_react21.useMemo)(() => {
+  const rowsWithViewing = (0, import_react20.useMemo)(() => {
     if (activeSession === void 0) return rows;
     const index2 = rows.findIndex((row) => row.sessionId === activeSession);
     if (index2 <= 0) return rows;
     return [rows[index2], ...rows.slice(0, index2), ...rows.slice(index2 + 1)];
   }, [rows, activeSession]);
-  const recentRows = (0, import_react21.useMemo)(() => {
+  const recentRows = (0, import_react20.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));
     return computeRecentTasks({
       cards: boardCards,
@@ -18288,7 +18204,7 @@ function SidebarQueue() {
       }
     }).map((entry) => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...entry.updatedAt !== void 0 ? { updatedAt: entry.updatedAt } : {} }));
   }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession]);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const list2 = listRef.current;
     if (list2 === null) return;
     const onWheel = (event) => {
@@ -18317,7 +18233,7 @@ function SidebarQueue() {
   const queueIds = rows.map((row) => row.sessionId);
   const queueDrag = useReorder(queueIds, setQueueOrder);
   const recentIds = recentRows.map((row) => row.sessionId);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     setRecentOrder((current) => {
       const kept = current.filter((id2) => recentIds.includes(id2));
       const added = recentIds.filter((id2) => !kept.includes(id2));
@@ -18326,7 +18242,7 @@ function SidebarQueue() {
     });
   }, [recentIds.join("|")]);
   const recentRowsOrdered = recentRows;
-  const pinnedExtraRows = (0, import_react21.useMemo)(() => recentRowsOrdered.filter((row) => isPinnedSession(localPinSet, row.sessionId)).map((row) => ({
+  const pinnedExtraRows = (0, import_react20.useMemo)(() => recentRowsOrdered.filter((row) => isPinnedSession(localPinSet, row.sessionId)).map((row) => ({
     cardId: row.cardId,
     sessionId: row.sessionId,
     title: row.title,
@@ -18346,7 +18262,7 @@ function SidebarQueue() {
   const recentDrag = useReorder(recentRenderedIds, (next) => {
     sharedOrder.set(next.map((cardId) => recentRows.find((row) => row.cardId === cardId)?.sessionId ?? cardId));
   });
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     const timer4 = setTimeout(() => {
       setPreviewAllowed(true);
     }, PREVIEW_START_DELAY_MS);
@@ -18354,7 +18270,7 @@ function SidebarQueue() {
       clearTimeout(timer4);
     };
   }, []);
-  (0, import_react21.useEffect)(() => {
+  (0, import_react20.useEffect)(() => {
     if (!previewAllowed) return;
     const pick = (list2, cap) => list2.slice(0, cap).map((row) => ({ id: row.sessionId, stamp: row.updatedAt ?? 0 })).filter((item) => Date.now() - (askedRef.current.get(item.id) ?? 0) > PREVIEW_REFRESH_MS);
     const wanted = [...pick(rows, PREVIEW_PAGE), ...pick(recentRows, PREVIEW_PAGE)].slice(0, PREVIEW_PAGE * 2);
@@ -18372,7 +18288,7 @@ function SidebarQueue() {
       for (const item of wanted) askedRef.current.delete(item.id);
     });
   }, [rows, recentRows, previewAllowed]);
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
     "div",
     {
       className: talk_map_default["sidebarQueue"],
@@ -18389,7 +18305,7 @@ function SidebarQueue() {
         ...height === void 0 ? { maxHeight: "46vh" } : { height: `${height}px`, maxHeight: "70vh" }
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
           "div",
           {
             className: talk_map_default["queueGrip"],
@@ -18407,28 +18323,17 @@ function SidebarQueue() {
               } catch {
               }
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["queueGripBar"] })
+            children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["queueGripBar"] })
           }
         ),
-        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(RailCardMenu, { target: menu, onClose: () => {
+        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(RailCardMenu, { target: menu, onClose: () => {
           setMenu(null);
         } }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["sidebarQueueHead"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["sidebarQueueHeadText"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["sidebarQueueCount"], children: atRecent ? unpinnedRecentRows.length : rows.length }),
-          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
-            "button",
-            {
-              type: "button",
-              onClick: () => {
-                setDebugOpen((open) => !open);
-              },
-              style: { marginLeft: 6, font: "9px/1 ui-monospace, monospace", padding: "1px 5px", borderRadius: 4, border: "1px solid rgba(255,255,255,0.18)", background: "transparent", color: "inherit", opacity: 0.6, cursor: "pointer" },
-              children: "调试"
-            }
-          )
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["sidebarQueueHead"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueHeadText"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueCount"], children: atRecent ? unpinnedRecentRows.length : rows.length })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
           "div",
           {
             ref: listRef,
@@ -18436,9 +18341,9 @@ function SidebarQueue() {
             role: "list",
             style: { display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "10px 16px 12px", overscrollBehavior: "contain" },
             children: [
-              rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["sidebarQueueEmpty"], children: t("statusRail.empty") }) : null,
+              rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["sidebarQueueEmpty"], children: t("statusRail.empty") }) : null,
               pinnedExtraRows.map((row) => {
-                return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+                return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
                   "div",
                   {
                     className: `${talk_map_default[`card`] ?? ""} ${talk_map_default[`statusRailCard`] ?? ""} ${talk_map_default[`sidebarQueueCard`] ?? ""}`,
@@ -18452,12 +18357,12 @@ function SidebarQueue() {
                       setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), unread: row.lamp === "done", x: event.clientX, y: event.clientY });
                     },
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default[`cardTop`], children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default[`cardTitle`], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default[`cardTop`], children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default[`cardTitle`], children: row.title })
                       ] }),
-                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default[`cardSummary`], children: previews[row.sessionId] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default[`cardFooter`], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default[`cardTime`], children: relativeTime(row.updatedAt) }) })
+                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default[`cardSummary`], children: previews[row.sessionId] }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default[`cardFooter`], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default[`cardTime`], children: relativeTime(row.updatedAt) }) })
                     ]
                   },
                   `pin-${row.sessionId}`
@@ -18467,7 +18372,7 @@ function SidebarQueue() {
                 const draftText = row.draftText;
                 const body = draftText !== void 0 && draftText.trim() !== "" ? draftText : previews[row.sessionId];
                 const chip = row.lamp === void 0 ? void 0 : LAMP_CHIP[row.lamp];
-                return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+                return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
                   "div",
                   {
                     ref: (element) => {
@@ -18520,22 +18425,22 @@ function SidebarQueue() {
                       openSessionInUi(row.sessionId);
                     },
                     children: [
-                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {})
+                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {})
                       ] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
-                      body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }),
-                        row.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
-                        row.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[row.lamp].className]}`, children: [
-                          LAMP_CHIP[row.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+                      body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }),
+                        row.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
+                        row.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[row.lamp].className]}`, children: [
+                          LAMP_CHIP[row.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
                           t(LAMP_CHIP[row.lamp].key)
                         ] })
                       ] })
@@ -18544,9 +18449,9 @@ function SidebarQueue() {
                   row.cardId
                 );
               }),
-              recentRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { ref: recentHeadRef, className: talk_map_default["sidebarQueueRecentHead"], children: t("statusRail.recent") }),
-                visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+              recentRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { ref: recentHeadRef, className: talk_map_default["sidebarQueueRecentHead"], children: t("statusRail.recent") }),
+                visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
                   "div",
                   {
                     ref: (element) => {
@@ -18590,23 +18495,23 @@ function SidebarQueue() {
                       closeMapPanel();
                     },
                     children: [
-                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {})
+                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {})
                       ] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
-                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
+                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
+                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
-                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })
+                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })
                     ]
                   },
                   "recent-" + row.sessionId
                 )),
-                hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+                hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
                   "button",
                   {
                     type: "button",
@@ -18620,61 +18525,53 @@ function SidebarQueue() {
               ] }) : null
             ]
           }
-        ),
-        debugOpen ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
-          DebugPanel,
-          {
-            viewing: activeSession,
-            rows: rows.map((row) => ({ sessionId: row.sessionId, ...row.lamp !== void 0 ? { lamp: row.lamp } : {} })),
-            recent: recentRows.map((row) => ({ sessionId: row.sessionId, ...row.lamp !== void 0 ? { lamp: row.lamp } : {} }))
-          }
-        ) : null
+        )
       ]
     }
   );
 }
 
 // src/client/MapToggleButton.tsx
-var import_jsx_runtime23 = require("react/jsx-runtime");
+var import_jsx_runtime22 = require("react/jsx-runtime");
 function MapIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("svg", { className: talk_map_default["toggleIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M9 4v14" }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M15 6v14" })
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("svg", { className: talk_map_default["toggleIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M9 4v14" }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M15 6v14" })
   ] });
 }
 function BackIcon2() {
-  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("svg", { className: talk_map_default["backToCurrentIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("circle", { cx: "12", cy: "12", r: "6.5" }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("circle", { cx: "12", cy: "12", r: "1.6", fill: "currentColor", stroke: "none" }),
-    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M12 1.8v4.2M12 18v4.2M1.8 12h4.2M18 12h4.2" })
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("svg", { className: talk_map_default["backToCurrentIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("circle", { cx: "12", cy: "12", r: "6.5" }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("circle", { cx: "12", cy: "12", r: "1.6", fill: "currentColor", stroke: "none" }),
+    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M12 1.8v4.2M12 18v4.2M1.8 12h4.2M18 12h4.2" })
   ] });
 }
 function MapToggleButton(props) {
-  const open = (0, import_react22.useSyncExternalStore)(mapUi.subscribe, () => mapUi.get().open);
-  const locale = (0, import_react22.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const open = (0, import_react21.useSyncExternalStore)(mapUi.subscribe, () => mapUi.get().open);
+  const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
   const forceWideForTest = typeof location !== "undefined" && new URLSearchParams(location.search).has("queue");
   const wide = props.wide === true || forceWideForTest;
-  (0, import_react22.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     reportSidebarWide(wide);
   }, [wide]);
   const backTitle = t("map.backToCurrent");
   const classNames = [wide ? talk_map_default["toggleRow"] : talk_map_default["toggleButton"]];
   if (open) classNames.push(talk_map_default["toggleButtonActive"]);
-  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
     "div",
     {
       className: `${talk_map_default["toggleWrap"]}${wide ? ` ${talk_map_default["toggleWrapWide"]}` : ""}`,
       style: wide ? { display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, width: "100%", minWidth: 0, flex: "1 1 100%" } : void 0,
       children: [
-        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, {}) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
+        wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(SidebarQueue, {}) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
           "div",
           {
             className: talk_map_default["toggleControls"],
             style: { display: "flex", alignItems: "center", gap: 4, flex: "none" },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
                 "button",
                 {
                   type: "button",
@@ -18687,12 +18584,12 @@ function MapToggleButton(props) {
                     mapUi.toggle();
                   },
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MapIcon, {}),
-                    wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: talk_map_default["toggleLabel"], children: t("map.toggle") }) : null
+                    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MapIcon, {}),
+                    wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["toggleLabel"], children: t("map.toggle") }) : null
                   ]
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
                 "button",
                 {
                   type: "button",
@@ -18707,7 +18604,7 @@ function MapToggleButton(props) {
                     closeMapPanel();
                     openSessionInUi(sessionId);
                   },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(BackIcon2, {})
+                  children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(BackIcon2, {})
                 }
               )
             ]

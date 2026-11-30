@@ -29,7 +29,6 @@ import { isPinnedSession, localPins } from './pins.ts'
 import { useReorder } from './reorder.ts'
 import { RailCardMenu, type RailMenuTarget } from './rail-menu.tsx'
 import { readPreviewTexts } from './preview-cache.ts'
-import { DebugPanel } from './DebugPanel.tsx'
 import { debugLog } from './debug-log.ts'
 import { sessionActivity } from './session-activity.ts'
 import { sessionAlerts } from './session-alerts.ts'
@@ -147,7 +146,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   /** Mirrors the map rail: five visible, +5 per 「查看更多」 or bottom wheel. */
   const [recentLimit, setRecentLimit] = useState(RECENT_PAGE_SIZE)
   /** Scrolled into 「最近的任务」: the sticky header names that section instead of the queue. */
-  const [debugOpen, setDebugOpen] = useState(false)
   const [atRecent, setAtRecent] = useState(false)
   const recentHeadRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -509,13 +507,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       <div className={styles['sidebarQueueHead']}>
         <span className={styles['sidebarQueueHeadText']}>{atRecent ? t('statusRail.recent') : t('statusRail.title')}</span>
         <span className={styles['sidebarQueueCount']}>{atRecent ? unpinnedRecentRows.length : rows.length}</span>
-        <button
-          type="button"
-          onClick={() => { setDebugOpen(open => !open) }}
-          style={{ marginLeft: 6, font: '9px/1 ui-monospace, monospace', padding: '1px 5px', borderRadius: 4, border: '1px solid rgba(255,255,255,0.18)', background: 'transparent', color: 'inherit', opacity: 0.6, cursor: 'pointer' }}
-        >
-          调试
-        </button>
       </div>
       <div
         ref={listRef}
@@ -718,15 +709,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
           )
           : null}
       </div>
-      {debugOpen
-        ? (
-            <DebugPanel
-              viewing={activeSession}
-              rows={rows.map(row => ({ sessionId: row.sessionId, ...(row.lamp !== undefined ? { lamp: row.lamp } : {}) }))}
-              recent={recentRows.map(row => ({ sessionId: row.sessionId, ...(row.lamp !== undefined ? { lamp: row.lamp } : {}) }))}
-            />
-          )
-        : null}
     </div>
   )
 }
