@@ -203,11 +203,18 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
         // Click-time decision, mirroring the map menu.
         const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target)
         debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone}`)
+        // After the mutation, log the store truth itself: if these are true while the panel still
+        // shows manual(0), the panel subscription is the broken half, not the store.
+        const reportStore = (phase: string): void => {
+          debugLog(`  ${phase} finished=${sessionActivity.isFinished(target)} manual=${sessionActivity.manualSnapshot().has(target)} total=${sessionActivity.getSnapshot().size}`)
+        }
         if (alreadyDone) {
           sessionActivity.acknowledge(target)
+          reportStore('ack')
           flash(t('menu.markAllReadDone'))
         } else {
           sessionActivity.markFinished(target)
+          reportStore('mark')
           flash(sessionActivity.isFinished(target) ? t('menu.markedUnread') : t('menu.markFailed'))
         }
         props.onChanged?.()

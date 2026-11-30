@@ -34,9 +34,12 @@ export function DebugPanel(props: {
   recent: readonly { sessionId: string; lamp?: string }[]
 }): React.JSX.Element {
   const snapshot = useSyncExternalStore(subscribe, () => lines.length)
-  const finished = useSyncExternalStore(sessionActivity.subscribe, sessionActivity.getSnapshot)
-  const manual = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.manualSnapshot())
-  const forced = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot())
+  // Subscribe to a counter, then read the sets directly: set-identity based subscriptions were
+  // suspected of keeping a stale snapshot (the panel showed manual(0) while the store had it).
+  useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
+  const finished = sessionActivity.getSnapshot()
+  const manual = sessionActivity.manualSnapshot()
+  const forced = sessionActivity.forcedReadSnapshot()
   const [copied, setCopied] = useState(false)
 
   const text = [

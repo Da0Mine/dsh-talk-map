@@ -52,6 +52,8 @@ const markedView = new Map<string, number>()
 let snapshot: ReadonlySet<string> = new Set()
 /** Last storage failure, surfaced by the debug panel. */
 let lastPersistError: string | undefined
+/** Bumped on every mutation so subscribers can re-read without relying on set identity. */
+let revision = 0
 let manualSnapshot: ReadonlySet<string> = new Set()
 let forcedReadSnapshot: ReadonlySet<string> = new Set()
 let interruptedSnapshot: ReadonlySet<string> = new Set()
@@ -63,6 +65,7 @@ function publish(): void {
   forcedReadSnapshot = new Set(readOverride)
   historySnapshot = new Map(history)
   interruptedSnapshot = new Set(interrupted)
+  revision += 1
   for (const listener of listenerSet) listener()
 }
 
@@ -139,6 +142,10 @@ export const sessionActivity = {
   /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
   forcedReadSnapshot(): ReadonlySet<string> {
     return forcedReadSnapshot
+  },
+  /** Monotonic counter: subscribers read the sets directly after it changes. */
+  revision(): number {
+    return revision
   },
   /** Storage failure text for the debug panel (undefined when everything is fine). */
   lastError(): string | undefined {

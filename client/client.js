@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b851 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b852 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b851 · Search cards on the map",
+  "global.searchPlaceholder": "b852 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11651,6 +11651,7 @@ var viewedAt = /* @__PURE__ */ new Map();
 var markedView = /* @__PURE__ */ new Map();
 var snapshot4 = /* @__PURE__ */ new Set();
 var lastPersistError;
+var revision = 0;
 var manualSnapshot = /* @__PURE__ */ new Set();
 var forcedReadSnapshot = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
@@ -11661,6 +11662,7 @@ function publish3() {
   forcedReadSnapshot = new Set(readOverride);
   historySnapshot = new Map(history);
   interruptedSnapshot = new Set(interrupted);
+  revision += 1;
   for (const listener of listenerSet) listener();
 }
 function persist4() {
@@ -11727,6 +11729,10 @@ var sessionActivity = {
   /** Ids the user explicitly marked read: the rails must not show a lamp for them. */
   forcedReadSnapshot() {
     return forcedReadSnapshot;
+  },
+  /** Monotonic counter: subscribers read the sets directly after it changes. */
+  revision() {
+    return revision;
   },
   /** Storage failure text for the debug panel (undefined when everything is fine). */
   lastError() {
@@ -14743,9 +14749,10 @@ function subscribe(listener) {
 }
 function DebugPanel(props) {
   const snapshot6 = (0, import_react12.useSyncExternalStore)(subscribe, () => lines.length);
-  const finished2 = (0, import_react12.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
-  const manual = (0, import_react12.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.manualSnapshot());
-  const forced = (0, import_react12.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot());
+  (0, import_react12.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const finished2 = sessionActivity.getSnapshot();
+  const manual = sessionActivity.manualSnapshot();
+  const forced = sessionActivity.forcedReadSnapshot();
   const [copied, setCopied] = (0, import_react12.useState)(false);
   const text = [
     `build: ${t("global.searchPlaceholder")}`,
@@ -14969,11 +14976,16 @@ function RailCardMenu(props) {
         const target = props.target.sessionId;
         const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target);
         debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone}`);
+        const reportStore = (phase) => {
+          debugLog(`  ${phase} finished=${sessionActivity.isFinished(target)} manual=${sessionActivity.manualSnapshot().has(target)} total=${sessionActivity.getSnapshot().size}`);
+        };
         if (alreadyDone) {
           sessionActivity.acknowledge(target);
+          reportStore("ack");
           flash(t("menu.markAllReadDone"));
         } else {
           sessionActivity.markFinished(target);
+          reportStore("mark");
           flash(sessionActivity.isFinished(target) ? t("menu.markedUnread") : t("menu.markFailed"));
         }
         props.onChanged?.();
@@ -18048,7 +18060,8 @@ function SidebarQueue() {
     [workspaceState]
   );
   const alerts2 = (0, import_react21.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
-  const finished2 = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const finished2 = sessionActivity.getSnapshot();
   const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
   const [drafts, setDrafts] = (0, import_react21.useState)(() => readDraftTexts());
   const [previews, setPreviews] = (0, import_react21.useState)(readPreviewTexts);
@@ -18067,8 +18080,10 @@ function SidebarQueue() {
   } });
   const [menu, setMenu] = (0, import_react21.useState)(null);
   const localPinSet = (0, import_react21.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
-  const manualUnread2 = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.manualSnapshot());
-  const forcedRead = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot());
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const manualUnread2 = sessionActivity.manualSnapshot();
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const forcedRead = sessionActivity.forcedReadSnapshot();
   const sessionsRef = (0, import_react21.useRef)(sessions);
   sessionsRef.current = sessions;
   const askedRef = (0, import_react21.useRef)(/* @__PURE__ */ new Map());

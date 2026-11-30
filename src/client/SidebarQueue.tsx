@@ -127,7 +127,8 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     [workspaceState],
   )
   const alerts = useSyncExternalStore(sessionAlerts.subscribe, sessionAlerts.getSnapshot)
-  const finished = useSyncExternalStore(sessionActivity.subscribe, sessionActivity.getSnapshot)
+  useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
+  const finished = sessionActivity.getSnapshot()
   const locale = useSyncExternalStore(subscribeLocale, activeLocale, activeLocale)
   const [drafts, setDrafts] = useState<Record<string, string>>(() => readDraftTexts())
   const [previews, setPreviews] = useState<Record<string, string>>(readPreviewTexts)
@@ -152,8 +153,10 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const moreRef = useRef({ hasMore: false, loadMore: () => {} })
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
   const localPinSet = useSyncExternalStore(localPins.subscribe, () => localPins.get())
-  const manualUnread = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.manualSnapshot())
-  const forcedRead = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.forcedReadSnapshot())
+  useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
+  const manualUnread = sessionActivity.manualSnapshot()
+  useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
+  const forcedRead = sessionActivity.forcedReadSnapshot()
   /** Latest session feed for the 500 ms viewing-session poll (timers cannot close over state). */
   const sessionsRef = useRef(sessions)
   sessionsRef.current = sessions
