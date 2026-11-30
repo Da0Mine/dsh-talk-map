@@ -251,8 +251,14 @@ export const sessionActivity = {
         // Released by real reading only: the Host flipped unread→read, the map was reopened onto
         // it, or the user marked it read. A plain "it is on screen again" must NOT clear it — that
         // rule wiped the mark the instant it was made for the conversation being viewed.
-        const readElsewhere = previousUnread === true && unread === false
-        const cameBackToIt = (row?.retainedBy?.mainView ?? 0) > 0
+        // Same for the Host's own flag: while a hand-made mark is present it is authoritative.
+        const readElsewhere = !manualUnread.has(sessionId)
+          && previousUnread === true && unread === false
+        // A hand-made mark is released only by opening the conversation again or by marking it
+        // read — never by "the map was reopened while it happened to be the main view", which is
+        // exactly the state you are in when you mark the conversation you are looking at.
+        const cameBackToIt = !manualUnread.has(sessionId)
+          && (row?.retainedBy?.mainView ?? 0) > 0
           && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch
         if (readElsewhere || cameBackToIt) {
           finished.delete(sessionId)

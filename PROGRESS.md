@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.51`：**全量审了"谁会清掉手动标记"**，找到最后两条还在吃的规则——它们恰好都命中"给正在看的会话标为未读"这一种情形：① `cameBackToIt`（`mainView > 0 && markedEpoch < panelEpoch`）——正在看的会话一定 `mainView > 0`，你每次开关地图（`beginPanelSession` 让 `panelEpoch +1`）就会把标记释放；② `readElsewhere`（宿主 `completionUnread` true→false）——你聚焦到那个会话时宿主会立刻把 unread 置 false。两条现在都加了 `!manualUnread.has(id)` 前置：**手动标记只由 `acknowledge`（重新打开该对话 / 右键标为已读）或 `forget`（会话被删/归档）清除**。审计结果：全文件仅 3 处 `manualUnread.delete`，分别位于 observe 释放块（已不可能命中手动标记）、acknowledge、forget。新增单测 `test/unread-mainview.test.mjs` 复刻该场景：`beginPanelSession` → 标记 → 两拍 observe → 再 `beginPanelSession` → 宿主 true→false，`afterTwoObserves/afterHostFlip` 均为 true，`acknowledge` 后 false。`unread-lazy` 与 `probe 151/151` 同绿；离线 `?queue=1` 标记链路 `manual(1): s6` / `rows(4)` 出现 `s6 → done`。
+
 - 2026-11-30 `0.8.50`：面板 `build: b849` 证明用户确实在新包上，但点标为未读后 `manual(0)`、`finished(524)` 都没动——这说明**状态改了但订阅方收到的是旧快照**。真因：`markFinished` 里是 `persist(); publish()`，而 `persist()` 会 `localStorage.setItem`；用户的 `finished` 已积到 524 条（含大量 `mnemon-run` 子代理 id），写入超配额直接 throw，publish 永不执行 → 内存里有标记、界面和面板全是旧快照。改法：① `persist()` 永不抛出（内部 try/catch，记 `lastPersistError`）；② `markFinished` / `acknowledge` 改为 **publish 在前、落盘在后**；③ 落盘失败时自救（history 裁到 60 条、finished 裁到 120 条再试一次）；④ 面板新增 `storageError:` 一行。probe 151/151、`unread-lazy` 通过、离线 `?queue=1` 标记链路仍正常。
 
 - 2026-11-30 `0.8.49`：调试面板第一行加**构建戳**（复用 i18n 的 `global.searchPlaceholder` 前缀，如 `build: b849 · …`）——先确认"用户到底加载的是哪个包"，再谈行为。起因：0.8.48 已把 `shownAgain` 那条规则删掉（bundle 里 grep `shownAgain` = 0 命中），但用户反馈依旧；最可能是页面仍跑着 0.8.47 的模块图（client 模块在启动时注册进聚合地址，热加载不一定替换已注册 factory）。离线复测（`?queue=1`，b848）：面板打印 `build: b848`；对 recent 无灯卡 `s6` 点标为未读 → `finished(1): s6`、`manual(1): s6`、`rows(4)` 出现 `s6 → done`。probe 151/151。
