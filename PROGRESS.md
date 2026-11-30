@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.62`：① 再收窄：列表内边距 10 → 4、`--rail-pad` → 4，面板 270 → **258**（恰好卡 250 + 8）；`.statusRailCard` 加 `flex: none` 防止被 flex 压窄（之前面板变窄时卡片被挤到 238）。② **卡片比例与地图卡一致**：删掉 `.statusRailCard` 的 `min-height: 84px` 覆盖，沿用 `.card` 的 224×104 基准；实测卡片 250×126，与地图 100% 缩放下同尺寸。③ **展开时的白光描边**：`.statusRail[data-open="1"] .statusRailPanel` 加 `outline: 1px solid rgba(255,255,255,0.3)` + `animation: railEdgeGlow 900ms cubic-bezier(.22,.61,.36,1) both`（从 0.06 内描边/无外发光 缓慢过渡到 0.34 内描边 + 22px/52px 白色光晕），收起状态不带动画也不发光。probe 151/151。
+
 - 2026-11-30 `0.8.61`：按用户要求**不改卡片比例**，改为收窄侧栏。撤销 0.8.60 的「卡片填满槽位」，` .statusRailCard` 恢复 `width: var(--rail-card-w)`；`.statusRailSlot` 改 `display:flex; justify-content:center`，多余宽度两侧平分（不再贴左）；面板宽度公式去掉多余的 `+38px`：`--rail-w: calc(var(--rail-card-outer) + var(--rail-pad) * 2)`。实测：面板 308 → **270**，列表内边距 10，槽位 250，卡片 250（自然宽度，未拉伸、无裁切）。毛玻璃保持不变（68% 半透明 + `blur(14px) saturate(1.15)`）。probe 151/151。
 
 - 2026-11-30 `0.8.60`：① **毛玻璃恢复**（用户要求），但只用 CSS：`.statusRailPanel` = `color-mix(in srgb, #14161c 68%, transparent)` + `backdrop-filter: blur(14px) saturate(1.15)`；不做 SVG 位移滤镜（那才是被删的昂贵部分）。计算样式复核：`backdropFilter: blur(14px) saturate(1.15)`、背景 68% 半透明。② **修卡片错位**：`.statusRailCard` 原来写死 `width: var(--rail-card-w)`（224 内容宽），比槽窄就左对齐留白、比槽宽就被面板 `overflow:hidden` 裁掉——控制台量到 card 250 / slot 288。改为 `width:100%; max-width:100%; box-sizing:border-box`，并给 `.statusRailSlot` 加 `width:100%`；复测 card=288=slot。侧栏队列的 `.sidebarQueueCard` 早已是 100%，未受影响。probe 151/151。

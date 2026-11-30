@@ -2227,7 +2227,7 @@
   z-index: 6;
   pointer-events: none;
   --rail-card-w: 224px;
-  --rail-pad: 10px;
+  --rail-pad: 4px;
   /* .card is content-box: 224 content + 13px padding each side paints 250 wide. */
   --rail-card-outer: calc(var(--rail-card-w) + 26px);
   /* +2px: the card's own 1px border on each side must not be clipped */
@@ -2291,8 +2291,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Room for the lamp halo: an overflow:auto box clips on both axes, and the glow spreads 40px. */
-  padding: 16px 18px 18px;
+  /* Tight side padding: the halo is drawn by the panel itself now, not by the list's overflow. */
+  padding: 10px 4px 12px;
 }
 
 .statusRailEmpty {
@@ -2322,7 +2322,9 @@
 /* A rail card is a board card: same width, same faces, same lamp. */
 .statusRailCard {
   width: var(--rail-card-w);
-  min-height: 84px;
+  flex: none;
+  /* Same proportions as a board card: .card's 224 × 104. The old 84px override made rail cards
+     visibly squatter than the map's. */
   cursor: grab;
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
@@ -2726,6 +2728,30 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
+/* Open: a white edge glow eases in slowly so the rail separates from the canvas behind it. */
+.statusRail[data-open="1"] .statusRailPanel {
+  /* A real edge line plus a soft halo: the frosted panel alone did not separate from the canvas. */
+  outline: 1px solid rgba(255, 255, 255, 0.3);
+  outline-offset: -1px;
+  animation: railEdgeGlow 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes railEdgeGlow {
+  from {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 0 0 rgba(255, 255, 255, 0);
+    outline-color: rgba(255, 255, 255, 0);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.34),
+      0 0 22px rgba(255, 255, 255, 0.22),
+      0 0 52px rgba(255, 255, 255, 0.12);
+    outline-color: rgba(255, 255, 255, 0.3);
+  }
+}
+
 
 /* The lamp glow was clipped by the scrolling list (an overflow:auto box clips on both axes), so it
    could never reach the glass edge. Scroll the panel instead and let the list overflow freely —
@@ -2742,7 +2768,8 @@
 
 .statusRailList {
   overflow: visible;
-  padding: 10px;
+  /* 4px: the rail is card-width only, so the side padding is what sets its total width. */
+  padding: 10px 4px 12px;
 }
 
 /* Empty state inside the sidebar queue board (it used to unmount instead). */
