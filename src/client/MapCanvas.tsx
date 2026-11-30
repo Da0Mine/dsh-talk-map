@@ -1970,6 +1970,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   }
 
   const openSession = (sessionId: string): void => {
+    // A click that arrives right after the context menu closed belongs to the menu, not the card.
+    if (menuJustClosed()) return
     // Looking at it counts as reading it: drop the map's own "finished, unread".
     sessionActivity.acknowledge(sessionId)
     // Open first: if the runtime has no session opener, the map stays up (and

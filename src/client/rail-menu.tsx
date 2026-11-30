@@ -38,6 +38,18 @@ export interface RailCardMenuProps {
   onChanged?: () => void
 }
 
+/**
+ * The menu closes on pointerdown and unmounts before the matching click is dispatched, so that
+ * click lands on the card underneath — whose handler opens the conversation and calls
+ * sessionActivity.forget(), wiping a mark that was made a moment earlier. Cards ask this before
+ * acting on a click.
+ */
+let menuClosedAt = 0
+
+export function menuJustClosed(windowMs = 400): boolean {
+  return Date.now() - menuClosedAt < windowMs
+}
+
 export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
   const [rename, setRename] = useState(false)
   const [renameValue, setRenameValue] = useState(props.target.title)

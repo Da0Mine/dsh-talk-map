@@ -71,6 +71,16 @@ if (box !== null) {
     const item = [...document.querySelectorAll('[role="menuitem"]')].find(n => (n.textContent ?? '').includes('标为未读'))
     item?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   })
+  // 复现真实时序：菜单在 pointerdown 关闭 → 同一手势的 click 落到卡片上
+  await page.evaluate((sessionId) => {
+    const card = [...document.querySelectorAll('[data-talkmap-queue-root] .tm_card')].find(n => (n.textContent ?? '').includes(sessionId))
+    card?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  }, 'x')
+  const fallThrough = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-talkmap-queue-root] .tm_card')]
+    cards[0]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    return true
+  })
   await page.waitForTimeout(900)
   after = await panel()
 }
