@@ -1,39 +1,20 @@
 /**
- * Temporary diagnostic overlay for the sidebar queue.
- *
- * The unread mark behaved differently in the running app than in the offline harness, and every
- * guess about which layer swallowed it was wrong at least once. This panel prints the three sets
- * the lamp depends on plus the resolved rows, so the answer is read instead of inferred.
- *
- * Removed once the marking is confirmed working in the live app.
+ * Temporary diagnostic overlay for the sidebar queue: prints the resolved viewer, the three sets
+ * the lamp depends on, every row's lamp and a log of who touched the store.
+ * Removed once the unread marking is confirmed in the live app.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { debugLines, debugSubscribe, debugTick } from './debug-log.ts'
 import { t } from './i18n.ts'
-import { sessionActivity } from './session-activity.ts'
+import { ACTIVITY_INSTANCE, sessionActivity } from './session-activity.ts'
 
-const lines: string[] = []
-const listeners = new Set<() => void>()
-
-export function debugLog(text: string): void {
-  const stamp = new Date().toISOString().slice(11, 19)
-  lines.push(`${stamp} ${text}`)
-  if (lines.length > 60) lines.splice(0, lines.length - 60)
-  for (const listener of listeners) listener()
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => { listeners.delete(listener) }
-}
-
-const EMPTY: readonly string[] = []
 
 export function DebugPanel(props: {
   viewing: string | undefined
   rows: readonly { sessionId: string; lamp?: string }[]
   recent: readonly { sessionId: string; lamp?: string }[]
 }): React.JSX.Element {
-  const snapshot = useSyncExternalStore(subscribe, () => lines.length)
+  useSyncExternalStore(debugSubscribe, debugTick)
   // Subscribe to a counter, then read the sets directly: set-identity based subscriptions were
   // suspected of keeping a stale snapshot (the panel showed manual(0) while the store had it).
   useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
@@ -44,6 +25,7 @@ export function DebugPanel(props: {
 
   const text = [
     `build: ${t('global.searchPlaceholder')}`,
+    `instance: ${ACTIVITY_INSTANCE}`,
     `viewing: ${props.viewing ?? 'none'}`,
     `finished(${finished.size}): ${[...finished].map(id => id.slice(0, 10)).join(' ') || '-'}`,
     `manual(${manual.size}): ${[...manual].map(id => id.slice(0, 10)).join(' ') || '-'}`,
@@ -54,10 +36,9 @@ export function DebugPanel(props: {
     `recent(${props.recent.length}):`,
     ...props.recent.slice(0, 12).map(row => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? 'no-lamp'}`),
     '--- log ---',
-    ...lines.slice(-24),
+    ...debugLines().slice(-24),
   ].join('\n')
 
-  useEffect(() => { setCopied(false) }, [snapshot])
 
   return (
     <div
@@ -95,4 +76,3 @@ export function DebugPanel(props: {
   )
 }
 
-export { EMPTY }

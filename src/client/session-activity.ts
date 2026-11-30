@@ -15,6 +15,7 @@
  * Both sets are persisted (see state-persist.ts) so a restart does not wipe the
  * green "待查看" lamps — or the "已中断" notes of runs that were cut off.
  */
+import { debugLog } from './debug-log.ts'
 import { readArchive } from './read-archive.ts'
 import type { SessionStatusFact } from './dsh.ts'
 import { loadLampState, recordRunningAtShutdown, saveLampState } from './state-persist.ts'
@@ -26,38 +27,71 @@ interface SummaryLike {
 }
 
 const lastRunning = new Map<string, boolean>()
-const finished = new Set<string>()
+/**
+ * All mutable state lives on globalThis. If the bundle is ever evaluated twice (two module
+ * registries, a stale copy still mounted), a module-local Set would give each copy its own
+ * store: the menu would mutate one while the panel and the list read the other.
+ */
+interface ActivitySets {
+  finished: Set<string>
+  interrupted: Set<string>
+  history: Map<string, number>
+  manualUnread: Set<string>
+  readOverride: Set<string>
+  markedEpoch: Map<string, number>
+  markedView: Map<string, number>
+  viewedAt: Map<string, number>
+  listeners: Set<() => void>
+  revision: number
+}
+const sharedKey = '__talkMapActivitySets'
+const globalStore = globalThis as unknown as Record<string, ActivitySets | undefined>
+const shared: ActivitySets = globalStore[sharedKey] ?? {
+  finished: new Set<string>(),
+  interrupted: new Set<string>(),
+  history: new Map<string, number>(),
+  manualUnread: new Set<string>(),
+  readOverride: new Set<string>(),
+  markedEpoch: new Map<string, number>(),
+  markedView: new Map<string, number>(),
+  viewedAt: new Map<string, number>(),
+  listeners: new Set<() => void>(),
+  revision: 0,
+}
+globalStore[sharedKey] = shared
+/** Instance tag: printed in the log so two copies would be visible at a glance. */
+export const ACTIVITY_INSTANCE = Math.random().toString(36).slice(2, 6)
+const finished = shared.finished
 /** sessionId → when it finished for the first time. Outlives the 待查看 lamp (「最近的任务」). */
-const history = new Map<string, number>()
+const history = shared.history
 let historySnapshot: ReadonlyMap<string, number> = new Map()
-const interrupted = new Set<string>()
+const interrupted = shared.interrupted
 /** Ids restored from storage: the first observation may clear them (see observe). */
 const hydrated = new Set<string>()
 /** Marks the user made by hand: they must win over the "main view counts as read" rule. */
-const manualUnread = new Set<string>()
+const manualUnread = shared.manualUnread
 /** Ids the user marked as read while the Host still reports them unread: do not re-import. */
-const readOverride = new Set<string>()
+const readOverride = shared.readOverride
 /** Set when the panel mounts; the first observation then re-establishes the baseline. */
 let needsBaseline = true
 /** Bumped every time the map panel mounts: marks carry the epoch they were made in. */
 let panelEpoch = 0
-const markedEpoch = new Map<string, number>()
+const markedEpoch = shared.markedEpoch
 /** Last completionUnread we saw per session, to detect a real transition. */
 const lastUnread = new Map<string, boolean | undefined>()
 /** Monotonic "this conversation was shown" counter, plus the counter of its last unread mark. */
 let viewSeq = 0
 let lastViewer: string | undefined
-const viewedAt = new Map<string, number>()
-const markedView = new Map<string, number>()
+const viewedAt = shared.viewedAt
+const markedView = shared.markedView
 let snapshot: ReadonlySet<string> = new Set()
 /** Last storage failure, surfaced by the debug panel. */
 let lastPersistError: string | undefined
 /** Bumped on every mutation so subscribers can re-read without relying on set identity. */
-let revision = 0
 let manualSnapshot: ReadonlySet<string> = new Set()
 let forcedReadSnapshot: ReadonlySet<string> = new Set()
 let interruptedSnapshot: ReadonlySet<string> = new Set()
-const listenerSet = new Set<() => void>()
+const listenerSet = shared.listeners
 
 function publish(): void {
   snapshot = new Set(finished)
@@ -65,7 +99,7 @@ function publish(): void {
   forcedReadSnapshot = new Set(readOverride)
   historySnapshot = new Map(history)
   interruptedSnapshot = new Set(interrupted)
-  revision += 1
+  shared.revision += 1
   for (const listener of listenerSet) listener()
 }
 
@@ -145,7 +179,7 @@ export const sessionActivity = {
   },
   /** Monotonic counter: subscribers read the sets directly after it changes. */
   revision(): number {
-    return revision
+    return shared.revision
   },
   /** Storage failure text for the debug panel (undefined when everything is fine). */
   lastError(): string | undefined {
@@ -205,6 +239,9 @@ export const sessionActivity = {
       const wasRunning = lastRunning.get(sessionId)
       lastRunning.set(sessionId, running)
       if (running || blocked) {
+        if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+          debugLog(`release run/blocked ${sessionId.slice(0, 10)}`)
+        }
         readOverride.delete(sessionId)
         // A new run (or a question) supersedes both marks.
         if (finished.delete(sessionId)) changed = true
@@ -268,6 +305,7 @@ export const sessionActivity = {
           && (row?.retainedBy?.mainView ?? 0) > 0
           && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch
         if (readElsewhere || cameBackToIt) {
+          debugLog(`release ${readElsewhere ? 'readElsewhere' : 'cameBackToIt'} ${sessionId.slice(0, 10)}`)
           finished.delete(sessionId)
           manualUnread.delete(sessionId)
           markedEpoch.delete(sessionId)
@@ -321,6 +359,9 @@ export const sessionActivity = {
   acknowledge(sessionId: string): void {
     // Order matters: hadOverride must be read BEFORE adding, otherwise the publish that tells
     // the rails about the override never fires and the lamp stays on screen.
+    if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+      debugLog(`release acknowledge ${sessionId.slice(0, 10)}`)
+    }
     const hadOverride = !readOverride.has(sessionId)
     readArchive.mark(sessionId)
     readOverride.add(sessionId)
@@ -339,6 +380,9 @@ export const sessionActivity = {
     lastRunning.delete(sessionId)
     hydrated.delete(sessionId)
     manualUnread.delete(sessionId)
+    if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+      debugLog(`release forget ${sessionId.slice(0, 10)}`)
+    }
     const removed = finished.delete(sessionId) || interrupted.delete(sessionId)
     if (removed) {
       persist()

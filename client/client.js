@@ -67,7 +67,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
     var useEffect17 = React.useEffect;
     var useLayoutEffect4 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
-    function useSyncExternalStore$2(subscribe3, getSnapshot2) {
+    function useSyncExternalStore$2(subscribe2, getSnapshot2) {
       var value = getSnapshot2(), _useState = useState14({ inst: { value, getSnapshot: getSnapshot2 } }), inst = _useState[0].inst, forceUpdate = _useState[1];
       useLayoutEffect4(
         function() {
@@ -75,16 +75,16 @@ var require_use_sync_external_store_shim_production = __commonJS({
           inst.getSnapshot = getSnapshot2;
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
         },
-        [subscribe3, value, getSnapshot2]
+        [subscribe2, value, getSnapshot2]
       );
       useEffect17(
         function() {
           checkIfSnapshotChanged(inst) && forceUpdate({ inst });
-          return subscribe3(function() {
+          return subscribe2(function() {
             checkIfSnapshotChanged(inst) && forceUpdate({ inst });
           });
         },
-        [subscribe3]
+        [subscribe2]
       );
       useDebugValue2(value);
       return value;
@@ -99,7 +99,7 @@ var require_use_sync_external_store_shim_production = __commonJS({
         return true;
       }
     }
-    function useSyncExternalStore$1(subscribe3, getSnapshot2) {
+    function useSyncExternalStore$1(subscribe2, getSnapshot2) {
       return getSnapshot2();
     }
     var shim = "undefined" === typeof window || "undefined" === typeof window.document || "undefined" === typeof window.document.createElement ? useSyncExternalStore$1 : useSyncExternalStore$2;
@@ -134,7 +134,7 @@ var require_with_selector_production = __commonJS({
     var useEffect17 = React.useEffect;
     var useMemo5 = React.useMemo;
     var useDebugValue2 = React.useDebugValue;
-    exports.useSyncExternalStoreWithSelector = function(subscribe3, getSnapshot2, getServerSnapshot, selector, isEqual) {
+    exports.useSyncExternalStoreWithSelector = function(subscribe2, getSnapshot2, getServerSnapshot, selector, isEqual) {
       var instRef = useRef11(null);
       if (null === instRef.current) {
         var inst = { hasValue: false, value: null };
@@ -174,7 +174,7 @@ var require_with_selector_production = __commonJS({
         },
         [getSnapshot2, getServerSnapshot, selector, isEqual]
       );
-      var value = useSyncExternalStore9(subscribe3, instRef[0], instRef[1]);
+      var value = useSyncExternalStore9(subscribe2, instRef[0], instRef[1]);
       useEffect17(
         function() {
           inst.hasValue = true;
@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b852 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b853 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b852 · Search cards on the map",
+  "global.searchPlaceholder": "b853 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1390,7 +1390,7 @@ function lastOpenedSession() {
 }
 
 // src/client/MapOverlay.tsx
-var import_react18 = require("react");
+var import_react17 = require("react");
 
 // src/client/font-scale.ts
 var STORAGE_KEY = "dsh.talk-map.font-step";
@@ -1982,7 +1982,7 @@ var readArchive = {
 };
 
 // src/client/MapCanvas.tsx
-var import_react16 = require("react");
+var import_react15 = require("react");
 
 // node_modules/@xyflow/react/dist/esm/index.js
 var import_jsx_runtime4 = require("react/jsx-runtime");
@@ -7689,7 +7689,7 @@ var createStoreImpl = (createState) => {
   };
   const getState = () => state3;
   const getInitialState2 = () => initialState;
-  const subscribe3 = (listener) => {
+  const subscribe2 = (listener) => {
     listeners10.add(listener);
     return () => listeners10.delete(listener);
   };
@@ -7701,7 +7701,7 @@ var createStoreImpl = (createState) => {
     }
     listeners10.clear();
   };
-  const api = { setState: setState2, getState, getInitialState: getInitialState2, subscribe: subscribe3, destroy };
+  const api = { setState: setState2, getState, getInitialState: getInitialState2, subscribe: subscribe2, destroy };
   const initialState = state3 = createState(setState2, getState, api);
   return api;
 };
@@ -11632,37 +11632,74 @@ function attachAlertSource(remote, list) {
   };
 }
 
+// src/client/debug-log.ts
+var lines = [];
+var listeners7 = /* @__PURE__ */ new Set();
+function debugLog(text) {
+  const stamp = (/* @__PURE__ */ new Date()).toISOString().slice(11, 19);
+  lines.push(`${stamp} ${text}`);
+  if (lines.length > 80) lines.splice(0, lines.length - 80);
+  for (const listener of listeners7) listener();
+}
+function debugTick() {
+  return lines.length;
+}
+function debugSubscribe(listener) {
+  listeners7.add(listener);
+  return () => {
+    listeners7.delete(listener);
+  };
+}
+function debugLines() {
+  return lines;
+}
+
 // src/client/session-activity.ts
 var lastRunning = /* @__PURE__ */ new Map();
-var finished = /* @__PURE__ */ new Set();
-var history = /* @__PURE__ */ new Map();
+var sharedKey = "__talkMapActivitySets";
+var globalStore = globalThis;
+var shared = globalStore[sharedKey] ?? {
+  finished: /* @__PURE__ */ new Set(),
+  interrupted: /* @__PURE__ */ new Set(),
+  history: /* @__PURE__ */ new Map(),
+  manualUnread: /* @__PURE__ */ new Set(),
+  readOverride: /* @__PURE__ */ new Set(),
+  markedEpoch: /* @__PURE__ */ new Map(),
+  markedView: /* @__PURE__ */ new Map(),
+  viewedAt: /* @__PURE__ */ new Map(),
+  listeners: /* @__PURE__ */ new Set(),
+  revision: 0
+};
+globalStore[sharedKey] = shared;
+var ACTIVITY_INSTANCE = Math.random().toString(36).slice(2, 6);
+var finished = shared.finished;
+var history = shared.history;
 var historySnapshot = /* @__PURE__ */ new Map();
-var interrupted = /* @__PURE__ */ new Set();
+var interrupted = shared.interrupted;
 var hydrated = /* @__PURE__ */ new Set();
-var manualUnread = /* @__PURE__ */ new Set();
-var readOverride = /* @__PURE__ */ new Set();
+var manualUnread = shared.manualUnread;
+var readOverride = shared.readOverride;
 var needsBaseline = true;
 var panelEpoch = 0;
-var markedEpoch = /* @__PURE__ */ new Map();
+var markedEpoch = shared.markedEpoch;
 var lastUnread = /* @__PURE__ */ new Map();
 var viewSeq = 0;
 var lastViewer;
-var viewedAt = /* @__PURE__ */ new Map();
-var markedView = /* @__PURE__ */ new Map();
+var viewedAt = shared.viewedAt;
+var markedView = shared.markedView;
 var snapshot4 = /* @__PURE__ */ new Set();
 var lastPersistError;
-var revision = 0;
 var manualSnapshot = /* @__PURE__ */ new Set();
 var forcedReadSnapshot = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
-var listenerSet = /* @__PURE__ */ new Set();
+var listenerSet = shared.listeners;
 function publish3() {
   snapshot4 = new Set(finished);
   manualSnapshot = new Set(manualUnread);
   forcedReadSnapshot = new Set(readOverride);
   historySnapshot = new Map(history);
   interruptedSnapshot = new Set(interrupted);
-  revision += 1;
+  shared.revision += 1;
   for (const listener of listenerSet) listener();
 }
 function persist4() {
@@ -11732,7 +11769,7 @@ var sessionActivity = {
   },
   /** Monotonic counter: subscribers read the sets directly after it changes. */
   revision() {
-    return revision;
+    return shared.revision;
   },
   /** Storage failure text for the debug panel (undefined when everything is fine). */
   lastError() {
@@ -11787,6 +11824,9 @@ var sessionActivity = {
       const wasRunning = lastRunning.get(sessionId);
       lastRunning.set(sessionId, running);
       if (running || blocked) {
+        if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+          debugLog(`release run/blocked ${sessionId.slice(0, 10)}`);
+        }
         readOverride.delete(sessionId);
         if (finished.delete(sessionId)) changed = true;
         if (interrupted.delete(sessionId)) changed = true;
@@ -11818,6 +11858,7 @@ var sessionActivity = {
         const readElsewhere = !manualUnread.has(sessionId) && previousUnread === true && unread === false;
         const cameBackToIt = !manualUnread.has(sessionId) && (row?.retainedBy?.mainView ?? 0) > 0 && (markedEpoch.get(sessionId) ?? panelEpoch) < panelEpoch;
         if (readElsewhere || cameBackToIt) {
+          debugLog(`release ${readElsewhere ? "readElsewhere" : "cameBackToIt"} ${sessionId.slice(0, 10)}`);
           finished.delete(sessionId);
           manualUnread.delete(sessionId);
           markedEpoch.delete(sessionId);
@@ -11860,6 +11901,9 @@ var sessionActivity = {
   },
   /** The user is looking at it now: stop advertising it as unread/interrupted. */
   acknowledge(sessionId) {
+    if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+      debugLog(`release acknowledge ${sessionId.slice(0, 10)}`);
+    }
     const hadOverride = !readOverride.has(sessionId);
     readArchive.mark(sessionId);
     readOverride.add(sessionId);
@@ -11878,6 +11922,9 @@ var sessionActivity = {
     lastRunning.delete(sessionId);
     hydrated.delete(sessionId);
     manualUnread.delete(sessionId);
+    if (finished.has(sessionId) || manualUnread.has(sessionId)) {
+      debugLog(`release forget ${sessionId.slice(0, 10)}`);
+    }
     const removed = finished.delete(sessionId) || interrupted.delete(sessionId);
     if (removed) {
       persist4();
@@ -11913,10 +11960,10 @@ function draftTextOf(value) {
   return "";
 }
 var snapshot5 = /* @__PURE__ */ new Set();
-var listeners7 = /* @__PURE__ */ new Set();
+var listeners8 = /* @__PURE__ */ new Set();
 function publish4(next) {
   snapshot5 = next;
-  for (const listener of listeners7) listener();
+  for (const listener of listeners8) listener();
 }
 function sameSet(a, b) {
   if (a.size !== b.size) return false;
@@ -11974,9 +12021,9 @@ var draftWatch = {
     return snapshot5;
   },
   subscribe(listener) {
-    listeners7.add(listener);
+    listeners8.add(listener);
     return () => {
-      listeners7.delete(listener);
+      listeners8.delete(listener);
     };
   },
   /** Re-read the store; publishes only when the set actually changed. */
@@ -14252,7 +14299,7 @@ function StackNode(props) {
 }
 
 // src/client/StatusRail.tsx
-var import_react14 = require("react");
+var import_react13 = require("react");
 
 // src/client/liquid-glass.ts
 function squircleSurface(t2) {
@@ -14501,11 +14548,11 @@ function installLiquidGlass(element, options = {}) {
 
 // src/client/pins.ts
 var STORAGE_KEY6 = "dsh.talk-map.pins.v1";
-var listeners8 = /* @__PURE__ */ new Set();
+var listeners9 = /* @__PURE__ */ new Set();
 var pinned = /* @__PURE__ */ new Set();
 var loaded3 = false;
 function emit4() {
-  for (const listener of listeners8) listener();
+  for (const listener of listeners9) listener();
 }
 function readStored() {
   try {
@@ -14536,9 +14583,9 @@ var localPins = {
   },
   subscribe(listener) {
     ensureLoaded();
-    listeners8.add(listener);
+    listeners9.add(listener);
     return () => {
-      listeners8.delete(listener);
+      listeners9.delete(listener);
     };
   },
   set(sessionId, next) {
@@ -14727,113 +14774,26 @@ function useReorder(ids, apply2, options = {}) {
 }
 
 // src/client/rail-menu.tsx
-var import_react13 = require("react");
-var import_react_dom2 = require("react-dom");
-
-// src/client/DebugPanel.tsx
 var import_react12 = require("react");
+var import_react_dom2 = require("react-dom");
 var import_jsx_runtime16 = require("react/jsx-runtime");
-var lines = [];
-var listeners9 = /* @__PURE__ */ new Set();
-function debugLog(text) {
-  const stamp = (/* @__PURE__ */ new Date()).toISOString().slice(11, 19);
-  lines.push(`${stamp} ${text}`);
-  if (lines.length > 60) lines.splice(0, lines.length - 60);
-  for (const listener of listeners9) listener();
-}
-function subscribe(listener) {
-  listeners9.add(listener);
-  return () => {
-    listeners9.delete(listener);
-  };
-}
-function DebugPanel(props) {
-  const snapshot6 = (0, import_react12.useSyncExternalStore)(subscribe, () => lines.length);
-  (0, import_react12.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
-  const finished2 = sessionActivity.getSnapshot();
-  const manual = sessionActivity.manualSnapshot();
-  const forced = sessionActivity.forcedReadSnapshot();
-  const [copied, setCopied] = (0, import_react12.useState)(false);
-  const text = [
-    `build: ${t("global.searchPlaceholder")}`,
-    `viewing: ${props.viewing ?? "none"}`,
-    `finished(${finished2.size}): ${[...finished2].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `manual(${manual.size}): ${[...manual].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `forcedRead(${forced.size}): ${[...forced].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
-    `storageError: ${sessionActivity.lastError() ?? "-"}`,
-    `rows(${props.rows.length}):`,
-    ...props.rows.map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
-    `recent(${props.recent.length}):`,
-    ...props.recent.slice(0, 12).map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
-    "--- log ---",
-    ...lines.slice(-24)
-  ].join("\n");
-  (0, import_react12.useEffect)(() => {
-    setCopied(false);
-  }, [snapshot6]);
-  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
-    "div",
-    {
-      "data-talkmap-debug": "1",
-      style: {
-        position: "fixed",
-        right: 12,
-        bottom: 12,
-        zIndex: 9999,
-        width: 380,
-        maxHeight: "60vh",
-        overflow: "auto",
-        padding: "8px 10px",
-        borderRadius: 8,
-        border: "1px solid rgba(255,255,255,0.16)",
-        background: "rgba(16,17,20,0.94)",
-        color: "#d8dae0",
-        font: "10.5px/1.45 ui-monospace, Consolas, monospace",
-        whiteSpace: "pre-wrap",
-        pointerEvents: "auto"
-      },
-      children: [
-        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { style: { display: "flex", gap: 8, marginBottom: 6 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
-            "button",
-            {
-              type: "button",
-              onClick: () => {
-                void navigator.clipboard?.writeText(text)?.then(() => {
-                  setCopied(true);
-                });
-              },
-              style: { font: "inherit", padding: "2px 8px", borderRadius: 4, border: "1px solid rgba(255,255,255,0.2)", background: "transparent", color: "inherit", cursor: "pointer" },
-              children: copied ? "已复制" : "复制"
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { style: { opacity: 0.6 }, children: "队列调试 · 只读" })
-        ] }),
-        text
-      ]
-    }
-  );
-}
-
-// src/client/rail-menu.tsx
-var import_jsx_runtime17 = require("react/jsx-runtime");
 function RailCardMenu(props) {
-  const [rename, setRename] = (0, import_react13.useState)(false);
-  const [renameValue, setRenameValue] = (0, import_react13.useState)(props.target.title);
-  const [busy, setBusy] = (0, import_react13.useState)(false);
+  const [rename, setRename] = (0, import_react12.useState)(false);
+  const [renameValue, setRenameValue] = (0, import_react12.useState)(props.target.title);
+  const [busy, setBusy] = (0, import_react12.useState)(false);
   const unreadNow = props.target.unread === true;
-  const [error, setError] = (0, import_react13.useState)(null);
-  const [notice, setNotice] = (0, import_react13.useState)(null);
+  const [error, setError] = (0, import_react12.useState)(null);
+  const [notice, setNotice] = (0, import_react12.useState)(null);
   const flash = (text) => {
     setNotice(text);
     window.setTimeout(() => {
       setNotice(null);
     }, 4e3);
   };
-  const [digest, setDigest] = (0, import_react13.useState)(null);
-  const inputRef = (0, import_react13.useRef)(null);
-  const menuRef = (0, import_react13.useRef)(null);
-  (0, import_react13.useEffect)(() => {
+  const [digest, setDigest] = (0, import_react12.useState)(null);
+  const inputRef = (0, import_react12.useRef)(null);
+  const menuRef = (0, import_react12.useRef)(null);
+  (0, import_react12.useEffect)(() => {
     const onDown = (event) => {
       if (menuRef.current !== null && menuRef.current.contains(event.target)) return;
       props.onClose();
@@ -14848,7 +14808,7 @@ function RailCardMenu(props) {
       window.removeEventListener("keydown", onKey);
     };
   }, [props]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react12.useEffect)(() => {
     if (rename) inputRef.current?.focus();
   }, [rename]);
   const run = (work) => {
@@ -14904,7 +14864,7 @@ function RailCardMenu(props) {
   };
   if (digest !== null) {
     return (0, import_react_dom2.createPortal)(
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(DigestDialog, { title: digest.title, digest: digest.digest, onClose: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(DigestDialog, { title: digest.title, digest: digest.digest, onClose: () => {
         setDigest(null);
       } }),
       document.body
@@ -14912,9 +14872,9 @@ function RailCardMenu(props) {
   }
   if (rename) {
     return (0, import_react_dom2.createPortal)(
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["renameBackdrop"], onPointerDown: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["renameBackdrop"], onPointerDown: () => {
         props.onClose();
-      }, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+      }, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
         "div",
         {
           className: talk_map_default["renameDialog"],
@@ -14924,8 +14884,8 @@ function RailCardMenu(props) {
           role: "dialog",
           "aria-label": t("rename.title"),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
               "input",
               {
                 ref: inputRef,
@@ -14942,11 +14902,11 @@ function RailCardMenu(props) {
                 }
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["renameActions"], children: [
-              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: talk_map_default["renameCancel"], onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: talk_map_default["renameActions"], children: [
+              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: talk_map_default["renameCancel"], onClick: () => {
                 props.onClose();
               }, children: t("rename.cancel") }),
-              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: talk_map_default["renameConfirm"], disabled: busy, onClick: submitRename, children: t("rename.confirm") })
+              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: talk_map_default["renameConfirm"], disabled: busy, onClick: submitRename, children: t("rename.confirm") })
             ] })
           ]
         }
@@ -14975,7 +14935,7 @@ function RailCardMenu(props) {
       onPick: () => {
         const target = props.target.sessionId;
         const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target);
-        debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone}`);
+        debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone} inst=${ACTIVITY_INSTANCE}`);
         const reportStore = (phase) => {
           debugLog(`  ${phase} finished=${sessionActivity.isFinished(target)} manual=${sessionActivity.manualSnapshot().has(target)} total=${sessionActivity.getSnapshot().size}`);
         };
@@ -15025,15 +14985,15 @@ function RailCardMenu(props) {
     }
   ];
   const toast = notice === null ? null : (0, import_react_dom2.createPortal)(
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["railMenuToast"], children: notice }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["railMenuToast"], children: notice }),
     document.body
   );
   const left = Math.min(props.target.x, window.innerWidth - 200);
   const top = Math.min(props.target.y, window.innerHeight - 40 - items.length * 30);
   return (0, import_react_dom2.createPortal)(
-    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
       toast,
-      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
         "div",
         {
           ref: menuRef,
@@ -15041,8 +15001,8 @@ function RailCardMenu(props) {
           style: { left, top, position: "fixed", zIndex: 9999, pointerEvents: "auto" },
           role: "menu",
           children: [
-            error !== null ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
-            items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+            error !== null ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
+            items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
               "button",
               {
                 type: "button",
@@ -15051,7 +15011,7 @@ function RailCardMenu(props) {
                 disabled: busy,
                 onClick: item.onPick,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(MenuIcon, { name: item.icon }),
+                  /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MenuIcon, { name: item.icon }),
                   item.label
                 ]
               },
@@ -15087,7 +15047,7 @@ function sortQueueRows(rows) {
 }
 
 // src/client/StatusRail.tsx
-var import_jsx_runtime18 = require("react/jsx-runtime");
+var import_jsx_runtime17 = require("react/jsx-runtime");
 var MAX_RECENT_TASKS = 30;
 var RECENT_PAGE_SIZE = 5;
 var OPEN_KEY = "dsh.talk-map.status-rail.open.v1";
@@ -15131,20 +15091,20 @@ function setOpenState(next) {
   for (const listener of openListeners) listener();
 }
 function StatusRail(props) {
-  const open = (0, import_react14.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
-  (0, import_react14.useEffect)(() => {
+  const open = (0, import_react13.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
+  (0, import_react13.useEffect)(() => {
     const element = panelRef.current;
     if (element === null) return void 0;
     return installLiquidGlass(element, { thickness: 160, bezelWidth: 60, ior: 2.6, specularOpacity: 0.6, scale: 96 });
   }, []);
-  (0, import_react14.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     const element = tabRef.current;
     if (element === null) return void 0;
     return installLiquidGlass(element);
   }, []);
-  const sharedOrderIds = (0, import_react14.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
-  const allEntries = (0, import_react14.useMemo)(() => [...props.entries, ...props.recent ?? []], [props.entries, props.recent]);
-  const order2 = (0, import_react14.useMemo)(() => {
+  const sharedOrderIds = (0, import_react13.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const allEntries = (0, import_react13.useMemo)(() => [...props.entries, ...props.recent ?? []], [props.entries, props.recent]);
+  const order2 = (0, import_react13.useMemo)(() => {
     const bySession = new Map(allEntries.map((entry) => [entry.sessionId, entry.cardId]));
     const cards = [];
     for (const sessionId of sharedOrderIds) {
@@ -15153,7 +15113,7 @@ function StatusRail(props) {
     }
     return cards;
   }, [sharedOrderIds, allEntries]);
-  const sessionOfCard = (0, import_react14.useMemo)(
+  const sessionOfCard = (0, import_react13.useMemo)(
     () => new Map(allEntries.map((entry) => [entry.cardId, entry.sessionId])),
     [allEntries]
   );
@@ -15161,14 +15121,14 @@ function StatusRail(props) {
     sharedOrder.set(next.map((cardId) => sessionOfCard.get(cardId) ?? cardId));
   };
   const setOrder = sharedOrder.update;
-  const [recentOrder, setRecentOrder] = (0, import_react14.useState)([]);
-  const [recentLimit, setRecentLimit] = (0, import_react14.useState)(RECENT_PAGE_SIZE);
-  const [atRecent, setAtRecent] = (0, import_react14.useState)(false);
-  const recentHeadRef = (0, import_react14.useRef)(null);
-  const [menu, setMenu] = (0, import_react14.useState)(null);
-  const localPinSet = (0, import_react14.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  const [recentOrder, setRecentOrder] = (0, import_react13.useState)([]);
+  const [recentLimit, setRecentLimit] = (0, import_react13.useState)(RECENT_PAGE_SIZE);
+  const [atRecent, setAtRecent] = (0, import_react13.useState)(false);
+  const recentHeadRef = (0, import_react13.useRef)(null);
+  const [menu, setMenu] = (0, import_react13.useState)(null);
+  const localPinSet = (0, import_react13.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
   const recentIds = (props.recent ?? []).map((entry) => entry.cardId);
-  (0, import_react14.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     setRecentOrder((current) => {
       const kept = current.filter((id2) => recentIds.includes(id2));
       const added = recentIds.filter((id2) => !kept.includes(id2));
@@ -15176,7 +15136,7 @@ function StatusRail(props) {
       return next.length === current.length && next.every((id2, index2) => id2 === current[index2]) ? current : next;
     });
   }, [recentIds.join("|")]);
-  const recentEntriesOrdered = (0, import_react14.useMemo)(() => [...props.recent ?? []], [props.recent]);
+  const recentEntriesOrdered = (0, import_react13.useMemo)(() => [...props.recent ?? []], [props.recent]);
   const pinnedRecentEntries = recentEntriesOrdered.filter((entry) => isPinnedSession(localPinSet, entry.sessionId));
   const unpinnedRecentEntries = recentEntriesOrdered.filter((entry) => !isPinnedSession(localPinSet, entry.sessionId));
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit);
@@ -15185,13 +15145,13 @@ function StatusRail(props) {
   const recentDrag = useReorder(recentRenderedIds, (next) => {
     writeSharedOrder(next);
   });
-  const [drag, setDrag] = (0, import_react14.useState)(null);
-  const [shift, setShift] = (0, import_react14.useState)({});
-  const seenRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
-  const slotsRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
-  const prevTops = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
-  const panelRef = (0, import_react14.useRef)(null);
-  const moreRef = (0, import_react14.useRef)({ hasMore: false, loadMore: () => {
+  const [drag, setDrag] = (0, import_react13.useState)(null);
+  const [shift, setShift] = (0, import_react13.useState)({});
+  const seenRef = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
+  const slotsRef = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
+  const prevTops = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
+  const panelRef = (0, import_react13.useRef)(null);
+  const moreRef = (0, import_react13.useRef)({ hasMore: false, loadMore: () => {
   } });
   moreRef.current = {
     hasMore: hasMoreRecent,
@@ -15199,8 +15159,8 @@ function StatusRail(props) {
       setRecentLimit((current) => current + RECENT_PAGE_SIZE);
     }
   };
-  const tabRef = (0, import_react14.useRef)(null);
-  (0, import_react14.useEffect)(() => {
+  const tabRef = (0, import_react13.useRef)(null);
+  (0, import_react13.useEffect)(() => {
     const panel = panelRef.current;
     if (panel === null) return;
     const onWheel = (event) => {
@@ -15227,18 +15187,18 @@ function StatusRail(props) {
       panel.removeEventListener("scroll", onScroll);
     };
   }, [open]);
-  const orderRef = (0, import_react14.useRef)(order2);
+  const orderRef = (0, import_react13.useRef)(order2);
   orderRef.current = order2;
-  const dragRef = (0, import_react14.useRef)(null);
+  const dragRef = (0, import_react13.useRef)(null);
   dragRef.current = drag;
-  const movedRef = (0, import_react14.useRef)(false);
-  const clickTimer = (0, import_react14.useRef)(null);
-  const lastTap = (0, import_react14.useRef)(null);
-  const signature = (0, import_react14.useMemo)(
+  const movedRef = (0, import_react13.useRef)(false);
+  const clickTimer = (0, import_react13.useRef)(null);
+  const lastTap = (0, import_react13.useRef)(null);
+  const signature = (0, import_react13.useMemo)(
     () => props.entries.map((entry) => `${entry.cardId}:${entry.lamp}:${entry.stamp}`).join("|"),
     [props.entries]
   );
-  (0, import_react14.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     const seen = seenRef.current;
     const fresh = [];
     for (const entry of props.entries) {
@@ -15262,7 +15222,7 @@ function StatusRail(props) {
       if (!alive.has(cardId)) seen.delete(cardId);
     }
   }, [signature]);
-  const ordered = (0, import_react14.useMemo)(() => {
+  const ordered = (0, import_react13.useMemo)(() => {
     const manualIndex = (cardId) => {
       const index2 = order2.indexOf(cardId);
       return index2 < 0 ? Number.MAX_SAFE_INTEGER : index2;
@@ -15272,14 +15232,14 @@ function StatusRail(props) {
       manualIndex: manualIndex(entry.cardId)
     })));
   }, [order2, props.entries]);
-  const orderedWithViewing = (0, import_react14.useMemo)(() => {
+  const orderedWithViewing = (0, import_react13.useMemo)(() => {
     const viewing = props.currentSessionId;
     if (viewing === void 0) return ordered;
     const index2 = ordered.findIndex((entry) => entry.sessionId === viewing);
     if (index2 <= 0) return ordered;
     return [ordered[index2], ...ordered.slice(0, index2), ...ordered.slice(index2 + 1)];
   }, [ordered, props.currentSessionId]);
-  (0, import_react14.useLayoutEffect)(() => {
+  (0, import_react13.useLayoutEffect)(() => {
     if (drag !== null) return;
     const next = /* @__PURE__ */ new Map();
     const deltas = {};
@@ -15304,7 +15264,7 @@ function StatusRail(props) {
       if (inner !== 0) cancelAnimationFrame(inner);
     };
   }, [order2, drag === null]);
-  (0, import_react14.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (drag === null) return;
     const { cardId } = drag;
     const indexUnder = (pointerY) => {
@@ -15379,10 +15339,10 @@ function StatusRail(props) {
       window.removeEventListener("pointercancel", onUp);
     };
   }, [drag === null]);
-  const toggle = (0, import_react14.useCallback)(() => {
+  const toggle = (0, import_react13.useCallback)(() => {
     setOpenState(!openSnapshot());
   }, []);
-  const beginDrag = (0, import_react14.useCallback)((event, cardId) => {
+  const beginDrag = (0, import_react13.useCallback)((event, cardId) => {
     if (event.button !== 0) return;
     const element = slotsRef.current.get(cardId);
     if (element === void 0) return;
@@ -15402,7 +15362,7 @@ function StatusRail(props) {
       width: rect.width
     });
   }, []);
-  const renderCard = (entry, floating, interactive = true, pointerDown, onClick) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+  const renderCard = (entry, floating, interactive = true, pointerDown, onClick) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
     "div",
     {
       className: `${talk_map_default["card"]} ${entry.lamp === void 0 ? "" : talk_map_default[LAMP_CLASS3[entry.lamp]] ?? ""} ${talk_map_default["statusRailCard"]}${floating ? ` ${talk_map_default["statusRailCardDragging"]}` : ""}`,
@@ -15425,22 +15385,22 @@ function StatusRail(props) {
       },
       title: entry.title,
       children: [
-        props.currentSessionId !== void 0 && entry.sessionId === props.currentSessionId ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {})
+        props.currentSessionId !== void 0 && entry.sessionId === props.currentSessionId ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {})
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-          isPinnedSession(localPinSet, entry.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(PinMark, {}) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["cardTitle"], children: entry.title })
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+          isPinnedSession(localPinSet, entry.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PinMark, {}) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["cardTitle"], children: entry.title })
         ] }) }),
-        entry.preview !== void 0 && entry.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["cardSummary"], children: entry.preview }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(entry.updatedAt) }),
-          entry.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
-          entry.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[entry.lamp].className]}`, children: [
-            LAMP_CHIP[entry.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+        entry.preview !== void 0 && entry.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["cardSummary"], children: entry.preview }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(entry.updatedAt) }),
+          entry.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
+          entry.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[entry.lamp].className]}`, children: [
+            LAMP_CHIP[entry.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
             t(LAMP_CHIP[entry.lamp].key)
           ] })
         ] })
@@ -15448,21 +15408,21 @@ function StatusRail(props) {
     }
   );
   const floatingEntry = drag === null ? void 0 : ordered.find((entry) => entry.cardId === drag.cardId);
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
     "div",
     {
       className: talk_map_default["statusRail"],
       "data-open": open ? "1" : "0",
       style: { ["--rail-card-w"]: `${props.cardWidth}px` },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailPanel"], "aria-hidden": !open, ref: panelRef, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailHead"], children: [
-            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailTitle"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
-            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailCount"], children: atRecent ? unpinnedRecentEntries.length : props.entries.length })
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailPanel"], "aria-hidden": !open, ref: panelRef, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailHead"], children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailTitle"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailCount"], children: atRecent ? unpinnedRecentEntries.length : props.entries.length })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailList"], role: "list", children: [
-            ordered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["statusRailEmpty"], children: t("statusRail.empty") }) : null,
-            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, () => {
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailList"], role: "list", children: [
+            ordered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["statusRailEmpty"], children: t("statusRail.empty") }) : null,
+            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, () => {
               if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId);
             }) }, entry.cardId)),
             orderedWithViewing.map((entry, index2) => {
@@ -15473,7 +15433,7 @@ function StatusRail(props) {
                 else if (drag.hover < drag.origin && index2 >= drag.hover && index2 < drag.origin) moved = drag.step;
               }
               const style2 = drag !== null ? { transform: `translateY(${moved}px)`, transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` } : shift[entry.cardId] !== void 0 ? { transform: `translateY(${shift[entry.cardId]}px)`, transition: "none" } : { transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` };
-              return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                 "div",
                 {
                   role: "listitem",
@@ -15483,16 +15443,16 @@ function StatusRail(props) {
                   },
                   className: talk_map_default["statusRailSlot"],
                   style: style2,
-                  children: dragging ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["statusRailGhost"], children: renderCard(entry, false) }) : renderCard(entry, false)
+                  children: dragging ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["statusRailGhost"], children: renderCard(entry, false) }) : renderCard(entry, false)
                 },
                 entry.cardId
               );
             }),
-            visibleRecentEntries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { ref: recentHeadRef, className: talk_map_default["statusRailRecentHead"], children: t("statusRail.recent") }),
+            visibleRecentEntries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { ref: recentHeadRef, className: talk_map_default["statusRailRecentHead"], children: t("statusRail.recent") }),
               visibleRecentEntries.map((entry) => {
                 const dragging = recentDrag.draggingId === entry.cardId;
-                return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+                return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                   "div",
                   {
                     ref: (element) => {
@@ -15520,7 +15480,7 @@ function StatusRail(props) {
                   entry.cardId
                 );
               }),
-              hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+              hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                 "button",
                 {
                   type: "button",
@@ -15534,7 +15494,7 @@ function StatusRail(props) {
             ] }) : null
           ] })
         ] }),
-        drag !== null && floatingEntry !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        drag !== null && floatingEntry !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
           "div",
           {
             className: talk_map_default["statusRailFloating"],
@@ -15546,10 +15506,10 @@ function StatusRail(props) {
             children: renderCard(floatingEntry, true)
           }
         ) : null,
-        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(RailCardMenu, { target: menu, onClose: () => {
+        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RailCardMenu, { target: menu, onClose: () => {
           setMenu(null);
         } }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
           "button",
           {
             type: "button",
@@ -15560,13 +15520,13 @@ function StatusRail(props) {
             title: open ? t("statusRail.close") : t("statusRail.open"),
             onClick: toggle,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("svg", { viewBox: "0 0 12 28", width: "14", height: "30", "aria-hidden": "true", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("rect", { x: "1.4", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("rect", { x: "8.6", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("circle", { cx: "2.4", cy: "25", r: "1.5", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("circle", { cx: "9.6", cy: "25", r: "1.5", fill: "currentColor" })
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("svg", { viewBox: "0 0 12 28", width: "14", height: "30", "aria-hidden": "true", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("rect", { x: "1.4", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("rect", { x: "8.6", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("circle", { cx: "2.4", cy: "25", r: "1.5", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("circle", { cx: "9.6", cy: "25", r: "1.5", fill: "currentColor" })
               ] }),
-              props.entries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailTabCount"], children: props.entries.length }) : null
+              props.entries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailTabCount"], children: props.entries.length }) : null
             ]
           }
         )
@@ -15576,9 +15536,9 @@ function StatusRail(props) {
 }
 
 // src/client/use-dark.ts
-var import_react15 = require("react");
+var import_react14 = require("react");
 var DARK_ATTRIBUTE = "data-ds-dark-theme";
-function subscribe2(listener) {
+function subscribe(listener) {
   if (typeof document === "undefined") return () => {
   };
   const observer = new MutationObserver(listener);
@@ -15592,11 +15552,11 @@ function getSnapshot() {
   return document.body.hasAttribute(DARK_ATTRIBUTE);
 }
 function useDsDarkTheme() {
-  return (0, import_react15.useSyncExternalStore)(subscribe2, getSnapshot);
+  return (0, import_react14.useSyncExternalStore)(subscribe, getSnapshot);
 }
 
 // src/client/MapCanvas.tsx
-var import_jsx_runtime19 = require("react/jsx-runtime");
+var import_jsx_runtime18 = require("react/jsx-runtime");
 var TALK_MAP_EDGE_TYPE = "talkMap";
 var nodeTypes = {
   sessionCard: SessionCardNode,
@@ -15659,15 +15619,15 @@ function fitRect(members) {
 }
 function CanvasInner(props) {
   const dark = useDsDarkTheme();
-  const canvasState = (0, import_react16.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  const canvasState = (0, import_react15.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const sessions = props.useSessions((state3) => state3);
   const workspaces = props.useWorkspaces((state3) => state3);
   const statusById = typeof props.useSessionStatus === "function" ? props.useSessionStatus((status) => status) : EMPTY_SESSION_STATUS;
-  const alertById = (0, import_react16.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
-  const finishedById = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
-  const forcedReadIds = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot);
-  const interruptedById = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getInterrupted);
-  (0, import_react16.useEffect)(() => {
+  const alertById = (0, import_react15.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
+  const finishedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
+  const forcedReadIds = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot);
+  const interruptedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getInterrupted);
+  (0, import_react15.useEffect)(() => {
     const onUnload = () => {
       sessionActivity.recordShutdown(statusById, sessions.byId);
     };
@@ -15676,15 +15636,15 @@ function CanvasInner(props) {
       window.removeEventListener("beforeunload", onUnload);
     };
   }, [statusById, sessions]);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     sessionActivity.beginPanelSession();
   }, []);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     sessionActivity.observe(statusById, sessions.byId);
   }, [statusById, sessions]);
-  const draftSessions = (0, import_react16.useSyncExternalStore)(draftWatch.subscribe, draftWatch.getSnapshot);
-  const [draftTexts, setDraftTexts] = (0, import_react16.useState)(() => readDraftTexts());
-  (0, import_react16.useEffect)(() => {
+  const draftSessions = (0, import_react15.useSyncExternalStore)(draftWatch.subscribe, draftWatch.getSnapshot);
+  const [draftTexts, setDraftTexts] = (0, import_react15.useState)(() => readDraftTexts());
+  (0, import_react15.useEffect)(() => {
     draftWatch.refresh();
     const syncTexts = () => {
       const next = readDraftTexts();
@@ -15703,25 +15663,25 @@ function CanvasInner(props) {
       clearInterval(timer4);
     };
   }, []);
-  const [previews, setPreviews] = (0, import_react16.useState)(readPreviewTexts);
-  const previewDripAllowed = (0, import_react16.useRef)(false);
-  const lastPreviewAt = (0, import_react16.useRef)(/* @__PURE__ */ new Map());
+  const [previews, setPreviews] = (0, import_react15.useState)(readPreviewTexts);
+  const previewDripAllowed = (0, import_react15.useRef)(false);
+  const lastPreviewAt = (0, import_react15.useRef)(/* @__PURE__ */ new Map());
   const PREVIEW_MIN_INTERVAL_MS = 25e3;
-  const previewStamp = (0, import_react16.useRef)(
+  const previewStamp = (0, import_react15.useRef)(
     // Only entries that still make a usable body count as cached: a rule fix that
     // empties an old entry must trigger a refetch, not leave a blank card.
     new Map(Object.entries(loadPreviewCache()).filter(([, entry]) => typeof entry?.text === "string" && cleanPreviewText(entry.text) !== "").map(([sessionId, entry]) => [sessionId, entry.stamp]))
   );
   const { screenToFlowPosition, zoomTo, setNodes, setCenter, getZoom } = useReactFlow();
-  const [selectedIds, setSelectedIds] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
-  const [selectedEdgeIds, setSelectedEdgeIds] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
-  const [connecting, setConnecting] = (0, import_react16.useState)(false);
-  const connectCancelledRef = (0, import_react16.useRef)(false);
-  const [toast, setToast] = (0, import_react16.useState)(null);
-  const toastTimer = (0, import_react16.useRef)(void 0);
-  const [pendingSpawn, setPendingSpawn] = (0, import_react16.useState)(null);
-  const [menu, setMenu] = (0, import_react16.useState)(null);
-  const [drawer, setDrawer] = (0, import_react16.useState)(() => {
+  const [selectedIds, setSelectedIds] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
+  const [selectedEdgeIds, setSelectedEdgeIds] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
+  const [connecting, setConnecting] = (0, import_react15.useState)(false);
+  const connectCancelledRef = (0, import_react15.useRef)(false);
+  const [toast, setToast] = (0, import_react15.useState)(null);
+  const toastTimer = (0, import_react15.useRef)(void 0);
+  const [pendingSpawn, setPendingSpawn] = (0, import_react15.useState)(null);
+  const [menu, setMenu] = (0, import_react15.useState)(null);
+  const [drawer, setDrawer] = (0, import_react15.useState)(() => {
     const remembered = drawerState.readGroup();
     return remembered === null ? null : { groupId: remembered };
   });
@@ -15729,11 +15689,11 @@ function CanvasInner(props) {
     setDrawer(null);
     drawerState.clear();
   };
-  const [digestTarget, setDigestTarget] = (0, import_react16.useState)(null);
-  const [pushEpoch, setPushEpoch] = (0, import_react16.useState)(0);
+  const [digestTarget, setDigestTarget] = (0, import_react15.useState)(null);
+  const [pushEpoch, setPushEpoch] = (0, import_react15.useState)(0);
   const LINEAGE_KEY = "dsh.talk-map.lineage-hidden.v1";
   const LINEAGE_CUT_KEY = "dsh.talk-map.lineage-cut.v1";
-  const [lineageCut, setLineageCut] = (0, import_react16.useState)(() => {
+  const [lineageCut, setLineageCut] = (0, import_react15.useState)(() => {
     try {
       const raw = window.localStorage.getItem(LINEAGE_CUT_KEY);
       const parsed = raw === null ? [] : JSON.parse(raw);
@@ -15754,7 +15714,7 @@ function CanvasInner(props) {
       return next;
     });
   };
-  const [lineageHidden, setLineageHiddenState] = (0, import_react16.useState)(() => {
+  const [lineageHidden, setLineageHiddenState] = (0, import_react15.useState)(() => {
     try {
       return localStorage.getItem("dsh.talk-map.lineage-hidden.v1") === "1";
     } catch {
@@ -15768,9 +15728,9 @@ function CanvasInner(props) {
     } catch {
     }
   };
-  const [renameTarget, setRenameTarget] = (0, import_react16.useState)(null);
-  const titleBackfilled = (0, import_react16.useRef)(/* @__PURE__ */ new Set());
-  (0, import_react16.useEffect)(() => {
+  const [renameTarget, setRenameTarget] = (0, import_react15.useState)(null);
+  const titleBackfilled = (0, import_react15.useRef)(/* @__PURE__ */ new Set());
+  (0, import_react15.useEffect)(() => {
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (card.title !== void 0) continue;
       const title = sessions.byId[card.sessionId]?.displayTitle;
@@ -15780,10 +15740,10 @@ function CanvasInner(props) {
       canvas.setCardTitle(cardId, title);
     }
   }, [canvasState.cards, sessions, canvas]);
-  const [renamedTitles, setRenamedTitles] = (0, import_react16.useState)({});
-  const [renamedWorkspaces, setRenamedWorkspaces] = (0, import_react16.useState)({});
-  const [batchMode, setBatchMode] = (0, import_react16.useState)(false);
-  (0, import_react16.useEffect)(() => {
+  const [renamedTitles, setRenamedTitles] = (0, import_react15.useState)({});
+  const [renamedWorkspaces, setRenamedWorkspaces] = (0, import_react15.useState)({});
+  const [batchMode, setBatchMode] = (0, import_react15.useState)(false);
+  (0, import_react15.useEffect)(() => {
     const intent = claimBatchIntent();
     if (intent === null) return;
     const cardId = Object.keys(canvasState.cards).find((id2) => canvasState.cards[id2]?.sessionId === intent);
@@ -15791,38 +15751,38 @@ function CanvasInner(props) {
     setBatchMode(true);
     setBatchPicks(/* @__PURE__ */ new Set([cardId]));
   }, [canvasState.cards]);
-  const [batchPicks, setBatchPicks] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
-  const [batchBusy, setBatchBusy] = (0, import_react16.useState)(false);
-  const wrapperRef = (0, import_react16.useRef)(null);
+  const [batchPicks, setBatchPicks] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
+  const [batchBusy, setBatchBusy] = (0, import_react15.useState)(false);
+  const wrapperRef = (0, import_react15.useRef)(null);
   const camera = useViewport();
-  const cameraRef = (0, import_react16.useRef)(camera);
+  const cameraRef = (0, import_react15.useRef)(camera);
   cameraRef.current = camera;
-  const cardLayoutRef = (0, import_react16.useRef)({});
-  const [draggingCardId, setDraggingCardId] = (0, import_react16.useState)(null);
-  const [liveFrame, setLiveFrame] = (0, import_react16.useState)(null);
-  const [blockedFrame, setBlockedFrame] = (0, import_react16.useState)(null);
-  const [dragCenter, setDragCenter] = (0, import_react16.useState)(null);
-  const [isSelecting, setIsSelecting] = (0, import_react16.useState)(false);
-  const frozenRef = (0, import_react16.useRef)(null);
-  const locale = (0, import_react16.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const sessionWs = (0, import_react16.useMemo)(() => sessionWorkspaceIndex(workspaces), [workspaces]);
-  const wsTitles = (0, import_react16.useMemo)(
+  const cardLayoutRef = (0, import_react15.useRef)({});
+  const [draggingCardId, setDraggingCardId] = (0, import_react15.useState)(null);
+  const [liveFrame, setLiveFrame] = (0, import_react15.useState)(null);
+  const [blockedFrame, setBlockedFrame] = (0, import_react15.useState)(null);
+  const [dragCenter, setDragCenter] = (0, import_react15.useState)(null);
+  const [isSelecting, setIsSelecting] = (0, import_react15.useState)(false);
+  const frozenRef = (0, import_react15.useRef)(null);
+  const locale = (0, import_react15.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const sessionWs = (0, import_react15.useMemo)(() => sessionWorkspaceIndex(workspaces), [workspaces]);
+  const wsTitles = (0, import_react15.useMemo)(
     () => new Map(workspaces.items.map((item) => [item.workspaceId, item.title])),
     [workspaces]
   );
   const workspacesReady = workspaces.baselinesReady !== false;
-  const pinnedSessions = (0, import_react16.useMemo)(() => new Set(workspaces.pinnedSessionIds ?? []), [workspaces]);
-  const archivedSessionIds = (0, import_react16.useMemo)(
+  const pinnedSessions = (0, import_react15.useMemo)(() => new Set(workspaces.pinnedSessionIds ?? []), [workspaces]);
+  const archivedSessionIds = (0, import_react15.useMemo)(
     () => new Set(workspaces.archivedSessionIds ?? []),
     [workspaces]
   );
-  const boardSessionIds = (0, import_react16.useMemo)(
+  const boardSessionIds = (0, import_react15.useMemo)(
     () => new Set(Object.values(canvasState.cards).map((card) => card.sessionId)),
     [canvasState.cards]
   );
   const wsFrames = canvasState.global?.wsFrames ?? {};
   const layoutVersion = canvasState.global?.layoutVersion ?? 1;
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready" || layoutVersion >= LAYOUT_VERSION || !workspacesReady) return;
     const byGroup = /* @__PURE__ */ new Map();
     for (const card of Object.values(canvasState.cards)) {
@@ -15841,7 +15801,7 @@ function CanvasInner(props) {
     }
     canvas.patchGlobalNow({ layoutVersion: LAYOUT_VERSION, wsFrames: framesNext });
   }, [canvasState.phase, layoutVersion, workspacesReady, canvasState.cards, canvasState.global, sessionWs]);
-  const visibleCards = (0, import_react16.useMemo)(() => {
+  const visibleCards = (0, import_react15.useMemo)(() => {
     const out = {};
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (sessions.byId[card.sessionId]?.blank === true) continue;
@@ -15850,11 +15810,11 @@ function CanvasInner(props) {
     }
     return out;
   }, [canvasState.cards, sessions, archivedSessionIds]);
-  const previewInputs = (0, import_react16.useRef)({ cards: visibleCards, sessions });
+  const previewInputs = (0, import_react15.useRef)({ cards: visibleCards, sessions });
   previewInputs.current = { cards: visibleCards, sessions };
-  const previewTick = (0, import_react16.useRef)(() => {
+  const previewTick = (0, import_react15.useRef)(() => {
   });
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     const tick = () => {
       if (!previewDripAllowed.current) return;
       if (typeof document !== "undefined" && document.hidden) return;
@@ -15897,11 +15857,11 @@ function CanvasInner(props) {
       clearInterval(timer4);
     };
   }, []);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     previewTick.current();
   }, [visibleCards]);
-  const warmed = (0, import_react16.useRef)(/* @__PURE__ */ new Set());
-  (0, import_react16.useEffect)(() => {
+  const warmed = (0, import_react15.useRef)(/* @__PURE__ */ new Set());
+  (0, import_react15.useEffect)(() => {
     if (sessions.ids.length === 0) return;
     const ids = Object.values(visibleCards).map((card) => card.sessionId);
     const todo = ids.filter((sessionId) => !warmed.current.has(sessionId));
@@ -15944,7 +15904,7 @@ function CanvasInner(props) {
       cancelled = true;
     };
   }, [visibleCards]);
-  const membersByGroup = (0, import_react16.useMemo)(() => {
+  const membersByGroup = (0, import_react15.useMemo)(() => {
     const index2 = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(visibleCards)) {
       const groupId = sessionWs.get(card.sessionId);
@@ -15953,7 +15913,7 @@ function CanvasInner(props) {
     }
     return index2;
   }, [visibleCards, sessionWs]);
-  const frameRects = (0, import_react16.useMemo)(() => {
+  const frameRects = (0, import_react15.useMemo)(() => {
     const out = {};
     for (const [groupId, stored] of Object.entries(wsFrames)) {
       const base = liveFrame !== null && liveFrame.groupId === groupId ? liveFrame.rect : stored;
@@ -15961,7 +15921,7 @@ function CanvasInner(props) {
     }
     return out;
   }, [wsFrames, liveFrame]);
-  const folderLayouts = (0, import_react16.useMemo)(() => {
+  const folderLayouts = (0, import_react15.useMemo)(() => {
     const out = {};
     for (const [groupId, rect] of Object.entries(frameRects)) {
       const members = (membersByGroup.get(groupId) ?? []).map((cardId) => {
@@ -15993,21 +15953,21 @@ function CanvasInner(props) {
     }
     return out;
   }, [frameRects, membersByGroup, visibleCards, pinnedSessions, draggingCardId, dragCenter]);
-  const cardLayout = (0, import_react16.useMemo)(() => {
+  const cardLayout = (0, import_react15.useMemo)(() => {
     const out = {};
     for (const layout of Object.values(folderLayouts)) {
       Object.assign(out, layoutFor(layout.rect, layout.ordered));
     }
     return out;
   }, [folderLayouts]);
-  const foldedCards = (0, import_react16.useMemo)(() => {
+  const foldedCards = (0, import_react15.useMemo)(() => {
     const out = {};
     for (const [groupId, layout] of Object.entries(folderLayouts)) {
       if (layout.folded.length > 0) out[groupId] = layout.folded;
     }
     return out;
   }, [folderLayouts]);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready") return;
     if (draggingCardId !== null || liveFrame !== null) return;
     const timer4 = window.setTimeout(() => {
@@ -16022,8 +15982,8 @@ function CanvasInner(props) {
     }, 140);
     return () => window.clearTimeout(timer4);
   }, [cardLayout, canvasState.cards, canvasState.phase, draggingCardId, liveFrame]);
-  const foldedSet = (0, import_react16.useMemo)(() => new Set(Object.values(foldedCards).flat()), [foldedCards]);
-  (0, import_react16.useEffect)(() => {
+  const foldedSet = (0, import_react15.useMemo)(() => new Set(Object.values(foldedCards).flat()), [foldedCards]);
+  (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready") return;
     if (draggingCardId !== null || liveFrame !== null) return;
     const seen = lastActivitySeen;
@@ -16058,8 +16018,8 @@ function CanvasInner(props) {
     for (const [sessionId, stamp] of stamps) seen.set(sessionId, stamp);
     if (Object.keys(promoted).length > 0) canvas.moveCards(promoted);
   }, [canvasState.phase, visibleCards, sessions, folderLayouts, draggingCardId, liveFrame, pinnedSessions]);
-  const autoSyncedRef = (0, import_react16.useRef)(false);
-  (0, import_react16.useEffect)(() => {
+  const autoSyncedRef = (0, import_react15.useRef)(false);
+  (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready" || !workspacesReady || autoSyncedRef.current) return;
     autoSyncedRef.current = true;
     const remembered = canvasState.global?.layoutMemory ?? {};
@@ -16139,7 +16099,7 @@ function CanvasInner(props) {
     }
     if (Object.keys(added).length > 0) canvas.addCards(added);
   }, [canvasState.phase, canvasState.cards, canvasState.global, workspacesReady, wsFrames, frameRects, membersByGroup, sessions, sessionWs, boardSessionIds, archivedSessionIds]);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!connecting) return;
     const release = mapUi.claimEscape("connecting");
     const onKeyDown = (event) => {
@@ -16160,7 +16120,7 @@ function CanvasInner(props) {
       release();
     };
   }, [connecting]);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     const onKeyDown = (event) => {
       if (!(event.metaKey || event.ctrlKey) || event.code !== "KeyZ") return;
       const target = event.target;
@@ -16175,7 +16135,7 @@ function CanvasInner(props) {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
   }, []);
-  const liveSelectedIds = (0, import_react16.useMemo)(() => {
+  const liveSelectedIds = (0, import_react15.useMemo)(() => {
     const next = /* @__PURE__ */ new Set();
     for (const id2 of selectedIds) {
       if (id2.startsWith("frame-")) {
@@ -16186,7 +16146,7 @@ function CanvasInner(props) {
     }
     return next;
   }, [selectedIds, visibleCards, wsFrames]);
-  const liveSelectedEdgeIds = (0, import_react16.useMemo)(() => {
+  const liveSelectedEdgeIds = (0, import_react15.useMemo)(() => {
     const next = /* @__PURE__ */ new Set();
     for (const id2 of selectedEdgeIds) {
       if (canvasState.edges[id2] !== void 0) next.add(id2);
@@ -16194,7 +16154,7 @@ function CanvasInner(props) {
     return next;
   }, [selectedEdgeIds, canvasState.edges]);
   const hasSelection = liveSelectedIds.size > 0 || liveSelectedEdgeIds.size > 0;
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!hasSelection) return;
     const release = mapUi.claimEscape("selection");
     const onKeyDown = (event) => {
@@ -16223,7 +16183,7 @@ function CanvasInner(props) {
       release();
     };
   });
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (!batchMode) return;
     const release = mapUi.claimEscape("batch-mode");
     const onKeyDown = (event) => {
@@ -16317,7 +16277,7 @@ function CanvasInner(props) {
     if (status?.completionUnread === true || finishedById.has(sessionId)) return "done";
     return void 0;
   };
-  const statusEntries = (0, import_react16.useMemo)(() => {
+  const statusEntries = (0, import_react15.useMemo)(() => {
     const rows = [];
     for (const [cardId, card] of Object.entries(visibleCards)) {
       if (card.boardId !== INBOX_BOARD_ID) continue;
@@ -16354,16 +16314,16 @@ function CanvasInner(props) {
     }
     return rows;
   }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById]);
-  const mainViewSessionId = (0, import_react16.useMemo)(() => {
+  const mainViewSessionId = (0, import_react15.useMemo)(() => {
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
     }
     return void 0;
   }, [sessions]);
-  const finishHistory = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
-  const readMarks = (0, import_react16.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
+  const finishHistory = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
+  const readMarks = (0, import_react15.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession();
-  const promotedRecent = (0, import_react16.useMemo)(() => {
+  const promotedRecent = (0, import_react15.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
     const card = pair?.[1];
@@ -16377,11 +16337,11 @@ function CanvasInner(props) {
       ...previews[viewingSessionId] !== void 0 ? { preview: previews[viewingSessionId] } : {}
     };
   }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews]);
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     if (viewingSessionId !== void 0) rememberOpenedSession(viewingSessionId);
     sessionActivity.markViewing(viewingSessionId);
   }, [viewingSessionId]);
-  const recentEntries = (0, import_react16.useMemo)(() => computeRecentTasks({
+  const recentEntries = (0, import_react15.useMemo)(() => computeRecentTasks({
     cards: Object.entries(visibleCards).filter(([, card]) => card.boardId === INBOX_BOARD_ID).map(([cardId, card]) => ({ cardId, sessionId: card.sessionId })),
     listed: new Set(statusEntries.map((entry) => entry.sessionId)),
     history: finishHistory,
@@ -16403,7 +16363,7 @@ function CanvasInner(props) {
       return archivedSessionIds.has(sessionId);
     }
   }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent, archivedSessionIds]);
-  const focusCard = (0, import_react16.useCallback)((cardId) => {
+  const focusCard = (0, import_react15.useCallback)((cardId) => {
     const slot = cardLayout[cardId];
     const card = visibleCards[cardId];
     const point = slot ?? (card === void 0 ? void 0 : { x: card.x, y: card.y });
@@ -16411,7 +16371,7 @@ function CanvasInner(props) {
     if (point === void 0) return;
     setCenter(point.x + CARD_W / 2, point.y + CARD_H / 2, { zoom: getZoom(), duration: 320 });
   }, [cardLayout, visibleCards, setCenter, getZoom, setSelectedIds]);
-  const liveNodes = (0, import_react16.useMemo)(() => {
+  const liveNodes = (0, import_react15.useMemo)(() => {
     const wsColors = canvasState.global?.wsColors ?? {};
     const frameNodes = Object.entries(frameRects).map(([groupId, rect]) => {
       const members = membersByGroup.get(groupId) ?? [];
@@ -16524,7 +16484,7 @@ function CanvasInner(props) {
     });
     return [...frameNodes, ...cardNodes, ...stackNodes];
   }, [frameRects, folderLayouts, foldedCards, foldedSet, cardLayout, draggingCardId, membersByGroup, wsTitles, visibleCards, canvasState.digests, canvasState.global, sessions, statusById, alertById, finishedById, interruptedById, draftSessions, previews, draftTexts, pinnedSessions, renamedTitles, renamedWorkspaces, liveSelectedIds, batchMode, batchPicks, locale]);
-  const sessionIdToCardId = (0, import_react16.useMemo)(() => {
+  const sessionIdToCardId = (0, import_react15.useMemo)(() => {
     const index2 = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(visibleCards)) {
       if (!index2.has(card.sessionId)) index2.set(card.sessionId, cardId);
@@ -16558,8 +16518,8 @@ function CanvasInner(props) {
   };
   const CARD_PAINTED_W = 250;
   const CARD_PAINTED_H = 129;
-  const [boardTick, setBoardTick] = (0, import_react16.useState)(0);
-  (0, import_react16.useEffect)(() => {
+  const [boardTick, setBoardTick] = (0, import_react15.useState)(0);
+  (0, import_react15.useEffect)(() => {
     const timer4 = window.setTimeout(() => setBoardTick((value) => value + 1), 150);
     return () => window.clearTimeout(timer4);
   }, []);
@@ -16597,7 +16557,7 @@ function CanvasInner(props) {
     const picked = sideHandles(fromCardId, toCardId);
     return { sourceHandle: picked.fromHandle, targetHandle: picked.toHandle };
   };
-  const liveEdges = (0, import_react16.useMemo)(() => {
+  const liveEdges = (0, import_react15.useMemo)(() => {
     const out = [];
     const present = new Set(Object.keys(visibleCards).filter((cardId) => !foldedSet.has(cardId)));
     const explicitPairs = /* @__PURE__ */ new Set();
@@ -16701,7 +16661,7 @@ function CanvasInner(props) {
     }
     return out;
   }, [visibleCards, canvasState.edges, sessions, sessionIdToCardId, liveSelectedEdgeIds, foldedSet, locale, pushEpoch, lineageHidden, liveNodes, boardTick]);
-  const drawerWireLinks = (0, import_react16.useMemo)(() => {
+  const drawerWireLinks = (0, import_react15.useMemo)(() => {
     if (drawer === null) return [];
     const layout = folderLayouts[drawer.groupId];
     const inFolder = new Set(layout === void 0 ? [] : [...layout.shown, ...layout.folded]);
@@ -16831,8 +16791,8 @@ function CanvasInner(props) {
     }
     if (removedIds.length > 0) canvas.removeEdges(removedIds);
   };
-  const mountedRef = (0, import_react16.useRef)(true);
-  (0, import_react16.useEffect)(() => {
+  const mountedRef = (0, import_react15.useRef)(true);
+  (0, import_react15.useEffect)(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -16960,7 +16920,7 @@ function CanvasInner(props) {
     sessionActivity.acknowledge(sessionId);
     if (openSessionInUi(sessionId)) closeMapPanel();
   };
-  const openRailCard = (0, import_react16.useCallback)((cardId) => {
+  const openRailCard = (0, import_react15.useCallback)((cardId) => {
     const card = visibleCards[cardId];
     if (card !== void 0) openSession(card.sessionId);
   }, [visibleCards, openSession]);
@@ -16992,7 +16952,7 @@ function CanvasInner(props) {
     agent: hit.agent,
     depth: hit.depth
   });
-  (0, import_react16.useEffect)(() => {
+  (0, import_react15.useEffect)(() => {
     setTitleResolver((sessionId) => renamedTitles[sessionId] ?? sessions.byId[sessionId]?.displayTitle);
     setCardTable(Object.entries(canvasState.cards).map(([cardId, card]) => ({
       cardId,
@@ -17105,11 +17065,11 @@ function CanvasInner(props) {
       canvas.moveCard(id2, point.x, point.y);
     });
   };
-  const selectedCardIds = (0, import_react16.useMemo)(
+  const selectedCardIds = (0, import_react15.useMemo)(
     () => [...batchPicks].filter((id2) => visibleCards[id2] !== void 0),
     [batchPicks, visibleCards]
   );
-  const selectedFrameWs = (0, import_react16.useMemo)(
+  const selectedFrameWs = (0, import_react15.useMemo)(
     () => [...liveSelectedIds].filter((id2) => id2.startsWith("frame-")).map((id2) => id2.slice("frame-".length)),
     [liveSelectedIds]
   );
@@ -17277,7 +17237,7 @@ function CanvasInner(props) {
       view: "root"
     });
   };
-  const menuState = (0, import_react16.useMemo)(() => {
+  const menuState = (0, import_react15.useMemo)(() => {
     if (menu === null) return null;
     const close = () => {
       setMenu(null);
@@ -17566,7 +17526,7 @@ function CanvasInner(props) {
   }, [menu, workspaces.items, sessions, boardSessionIds, wsFrames, wsTitles, canvasState.cards, canvasState.edges, canvasState.digests, pinnedSessions, locale]);
   const savedCamera = canvas.savedCamera(INBOX_BOARD_ID);
   const hasContent = Object.keys(visibleCards).length > 0 || Object.keys(wsFrames).length > 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
     "div",
     {
       ref: wrapperRef,
@@ -17590,7 +17550,7 @@ function CanvasInner(props) {
         if (menu !== null) setMenu(null);
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
           index,
           {
             onlyRenderVisibleElements: Object.keys(visibleCards).length > 120,
@@ -17659,14 +17619,14 @@ function CanvasInner(props) {
             proOptions: { hideAttribution: true },
             ...savedCamera !== void 0 ? { defaultViewport: savedCamera } : { fitView: hasContent },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Background, { variant: BackgroundVariant.Dots, gap: GRID, size: 1 }),
-              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Controls, { showInteractive: false, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ControlButton, { title: t("map.zoom100"), onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Background, { variant: BackgroundVariant.Dots, gap: GRID, size: 1 }),
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Controls, { showInteractive: false, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ControlButton, { title: t("map.zoom100"), onClick: () => {
                 void zoomTo(1, { duration: 200 });
-              }, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["zoomResetLabel"], children: "1:1" }) }) })
+              }, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["zoomResetLabel"], children: "1:1" }) }) })
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           StatusRail,
           {
             entries: statusEntries,
@@ -17678,7 +17638,7 @@ function CanvasInner(props) {
             pinned: pinnedSessions
           }
         ),
-        batchMode ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+        batchMode ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           BatchBar,
           {
             count: selectedCardIds.length,
@@ -17695,14 +17655,14 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        hasContent ? null : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.empty") }),
-        menuState !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ContextMenu, { menu: menuState, onClose: () => {
+        hasContent ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.empty") }),
+        menuState !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ContextMenu, { menu: menuState, onClose: () => {
           setMenu(null);
         } }, menu?.view ?? "root") : null,
-        pendingSpawn !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(SpawnPreview, { pending: pendingSpawn, onClose: () => {
+        pendingSpawn !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(SpawnPreview, { pending: pendingSpawn, onClose: () => {
           setPendingSpawn(null);
         } }) : null,
-        digestTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+        digestTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           DigestDialog,
           {
             title: digestTarget.title,
@@ -17712,7 +17672,7 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        renameTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+        renameTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           RenameDialog,
           {
             target: renameTarget,
@@ -17729,7 +17689,7 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        drawer !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+        drawer !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           StackDrawer,
           {
             workspaceTitle: renamedWorkspaces[drawer.groupId] ?? wsTitles.get(drawer.groupId) ?? t("frame.unknown"),
@@ -17754,16 +17714,16 @@ function CanvasInner(props) {
             onClose: closeDrawer
           }
         ) : null,
-        toast !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["toast"], children: toast }) : null
+        toast !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["toast"], children: toast }) : null
       ]
     }
   );
 }
 function BatchBar(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["batchBar"], role: "toolbar", "aria-label": t("batch.title"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["batchCount"], children: t("batch.count", { n: String(props.count) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["batchSpace"] }),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["batchBar"], role: "toolbar", "aria-label": t("batch.title"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["batchCount"], children: t("batch.count", { n: String(props.count) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["batchSpace"] }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       "button",
       {
         type: "button",
@@ -17773,7 +17733,7 @@ function BatchBar(props) {
         children: t("batch.archive")
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       "button",
       {
         type: "button",
@@ -17783,7 +17743,7 @@ function BatchBar(props) {
         children: t("batch.delete")
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       "button",
       {
         type: "button",
@@ -17797,18 +17757,18 @@ function BatchBar(props) {
 }
 var DRAW_LINEAGE_LINKS = true;
 function MapCanvas(props) {
-  const canvasState = (0, import_react16.useSyncExternalStore)(canvas.subscribe, canvas.get);
-  (0, import_react16.useEffect)(() => {
+  const canvasState = (0, import_react15.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  (0, import_react15.useEffect)(() => {
     canvas.ensureLoaded();
     canvas.refresh();
     return canvas.connect();
   }, []);
   if (canvasState.phase === "error") {
-    return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["emptyHint"], children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["emptyHint"], children: [
       t("map.loadError"),
       " ",
       canvasState.error,
-      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
         "button",
         {
           type: "button",
@@ -17823,17 +17783,17 @@ function MapCanvas(props) {
     ] }) });
   }
   if (canvasState.phase !== "ready") {
-    return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.loading") }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.loading") }) });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(CanvasInner, { ...props }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CanvasInner, { ...props }) });
 }
 
 // src/client/MapOverlay.tsx
-var import_jsx_runtime20 = require("react/jsx-runtime");
+var import_jsx_runtime19 = require("react/jsx-runtime");
 function FontSizeButtons() {
-  const step2 = (0, import_react18.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["fontGroup"], role: "group", "aria-label": t("font.group"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
+  const step2 = (0, import_react17.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["fontGroup"], role: "group", "aria-label": t("font.group"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
       "button",
       {
         type: "button",
@@ -17845,12 +17805,12 @@ function FontSizeButtons() {
           fontScale.decrease();
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontGlyphSmall"], children: "A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontSign"], children: "−" })
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontGlyphSmall"], children: "A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontSign"], children: "−" })
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
       "button",
       {
         type: "button",
@@ -17862,12 +17822,12 @@ function FontSizeButtons() {
           fontScale.increase();
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontGlyphLarge"], children: "A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontSign"], children: "+" })
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontGlyphLarge"], children: "A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontSign"], children: "+" })
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
       "button",
       {
         type: "button",
@@ -17884,15 +17844,15 @@ function FontSizeButtons() {
   ] });
 }
 function BackIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M15 5l-7 7 7 7" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("path", { d: "M15 5l-7 7 7 7" }) });
 }
 function CloseIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M6 6l12 12M18 6L6 18" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("path", { d: "M6 6l12 12M18 6L6 18" }) });
 }
 function MapOverlay(props) {
-  (0, import_react18.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const fontStep = (0, import_react18.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
-  (0, import_react18.useEffect)(() => {
+  (0, import_react17.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const fontStep = (0, import_react17.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
+  (0, import_react17.useEffect)(() => {
     mapUi.setOpen(true);
     hideSidebarForMap();
     return () => {
@@ -17900,7 +17860,7 @@ function MapOverlay(props) {
       restoreSidebarAfterMap();
     };
   }, []);
-  (0, import_react18.useEffect)(() => {
+  (0, import_react17.useEffect)(() => {
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
       if (mapUi.escapeClaimed()) return;
@@ -17912,7 +17872,7 @@ function MapOverlay(props) {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
     "div",
     {
       className: talk_map_default["panel"],
@@ -17921,8 +17881,8 @@ function MapOverlay(props) {
       "aria-label": t("map.title"),
       style: { "--tm-font-step": `${fontStep}px` },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["header"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["header"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
             "button",
             {
               type: "button",
@@ -17931,17 +17891,17 @@ function MapOverlay(props) {
               "aria-label": t("map.back"),
               onClick: closeMapPanel,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(BackIcon, {}),
-                /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: t("map.back") })
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(BackIcon, {}),
+                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: t("map.back") })
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["headerSpace"] }),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(GlobalSearch, { onOpenSession: (sessionId) => {
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["headerSpace"] }),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(GlobalSearch, { onOpenSession: (sessionId) => {
             openSessionInUi(sessionId);
           } }),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(FontSizeButtons, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(FontSizeButtons, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
             "button",
             {
               type: "button",
@@ -17949,20 +17909,20 @@ function MapOverlay(props) {
               title: t("map.close"),
               "aria-label": t("map.close"),
               onClick: closeMapPanel,
-              children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(CloseIcon, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(CloseIcon, {})
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(MapCanvas, { ...props })
+        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MapCanvas, { ...props })
       ]
     }
   );
 }
 
 // src/client/RemoteEntry.tsx
+var import_react18 = require("react");
 var import_react19 = require("react");
-var import_react20 = require("react");
-var import_jsx_runtime21 = require("react/jsx-runtime");
+var import_jsx_runtime20 = require("react/jsx-runtime");
 var REMOTE_ENTRY = ".dshRemoteSidebarEntry";
 var STYLE_ID = "dsh-talk-map-hide-remote-entry";
 function installRemoteEntryHiding() {
@@ -17974,9 +17934,9 @@ function installRemoteEntryHiding() {
   document.head.appendChild(style2);
 }
 function RemoteControlPanel() {
-  const locale = (0, import_react20.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const [found, setFound] = (0, import_react19.useState)(null);
-  (0, import_react19.useEffect)(() => {
+  const locale = (0, import_react19.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const [found, setFound] = (0, import_react18.useState)(null);
+  (0, import_react18.useEffect)(() => {
     setFound(document.querySelector(REMOTE_ENTRY) !== null);
   }, []);
   const open = () => {
@@ -17988,10 +17948,10 @@ function RemoteControlPanel() {
     }
     target.click();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["remotePanel"], lang: locale, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: talk_map_default["remoteNote"], children: t("remote.note") }),
-    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: talk_map_default["remoteOpen"], onClick: open, children: t("remote.open") }),
-    found === false ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: talk_map_default["remoteMissing"], children: t("remote.missing") }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["remotePanel"], lang: locale, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: talk_map_default["remoteNote"], children: t("remote.note") }),
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { type: "button", className: talk_map_default["remoteOpen"], onClick: open, children: t("remote.open") }),
+    found === false ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: talk_map_default["remoteMissing"], children: t("remote.missing") }) : null
   ] });
 }
 
@@ -18000,6 +17960,77 @@ var import_react22 = require("react");
 
 // src/client/SidebarQueue.tsx
 var import_react21 = require("react");
+
+// src/client/DebugPanel.tsx
+var import_react20 = require("react");
+var import_jsx_runtime21 = require("react/jsx-runtime");
+function DebugPanel(props) {
+  (0, import_react20.useSyncExternalStore)(debugSubscribe, debugTick);
+  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const finished2 = sessionActivity.getSnapshot();
+  const manual = sessionActivity.manualSnapshot();
+  const forced = sessionActivity.forcedReadSnapshot();
+  const [copied, setCopied] = (0, import_react20.useState)(false);
+  const text = [
+    `build: ${t("global.searchPlaceholder")}`,
+    `instance: ${ACTIVITY_INSTANCE}`,
+    `viewing: ${props.viewing ?? "none"}`,
+    `finished(${finished2.size}): ${[...finished2].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
+    `manual(${manual.size}): ${[...manual].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
+    `forcedRead(${forced.size}): ${[...forced].map((id2) => id2.slice(0, 10)).join(" ") || "-"}`,
+    `storageError: ${sessionActivity.lastError() ?? "-"}`,
+    `rows(${props.rows.length}):`,
+    ...props.rows.map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
+    `recent(${props.recent.length}):`,
+    ...props.recent.slice(0, 12).map((row) => `  ${row.sessionId.slice(0, 10)} → ${row.lamp ?? "no-lamp"}`),
+    "--- log ---",
+    ...debugLines().slice(-24)
+  ].join("\n");
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+    "div",
+    {
+      "data-talkmap-debug": "1",
+      style: {
+        position: "fixed",
+        right: 12,
+        bottom: 12,
+        zIndex: 9999,
+        width: 380,
+        maxHeight: "60vh",
+        overflow: "auto",
+        padding: "8px 10px",
+        borderRadius: 8,
+        border: "1px solid rgba(255,255,255,0.16)",
+        background: "rgba(16,17,20,0.94)",
+        color: "#d8dae0",
+        font: "10.5px/1.45 ui-monospace, Consolas, monospace",
+        whiteSpace: "pre-wrap",
+        pointerEvents: "auto"
+      },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { style: { display: "flex", gap: 8, marginBottom: 6 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                void navigator.clipboard?.writeText(text)?.then(() => {
+                  setCopied(true);
+                });
+              },
+              style: { font: "inherit", padding: "2px 8px", borderRadius: 4, border: "1px solid rgba(255,255,255,0.2)", background: "transparent", color: "inherit", cursor: "pointer" },
+              children: copied ? "已复制" : "复制"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { style: { opacity: 0.6 }, children: "队列调试 · 只读" })
+        ] }),
+        text
+      ]
+    }
+  );
+}
+
+// src/client/SidebarQueue.tsx
 var import_jsx_runtime22 = require("react/jsx-runtime");
 var EMPTY_SESSIONS = { ids: [], byId: {} };
 var EMPTY_STATUS = /* @__PURE__ */ new Map();
