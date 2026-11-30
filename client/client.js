@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b844 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b845 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b844 · Search cards on the map",
+  "global.searchPlaceholder": "b845 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16270,7 +16270,6 @@ function CanvasInner(props) {
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
     manualOrder: [...sharedOrder.get()],
-    isDone: (sessionId) => finishedById.has(sessionId),
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,
@@ -18048,6 +18047,20 @@ function SidebarQueue() {
         ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
       });
     }
+    for (const sessionId of manualUnread2) {
+      if (out.some((row) => row.sessionId === sessionId)) continue;
+      const summary = sessions.byId[sessionId];
+      if (summary === void 0) continue;
+      if (summary.origin === "subagent") continue;
+      if (archivedSessionIds.has(sessionId)) continue;
+      out.push({
+        cardId: cardBySession.get(sessionId) ?? sessionId,
+        sessionId,
+        lamp: "done",
+        title: summary.displayTitle ?? sessionId,
+        ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
+      });
+    }
     return sortQueueRows(out);
   }, [canvasState.cards, sessions, statusById, alerts2, finished2, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
   const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
@@ -18341,7 +18354,6 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
-                        row.lamp === "done" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardChip"] + " " + talk_map_default[LAMP_CHIP.done.className], children: t(LAMP_CHIP.done.key) }) : null,
                         /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
                       body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,

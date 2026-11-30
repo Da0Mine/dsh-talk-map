@@ -1186,7 +1186,6 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
     manualOrder: [...sharedOrder.get()],
-    isDone: sessionId => finishedById.has(sessionId),
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,

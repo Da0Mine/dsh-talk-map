@@ -256,6 +256,23 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
         ...(summary.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
       })
     }
+    // Rows the user marked by hand appear no matter what lampOf or the "already opened" rule
+    // says: that pair is why marking a card you were looking at did nothing at all.
+    for (const sessionId of manualUnread) {
+      if (out.some(row => row.sessionId === sessionId)) continue
+      const summary = sessions.byId[sessionId]
+      if (summary === undefined) continue
+      if (summary.origin === 'subagent') continue
+      if (archivedSessionIds.has(sessionId)) continue
+      out.push({
+        cardId: cardBySession.get(sessionId) ?? sessionId,
+        sessionId,
+        lamp: 'done',
+        title: summary.displayTitle ?? sessionId,
+        ...(summary.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
+      })
+    }
+
     // Priority first, then the user's drag position inside that priority — the same rule the map
     // rail uses. Letting the manual order win outright made a card that just started running keep
     // its old slot, i.e. sink below drafts until something forced a re-sort.
@@ -581,13 +598,6 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               <div className={styles['cardTop']}>
                 <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
-        {row.lamp === 'done'
-          ? (
-              <span className={styles['cardChip'] + ' ' + styles[LAMP_CHIP.done.className]}>
-                {t(LAMP_CHIP.done.key)}
-              </span>
-            )
-          : null}
         <span className={styles['cardTitle']}>{row.title}</span>
       </>
               </div>

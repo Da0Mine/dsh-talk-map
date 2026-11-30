@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-11-30 `0.8.45`：① 撤掉 0.8.44 在最近任务行新加的「待查看」图标（用户反馈重复、多余），并删除两侧的 `isDone` 输入，避免内侧 renderCard 重复画灯。② 保证可见性：手动标记的会话现在**直接注入队列行**（`for (const sessionId of manualUnread)`，跳过 `lampOf` 的 isMain 规则与「已打开」过滤）——之前即使存储写成功，外侧那一行走不到渲染。③ 无头 Edge 复测：无灯卡 → 标为未读 → `chip=done` 且存储含该 id；再点一次 → `chip=null`、存储清空。probe 151/151。
+
 - 2026-11-30 `0.8.44`：① 菜单名称按用户要求回退成「标为未读」（含 toast「已标为未读」），不再随状态改名；方向改为**点击时判定**（`glowOf(card.sessionId) === done` 则清除、否则标记），避免渲染期快照过期。② 找到「标了没反应」的另一半原因：`recent-tasks` 生成的条目**从不带 lamp**，所以卡片位于「最近的任务」时标记没有任何可见变化。新增 `isDone` 输入（两侧传 `finished`/`finishedById`），条目带 `lamp: done`，外侧最近行补画 chip（内侧 renderCard 已支持）。③ 实测（无头 Edge 独立脚本 `scripts/_unread-probe.mjs`）：无灯卡 → 标为未读后 `chip=done`、存储含该 id；再点一次 → `chip=null`、存储清空。probe 151/151（第二个用例改为存储层断言，避免坐标漂移干扰）。
 
 - 2026-11-30 `0.8.43`：① 标记没反应的真正原因：lampOf 里有「主视图 = 已读」规则（`if (!isMain && ...)`），正在看的会话被判成主视图，永远不出「待查看」灯。新增 manualUnread（手动标记集合），在 lampOf 中优先于该规则。② 菜单项改为双向：已处于待查看时显示「标为已读」，点击走 acknowledge 并写入 readOverride（宿主仍报 unread 也不再回填，forcedRead 快照让两侧灯立刻消失）；未标记时显示「标为待查看」。③ 棋盘卡片菜单（MapCanvas 的 ContextMenu）与两侧栏的 RailCardMenu 都支持切换，形态由渲染出的灯（glowOf 为 done / row.lamp 为 done）决定，不依赖可能错位的存储读取。probe 151/151（新增「标为已读 → 待查看消失」用例），test/unread-lazy.test.mjs 通过。
