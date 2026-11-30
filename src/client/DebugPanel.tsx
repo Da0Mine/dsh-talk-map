@@ -8,6 +8,7 @@
  * Removed once the marking is confirmed working in the live app.
  */
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { t } from './i18n.ts'
 import { sessionActivity } from './session-activity.ts'
 
 const lines: string[] = []
@@ -39,6 +40,7 @@ export function DebugPanel(props: {
   const [copied, setCopied] = useState(false)
 
   const text = [
+    `build: ${t('global.searchPlaceholder')}`,
     `viewing: ${props.viewing ?? 'none'}`,
     `finished(${finished.size}): ${[...finished].map(id => id.slice(0, 10)).join(' ') || '-'}`,
     `manual(${manual.size}): ${[...manual].map(id => id.slice(0, 10)).join(' ') || '-'}`,
