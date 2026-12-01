@@ -359,10 +359,13 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   const [batchPicks, setBatchPicks] = useState<ReadonlySet<string>>(new Set())
   const [batchBusy, setBatchBusy] = useState(false)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
-  /** Live camera, read by the preview poll so off-screen cards never trigger a Host read. */
-  const camera = useViewport()
-  const cameraRef = useRef(camera)
-  cameraRef.current = camera
+  /**
+   * Live camera, read by the preview poll so off-screen cards never trigger a Host read.
+   * Deliberately NOT useViewport(): subscribing the canvas component to the viewport re-rendered
+   * every card on every pan frame, which is exactly what made dragging feel stuck. The ref is
+   * updated from onMove, which does not cause a render.
+   */
+  const cameraRef = useRef<Viewport>({ x: 0, y: 0, zoom: 1 })
   /** Slot positions, mirrored into a ref so the poll reads the latest without re-subscribing. */
   const cardLayoutRef = useRef<Record<string, { x: number; y: number }>>({})
   // Slot layout bookkeeping: the card under the pointer renders at its raw
@@ -2808,6 +2811,10 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
           } else {
             event.preventDefault()
           }
+        }}
+        // Per-frame camera bookkeeping without a re-render: the preview poll reads this ref.
+        onMove={(_event, viewport: Viewport) => {
+          cameraRef.current = viewport
         }}
         onMoveEnd={(_event, viewport: Viewport) => {
           canvas.setCamera(INBOX_BOARD_ID, viewport)
