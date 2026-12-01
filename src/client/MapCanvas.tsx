@@ -15,7 +15,7 @@
 import { sharedOrder } from './shared-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Background, BackgroundVariant, ConnectionMode, ControlButton, Controls, MarkerType, ReactFlow, ReactFlowProvider,
   SelectionMode, useReactFlow, type Connection, type Edge, type EdgeChange, type FinalConnectionState,
@@ -64,7 +64,8 @@ import { useDsDarkTheme } from './use-dark.ts'
 import styles from './talk-map.module.css'
 
 const nodeTypes = {
-  sessionCard: SessionCardNode,
+  // Memoised per node: with a 100-card board every preview/lamp update re-rendered all of them.
+  sessionCard: memo(SessionCardNode),
   wsFrame: WsFrameNode,
   stackCell: StackNode,
 }
@@ -744,6 +745,14 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   useEffect(() => {
     if (canvasState.phase !== 'ready' || !workspacesReady || autoSyncedRef.current) return
     autoSyncedRef.current = true
+    // Creating dozens of cards inside the same commit as the first paint is what made opening
+    // the board feel stuck for a second or two: let the frame land, then do the work.
+    const schedule = (work: () => void): void => {
+      const idle = (globalThis as unknown as { requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => void }).requestIdleCallback
+      if (typeof idle === 'function') idle(work, { timeout: 900 })
+      else window.setTimeout(work, 120)
+    }
+    const runAutoSync = (): void => {
     const remembered = canvasState.global?.layoutMemory ?? {}
 
     // Workspaces that arrived after the map was last opened (an imported session,
@@ -849,6 +858,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     }
 
     if (Object.keys(added).length > 0) canvas.addCards(added)
+    }
+    schedule(runAutoSync)
   }, [canvasState.phase, canvasState.cards, canvasState.global, workspacesReady, wsFrames, frameRects, membersByGroup, sessions, sessionWs, boardSessionIds, archivedSessionIds])
 
   // While a connection drag is live, Esc belongs to it. React Flow (this
@@ -2742,7 +2753,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
       <ReactFlow
         // A board with hundreds of cards must not mount them all: only the viewport (plus
         // React Flow's own buffer) is rendered. Below the threshold nothing changes.
-        onlyRenderVisibleElements={Object.keys(visibleCards).length > 120}
+        onlyRenderVisibleElements={// Virtualise early: a 100-card board was rendering every node and every glow at once.
+    Object.keys(visibleCards).length > 30}
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}

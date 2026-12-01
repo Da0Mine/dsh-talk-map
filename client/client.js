@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b863 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b864 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b863 · Search cards on the map",
+  "global.searchPlaceholder": "b864 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -15333,7 +15333,8 @@ function useDsDarkTheme() {
 var import_jsx_runtime18 = require("react/jsx-runtime");
 var TALK_MAP_EDGE_TYPE = "talkMap";
 var nodeTypes = {
-  sessionCard: SessionCardNode,
+  // Memoised per node: with a 100-card board every preview/lamp update re-rendered all of them.
+  sessionCard: (0, import_react15.memo)(SessionCardNode),
   wsFrame: WsFrameNode,
   stackCell: StackNode
 };
@@ -15796,82 +15797,90 @@ function CanvasInner(props) {
   (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready" || !workspacesReady || autoSyncedRef.current) return;
     autoSyncedRef.current = true;
-    const remembered = canvasState.global?.layoutMemory ?? {};
-    const framed = new Set(Object.keys(wsFrames));
-    const newcomers = /* @__PURE__ */ new Map();
-    for (const sessionId of placeableSessionIds(sessions, archivedSessionIds)) {
-      const groupId = sessionWs.get(sessionId);
-      if (groupId === void 0 || framed.has(groupId) || boardSessionIds.has(sessionId)) continue;
-      newcomers.set(groupId, [...newcomers.get(groupId) ?? [], sessionId]);
-    }
-    if (newcomers.size > 0) {
-      const boxes = Object.values(frameRects);
-      const left = boxes.length === 0 ? 0 : snap(Math.min(...boxes.map((box) => box.x)));
-      let cursorY = boxes.length === 0 ? 0 : snap(Math.max(...boxes.map((box) => box.y + box.height)) + GAP_Y);
-      for (const [groupId, sessionIds] of [...newcomers.entries()].slice(0, 6)) {
-        const ordered = sessionIds.sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0)).slice(0, 9);
-        const cards = ordered.map((sessionId, index2) => ({
-          boardId: INBOX_BOARD_ID,
-          sessionId,
-          ...gridPosition({ x: left + FRAME_PAD, y: cursorY + FRAME_PAD + FRAME_LABEL_H }, index2),
-          createdAt: Date.now()
-        }));
-        if (cards.length === 0) continue;
-        const rect = fitRect(cards);
-        const batch = {};
-        for (const card of cards) batch[newCardId()] = card;
-        canvas.addCards(batch);
-        canvas.setWsFrameRect(groupId, rect);
-        cursorY = snap(rect.y + rect.height + GAP_Y);
+    const schedule = (work) => {
+      const idle = globalThis.requestIdleCallback;
+      if (typeof idle === "function") idle(work, { timeout: 900 });
+      else window.setTimeout(work, 120);
+    };
+    const runAutoSync = () => {
+      const remembered = canvasState.global?.layoutMemory ?? {};
+      const framed = new Set(Object.keys(wsFrames));
+      const newcomers = /* @__PURE__ */ new Map();
+      for (const sessionId of placeableSessionIds(sessions, archivedSessionIds)) {
+        const groupId = sessionWs.get(sessionId);
+        if (groupId === void 0 || framed.has(groupId) || boardSessionIds.has(sessionId)) continue;
+        newcomers.set(groupId, [...newcomers.get(groupId) ?? [], sessionId]);
       }
-    }
-    const added = {};
-    for (const [groupId] of Object.entries(wsFrames)) {
-      const rect = frameRects[groupId];
-      if (rect === void 0) continue;
-      const existing = (membersByGroup.get(groupId) ?? []).map((cardId) => canvasState.cards[cardId]).filter((card) => card !== void 0);
-      const missing = placeableSessionIds(sessions, archivedSessionIds).filter((id2) => sessionWs.get(id2) === groupId && !boardSessionIds.has(id2)).sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0));
-      if (missing.length === 0) continue;
-      const pitchY = CARD_H + GAP_Y;
-      const topY = existing.length === 0 ? rect.y + FRAME_PAD + FRAME_LABEL_H : Math.min(...existing.map((card) => card.y));
-      const cols = Math.max(1, Math.floor((rect.width - FRAME_PAD * 2 + GAP_X) / (CARD_W + GAP_X)));
-      missing.forEach((sessionId, index2) => {
-        const entry = remembered[sessionId];
-        const placedBefore = missing.length - index2;
-        const position = entry !== void 0 ? { x: entry.x, y: entry.y } : {
-          x: rect.x + FRAME_PAD + index2 % cols * (CARD_W + GAP_X),
-          y: topY - placedBefore * pitchY
-        };
-        added[newCardId()] = {
-          boardId: INBOX_BOARD_ID,
-          sessionId,
-          x: position.x,
-          y: position.y,
-          createdAt: Date.now()
-        };
+      if (newcomers.size > 0) {
+        const boxes = Object.values(frameRects);
+        const left = boxes.length === 0 ? 0 : snap(Math.min(...boxes.map((box) => box.x)));
+        let cursorY = boxes.length === 0 ? 0 : snap(Math.max(...boxes.map((box) => box.y + box.height)) + GAP_Y);
+        for (const [groupId, sessionIds] of [...newcomers.entries()].slice(0, 6)) {
+          const ordered = sessionIds.sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0)).slice(0, 9);
+          const cards = ordered.map((sessionId, index2) => ({
+            boardId: INBOX_BOARD_ID,
+            sessionId,
+            ...gridPosition({ x: left + FRAME_PAD, y: cursorY + FRAME_PAD + FRAME_LABEL_H }, index2),
+            createdAt: Date.now()
+          }));
+          if (cards.length === 0) continue;
+          const rect = fitRect(cards);
+          const batch = {};
+          for (const card of cards) batch[newCardId()] = card;
+          canvas.addCards(batch);
+          canvas.setWsFrameRect(groupId, rect);
+          cursorY = snap(rect.y + rect.height + GAP_Y);
+        }
+      }
+      const added = {};
+      for (const [groupId] of Object.entries(wsFrames)) {
+        const rect = frameRects[groupId];
+        if (rect === void 0) continue;
+        const existing = (membersByGroup.get(groupId) ?? []).map((cardId) => canvasState.cards[cardId]).filter((card) => card !== void 0);
+        const missing = placeableSessionIds(sessions, archivedSessionIds).filter((id2) => sessionWs.get(id2) === groupId && !boardSessionIds.has(id2)).sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0));
+        if (missing.length === 0) continue;
+        const pitchY = CARD_H + GAP_Y;
+        const topY = existing.length === 0 ? rect.y + FRAME_PAD + FRAME_LABEL_H : Math.min(...existing.map((card) => card.y));
+        const cols = Math.max(1, Math.floor((rect.width - FRAME_PAD * 2 + GAP_X) / (CARD_W + GAP_X)));
+        missing.forEach((sessionId, index2) => {
+          const entry = remembered[sessionId];
+          const placedBefore = missing.length - index2;
+          const position = entry !== void 0 ? { x: entry.x, y: entry.y } : {
+            x: rect.x + FRAME_PAD + index2 % cols * (CARD_W + GAP_X),
+            y: topY - placedBefore * pitchY
+          };
+          added[newCardId()] = {
+            boardId: INBOX_BOARD_ID,
+            sessionId,
+            x: position.x,
+            y: position.y,
+            createdAt: Date.now()
+          };
+        });
+      }
+      const framedGroups = new Set(Object.keys(wsFrames));
+      const loose = placeableSessionIds(sessions, archivedSessionIds).filter((id2) => !boardSessionIds.has(id2)).filter((id2) => {
+        const groupId = sessionWs.get(id2);
+        if (groupId === void 0) return true;
+        if (!framedGroups.has(groupId)) return false;
+        return frameRects[groupId] === void 0;
       });
-    }
-    const framedGroups = new Set(Object.keys(wsFrames));
-    const loose = placeableSessionIds(sessions, archivedSessionIds).filter((id2) => !boardSessionIds.has(id2)).filter((id2) => {
-      const groupId = sessionWs.get(id2);
-      if (groupId === void 0) return true;
-      if (!framedGroups.has(groupId)) return false;
-      return frameRects[groupId] === void 0;
-    });
-    if (loose.length > 0) {
-      const existing = Object.values(canvasState.cards);
-      const bottom = existing.length === 0 ? 0 : Math.max(...existing.map((card) => card.y + CARD_H + GAP_Y));
-      loose.sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0)).forEach((sessionId, index2) => {
-        added[newCardId()] = {
-          boardId: INBOX_BOARD_ID,
-          sessionId,
-          x: snap(index2 % 4 * (CARD_W + GAP_X)),
-          y: snap(bottom + Math.floor(index2 / 4) * (CARD_H + GAP_Y)),
-          createdAt: Date.now()
-        };
-      });
-    }
-    if (Object.keys(added).length > 0) canvas.addCards(added);
+      if (loose.length > 0) {
+        const existing = Object.values(canvasState.cards);
+        const bottom = existing.length === 0 ? 0 : Math.max(...existing.map((card) => card.y + CARD_H + GAP_Y));
+        loose.sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0)).forEach((sessionId, index2) => {
+          added[newCardId()] = {
+            boardId: INBOX_BOARD_ID,
+            sessionId,
+            x: snap(index2 % 4 * (CARD_W + GAP_X)),
+            y: snap(bottom + Math.floor(index2 / 4) * (CARD_H + GAP_Y)),
+            createdAt: Date.now()
+          };
+        });
+      }
+      if (Object.keys(added).length > 0) canvas.addCards(added);
+    };
+    schedule(runAutoSync);
   }, [canvasState.phase, canvasState.cards, canvasState.global, workspacesReady, wsFrames, frameRects, membersByGroup, sessions, sessionWs, boardSessionIds, archivedSessionIds]);
   (0, import_react15.useEffect)(() => {
     if (!connecting) return;
@@ -17327,7 +17336,10 @@ function CanvasInner(props) {
         /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
           index,
           {
-            onlyRenderVisibleElements: Object.keys(visibleCards).length > 120,
+            onlyRenderVisibleElements: (
+              // Virtualise early: a 100-card board was rendering every node and every glow at once.
+              Object.keys(visibleCards).length > 30
+            ),
             nodes,
             edges,
             nodeTypes,
