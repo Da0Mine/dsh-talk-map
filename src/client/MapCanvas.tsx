@@ -12,6 +12,7 @@
  * Interaction: right/middle-drag pans, plain right-click opens the context
  * menu, left-drag box-selects on the pane and drags nodes.
  */
+import { isInteracting } from './interaction.ts'
 import { sharedOrder } from './shared-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
@@ -538,6 +539,12 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         return
       }
       if (cancelled) return
+      // Never read the Host in the middle of a pan/drag: the commit that follows lands on top of
+      // the gesture, which is what made the first seconds after opening feel sticky.
+      if (isInteracting(600)) {
+        setTimeout(step, 600)
+        return
+      }
       const chunk = todo.splice(0, PREVIEW_WARM_BATCH)
       if (chunk.length === 0) return
       for (const sessionId of chunk) warmed.current.add(sessionId)
