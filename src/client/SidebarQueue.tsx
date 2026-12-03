@@ -588,7 +588,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                 // Drop this plugin's own "finished, unread" mark immediately: it is only
                 // ever cleared when the map panel remounts, which is why the card used to
                 // linger until the map was opened.
-                sessionActivity.forget(row.sessionId)
+                sessionActivity.acknowledge(row.sessionId)
                 setOpened((current) => new Set(current).add(row.sessionId))
                 closeMapPanel()
                 openSessionInUi(row.sessionId)
@@ -596,7 +596,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                sessionActivity.forget(row.sessionId)
+                sessionActivity.acknowledge(row.sessionId)
                 setOpened((current) => new Set(current).add(row.sessionId))
                 closeMapPanel()
                 openSessionInUi(row.sessionId)
@@ -671,7 +671,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                   onClick={() => {
                     if (recentDrag.shouldIgnoreClick()) return
                     // The menu closed on pointerdown; its click lands here. Do not wipe the mark.
-                    sessionActivity.forget(row.sessionId)
+                    sessionActivity.acknowledge(row.sessionId)
                     setOpened((current) => new Set(current).add(row.sessionId))
                     openSessionInUi(row.sessionId)
                     closeMapPanel()

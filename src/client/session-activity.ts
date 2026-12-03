@@ -310,7 +310,6 @@ export const sessionActivity = {
       const unread = fact?.completionUnread
       const previousUnread = lastUnread.get(sessionId)
       if (typeof unread === 'boolean') lastUnread.set(sessionId, unread)
-      if (unread === false) readOverride.delete(sessionId)
       // The shell flags a completion as unread whenever the session was not on screen — that
       // mark is NOT persisted by the host, so a restart lost every lamp for sessions the user
       // had not opened yet. Import it into our own store so it survives.
@@ -450,4 +449,16 @@ export const sessionActivity = {
     recordRunningAtShutdown(running)
     publish()
   },
+}
+
+// Test-only introspection: the offline harness cannot otherwise see why a mark survives.
+// Guarded by the same ?queue=1 flag the harness page uses.
+if (typeof window !== 'undefined' && new URLSearchParams(location.search).has('queue')) {
+  ;(window as unknown as Record<string, unknown>).__activity = {
+    finished,
+    manualUnread,
+    readOverride,
+    lastUnread,
+    lastRunning,
+  }
 }

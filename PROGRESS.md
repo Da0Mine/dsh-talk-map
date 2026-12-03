@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-12-03 `0.8.67`：修「右键标为待查看后，真去查看它、样式却不消失」。两处原因：① 外侧栏卡片点击处理器调的是 `sessionActivity.forget()`（语义是"会话没了/归档"），而 0.8.55 让 forget 保留手动标记 → 打开会话这条"读过了"的路径根本没清标记。改为主调用 `acknowledge()`（三处：队列行 click / keydown / 最近行 click），与地图里 `openSession` 一致。② `observe` 里"宿主 unread 变 false 时清 `readOverride`"这条会让下一次 tick 的 unread=true 立刻把手动标记重新导入（点开→清掉→一秒后又亮）。现在只有「这轮又跑起来」才解除 readOverride。验证：加测试探针（仅 `?queue=1` 生效）`window.__activity` 暴露 finished/manualUnread/readOverride/lastUnread；离线精确点击被标记的那张卡：`finished/mаnual` 由 `[s5]` 变空、`readOverride=[s5]`、存储 `finished: {}`。`probe 151/151`、两个 unread 单测通过。
+
 - 2026-12-01 `0.8.66`：给"开图后几秒内拖动仍卡"补上**手势感知**：新增 `src/client/interaction.ts`——全局 passive 监听 `pointerdown / pointermove / wheel / keydown` 记录最后交互时间，`isInteracting(600)` 判断是否正处于手势中。预览预热（每 1.2s 起一次 Host 读取、读完 setState）在手势期间直接顺延 600ms，不再和拖动抢同一帧提交；相机 ref 与 `onMove` 保持 0.8.65 的行为。自动同步**没有**加这个门（一次性任务，probe 里连续鼠标事件会让它被永久推迟 → 「新建的对话排到文件夹最前」「装不下时出现堆叠格子」两条直接失败），已回退。实测：`probe 151/151`；30 步拖拽平移长任务 0、渲染帧 70。
 
 - 2026-12-01 `0.8.65`：**拖动卡顿的真正原因**——`MapCanvas` 顶层用了 `useViewport()`，视口每变一帧就把整个画布组件重渲染一次（100+ 卡片时拖动必然卡）。`camera` 其实只被预览轮询用来判断"卡片是否在屏"，于是改成：`cameraRef` + ReactFlow 的 `onMove` 每帧写 ref（不触发渲染），父组件不再订阅视口。实测（无头 Edge，`?queue=1` 关闭状态、11 个节点夹具）：连续 30 步拖拽平移期间 **长任务 0 个**、渲染帧 67；`probe 151/151`。与 0.8.64 的三项（虚拟化阈值 30 / 自动同步延后 / 卡片 memo）叠加。

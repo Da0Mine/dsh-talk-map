@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b866 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b867 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b866 · Search cards on the map",
+  "global.searchPlaceholder": "b867 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11869,7 +11869,6 @@ var sessionActivity = {
       const unread = fact?.completionUnread;
       const previousUnread = lastUnread.get(sessionId);
       if (typeof unread === "boolean") lastUnread.set(sessionId, unread);
-      if (unread === false) readOverride.delete(sessionId);
       if (unread === true && !finished.has(sessionId) && !readOverride.has(sessionId)) {
         finished.add(sessionId);
         markedEpoch.set(sessionId, panelEpoch);
@@ -11980,6 +11979,16 @@ var sessionActivity = {
     publish3();
   }
 };
+if (typeof window !== "undefined" && new URLSearchParams(location.search).has("queue")) {
+  ;
+  window.__activity = {
+    finished,
+    manualUnread,
+    readOverride,
+    lastUnread,
+    lastRunning
+  };
+}
 
 // src/client/draft-watch.ts
 var STORE_PREFIX = "dsh.conversation.";
@@ -18216,7 +18225,7 @@ function SidebarQueue() {
                     tabIndex: 0,
                     onClick: () => {
                       if (queueDrag.shouldIgnoreClick()) return;
-                      sessionActivity.forget(row.sessionId);
+                      sessionActivity.acknowledge(row.sessionId);
                       setOpened((current) => new Set(current).add(row.sessionId));
                       closeMapPanel();
                       openSessionInUi(row.sessionId);
@@ -18224,7 +18233,7 @@ function SidebarQueue() {
                     onKeyDown: (event) => {
                       if (event.key !== "Enter" && event.key !== " ") return;
                       event.preventDefault();
-                      sessionActivity.forget(row.sessionId);
+                      sessionActivity.acknowledge(row.sessionId);
                       setOpened((current) => new Set(current).add(row.sessionId));
                       closeMapPanel();
                       openSessionInUi(row.sessionId);
@@ -18294,7 +18303,7 @@ function SidebarQueue() {
                     tabIndex: 0,
                     onClick: () => {
                       if (recentDrag.shouldIgnoreClick()) return;
-                      sessionActivity.forget(row.sessionId);
+                      sessionActivity.acknowledge(row.sessionId);
                       setOpened((current) => new Set(current).add(row.sessionId));
                       openSessionInUi(row.sessionId);
                       closeMapPanel();
