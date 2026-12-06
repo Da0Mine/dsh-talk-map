@@ -18,6 +18,8 @@
 
 ## 已完成
 
+- 2026-12-06 `0.8.69`：**回退 0.8.68 的分页挂载**（用户反馈无改善、且卡片一张张出现）。`MapCanvas` 恢复 `nodes = isSelecting ? frozen : liveNodes` 一次性挂载，`BOOT_NODE_*` / `mountLimit` 全部移除；bundle 831.7 → 830.9 kB，`probe 151/151`。结论记录：分页挂载这条假设**被证伪**——开图后几秒的"点击无响应"不是我们挂载卡片的成本。下一步未定，可能方向：宿主 `selectPanel` 切面板时卸载整个对话视图（长会话卸载/重建开销在宿主侧，插件改不到），需要用户给一条 F12 Performance 录制才能定位。
+
 - 2026-12-06 `0.8.68`：针对"开图后几秒内点击卡片完全没反应"——根因是**一次性挂载**：100+ 张卡在同一次 commit 里全部 mount（每张都有辉光/图标/事件），主线程被占住 1–2 秒，这期间输入事件排不上队。改成分页挂载：首帧只挂 `BOOT_NODE_PAGE = 24` 张，其余每次空闲帧（`requestIdleCallback`，兜底 120ms 定时器）补 `BOOT_NODE_STEP = 40` 张，直到全部就位；`isSelecting` 冻结快照的逻辑不变。卡片 ≤24 时行为与之前完全一致（`probe 151/151` 未受影响），板子大时首帧可交互。
 
 - 2026-12-03 `0.8.67`：修「右键标为待查看后，真去查看它、样式却不消失」。两处原因：① 外侧栏卡片点击处理器调的是 `sessionActivity.forget()`（语义是"会话没了/归档"），而 0.8.55 让 forget 保留手动标记 → 打开会话这条"读过了"的路径根本没清标记。改为主调用 `acknowledge()`（三处：队列行 click / keydown / 最近行 click），与地图里 `openSession` 一致。② `observe` 里"宿主 unread 变 false 时清 `readOverride`"这条会让下一次 tick 的 unread=true 立刻把手动标记重新导入（点开→清掉→一秒后又亮）。现在只有「这轮又跑起来」才解除 readOverride。验证：加测试探针（仅 `?queue=1` 生效）`window.__activity` 暴露 finished/manualUnread/readOverride/lastUnread；离线精确点击被标记的那张卡：`finished/mаnual` 由 `[s5]` 变空、`readOverride=[s5]`、存储 `finished: {}`。`probe 151/151`、两个 unread 单测通过。

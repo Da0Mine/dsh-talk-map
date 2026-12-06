@@ -510,7 +510,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b868 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b869 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -715,7 +715,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b868 · Search cards on the map",
+  "global.searchPlaceholder": "b869 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16472,26 +16472,7 @@ function CanvasInner(props) {
       return { from: edge.source, to: edge.target, visible };
     });
   }, [drawer, folderLayouts, liveEdges, visibleCards, foldedSet]);
-  const BOOT_NODE_PAGE = 24;
-  const BOOT_NODE_STEP = 40;
-  const [mountLimit, setMountLimit] = (0, import_react15.useState)(BOOT_NODE_PAGE);
-  (0, import_react15.useEffect)(() => {
-    if (liveNodes.length <= mountLimit) return void 0;
-    let cancelled = false;
-    const grow = () => {
-      if (cancelled) return;
-      setMountLimit((current) => Math.min(liveNodes.length, current + BOOT_NODE_STEP));
-    };
-    const idle = globalThis.requestIdleCallback;
-    const timer4 = window.setTimeout(grow, 120);
-    if (typeof idle === "function") idle(grow, { timeout: 600 });
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer4);
-    };
-  }, [liveNodes.length, mountLimit]);
-  const bootNodes = liveNodes.length > mountLimit ? liveNodes.slice(0, mountLimit) : liveNodes;
-  const nodes = isSelecting && frozenRef.current !== null ? frozenRef.current.nodes : bootNodes;
+  const nodes = isSelecting && frozenRef.current !== null ? frozenRef.current.nodes : liveNodes;
   const edges = isSelecting && frozenRef.current !== null ? frozenRef.current.edges : liveEdges;
   const onSelectionStart = () => {
     frozenRef.current = { nodes: liveNodes, edges: liveEdges };
