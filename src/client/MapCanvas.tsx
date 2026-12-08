@@ -1267,6 +1267,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     })
     const cardNodes: TalkMapNode[] = Object.entries(visibleCards)
       .filter(([, card]) => card.boardId === INBOX_BOARD_ID)
+      .filter(([cardId]) => !foldedSet.has(cardId))
       .map(([cardId, card]) => {
         const summary = sessions.byId[card.sessionId]
         const digest = canvasState.digests[card.sessionId]
@@ -1306,9 +1307,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
           // canvas selection.
           selected: batchMode ? batchPicks.has(cardId) : liveSelectedIds.has(cardId),
           ...(batchMode ? { data: { ...data, onPick: () => { toggleBatchPick(cardId) } } } : { data }),
-          // Cards folded into the stack cell stay in the model (their edges and
-          // selection survive) but must not paint over the grid.
-          hidden: foldedSet.has(cardId),
+          // Cards folded into the stack cell are not in the model at all any more: they are
+          // rebuilt the moment the folder grows or its stack drawer is opened.
           className: dragging ? 'tmDragging' : '',
         }
       })
