@@ -16,8 +16,16 @@ export type MenuIconName =
   | 'open'
   | 'group'
   | 'digest'
+  | 'copy'
 
 const PATHS: Record<MenuIconName, React.JSX.Element> = {
+  copy: (
+    <>
+      <path fill="currentColor" d="M6 5.5h9.2c.7 0 1.3.6 1.3 1.3v9.2c0 .7-.6 1.3-1.3 1.3H6c-.7 0-1.3-.6-1.3-1.3V6.8c0-.7.6-1.3 1.3-1.3z" opacity="0.35" />
+      <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" d="M5.2 11V4.4c0-.7.6-1.3 1.3-1.3H13" />
+      <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" d="M8.2 8.2h8.6c.7 0 1.3.6 1.3 1.3v8.6c0 .7-.6 1.3-1.3 1.3H8.2c-.7 0-1.3-.6-1.3-1.3V9.5c0-.7.6-1.3 1.3-1.3z" />
+    </>
+  ),
   digest: (
     <>
       <path fill="currentColor" d="M5 2h10l4 4v16H5V2zm9 1.5V7h3.5L14 3.5zM7 11h10v1.6H7V11zm0 3.4h10v1.6H7v-1.6zm0 3.4h6.5V19H7v-1.2z" />

@@ -12,6 +12,7 @@
  * Interaction: right/middle-drag pans, plain right-click opens the context
  * menu, left-drag box-selects on the pane and drags nodes.
  */
+import { copyText } from './clipboard.ts'
 import { isInteracting } from './interaction.ts'
 import { sharedOrder } from './shared-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
@@ -2541,6 +2542,17 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
           const alreadyDone = glowOf(card.sessionId) === 'done'
           if (alreadyDone) sessionActivity.acknowledge(card.sessionId)
           else sessionActivity.markFinished(card.sessionId)
+        },
+      })
+      items.push({
+        key: 'copyId',
+        icon: 'copy',
+        label: t('menu.copySessionId'),
+        onPick: () => {
+          close()
+          if (card === undefined) return
+          copyText(card.sessionId)
+          showToast(t('copy.sessionIdDone'))
         },
       })
       items.push({

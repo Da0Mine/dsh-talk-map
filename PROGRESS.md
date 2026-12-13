@@ -16,7 +16,6 @@
 
 
 ## 已完成
-
 - 2026-12-08 `0.8.70`：按用户思路做「折叠卡片默认不进模型」。此前折叠到堆叠格子里的卡片仍以 `hidden: true` 留在 `liveNodes`（React Flow 不渲染 DOM，但仍要为它们构造 data、参与依赖比较与边过滤）。现在在 `cardNodes` 的 `.map` 之前先 `.filter(([cardId]) => !foldedSet.has(cardId))`，这些卡片**完全不出现在节点模型里**；当文件夹变大（`foldedSet` 缩小）或打开堆叠抽屉时会自然重新构建。配合虚拟化阈值 30，板子上真正进入 React Flow 的只剩「视口内 + 未折叠」的卡片。`probe 151/151`（「装不下时出现堆叠格子」用例仍通过）。
 
 - 2026-12-06 `0.8.69`：**回退 0.8.68 的分页挂载**（用户反馈无改善、且卡片一张张出现）。`MapCanvas` 恢复 `nodes = isSelecting ? frozen : liveNodes` 一次性挂载，`BOOT_NODE_*` / `mountLimit` 全部移除；bundle 831.7 → 830.9 kB，`probe 151/151`。结论记录：分页挂载这条假设**被证伪**——开图后几秒的"点击无响应"不是我们挂载卡片的成本。下一步未定，可能方向：宿主 `selectPanel` 切面板时卸载整个对话视图（长会话卸载/重建开销在宿主侧，插件改不到），需要用户给一条 F12 Performance 录制才能定位。
@@ -26,6 +25,7 @@
 - 2026-12-03 `0.8.67`：修「右键标为待查看后，真去查看它、样式却不消失」。两处原因：① 外侧栏卡片点击处理器调的是 `sessionActivity.forget()`（语义是"会话没了/归档"），而 0.8.55 让 forget 保留手动标记 → 打开会话这条"读过了"的路径根本没清标记。改为主调用 `acknowledge()`（三处：队列行 click / keydown / 最近行 click），与地图里 `openSession` 一致。② `observe` 里"宿主 unread 变 false 时清 `readOverride`"这条会让下一次 tick 的 unread=true 立刻把手动标记重新导入（点开→清掉→一秒后又亮）。现在只有「这轮又跑起来」才解除 readOverride。验证：加测试探针（仅 `?queue=1` 生效）`window.__activity` 暴露 finished/manualUnread/readOverride/lastUnread；离线精确点击被标记的那张卡：`finished/mаnual` 由 `[s5]` 变空、`readOverride=[s5]`、存储 `finished: {}`。`probe 151/151`、两个 unread 单测通过。
 
 - 2026-12-01 `0.8.66`：给"开图后几秒内拖动仍卡"补上**手势感知**：新增 `src/client/interaction.ts`——全局 passive 监听 `pointerdown / pointermove / wheel / keydown` 记录最后交互时间，`isInteracting(600)` 判断是否正处于手势中。预览预热（每 1.2s 起一次 Host 读取、读完 setState）在手势期间直接顺延 600ms，不再和拖动抢同一帧提交；相机 ref 与 `onMove` 保持 0.8.65 的行为。自动同步**没有**加这个门（一次性任务，probe 里连续鼠标事件会让它被永久推迟 → 「新建的对话排到文件夹最前」「装不下时出现堆叠格子」两条直接失败），已回退。实测：`probe 151/151`；30 步拖拽平移长任务 0、渲染帧 70。
+
 
 
 ## 进行中

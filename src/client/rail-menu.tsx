@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { talkMapApi } from './api.ts'
 import { DigestDialog } from './DigestDialog.tsx'
 import { openMapPanel, requestBatch } from './map-state.ts'
+import { copyText } from './clipboard.ts'
 import { t } from './i18n.ts'
 import { MenuIcon, type MenuIconName } from './MenuIcons.tsx'
 import { callRpc } from './rpc.ts'
@@ -235,6 +236,15 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
     },
     { key: 'rename', icon: 'rename', label: t('menu.rename'), onPick: () => { setRename(true) } },
     { key: 'digest', icon: 'digest', label: t('menu.viewDigest'), onPick: openDigest },
+    {
+      key: 'copyId',
+      icon: 'copy',
+      label: t('menu.copySessionId'),
+      onPick: () => {
+        copyText(props.target.sessionId)
+        flash(t('copy.sessionIdDone'))
+      },
+    },
     {
       key: 'archive',
       icon: 'archive',

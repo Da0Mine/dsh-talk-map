@@ -151,6 +151,8 @@ const zh: Record<string, string> = {
   'menu.newChatIn': '新对话（{ws}）',
   'menu.pin': '置顶会话',
   'menu.unpin': '取消置顶',
+  'menu.copySessionId': '复制会话 ID',
+  'copy.sessionIdDone': '已复制会话 ID',
   'menu.archive': '归档会话',
   'menu.deleteSession': '删除会话（回收站）',
   'menu.batch': '批量操作…',

@@ -471,6 +471,8 @@ var zh = {
   "menu.newChatIn": "新对话（{ws}）",
   "menu.pin": "置顶会话",
   "menu.unpin": "取消置顶",
+  "menu.copySessionId": "复制会话 ID",
+  "copy.sessionIdDone": "已复制会话 ID",
   "menu.archive": "归档会话",
   "menu.deleteSession": "删除会话（回收站）",
   "menu.batch": "批量操作…",
@@ -1793,6 +1795,35 @@ function GlobalSearch(props) {
       }
     ) : null
   ] });
+}
+
+// src/client/clipboard.ts
+function copyText(value) {
+  const fallback = () => {
+    try {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+  const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : void 0;
+  if (clipboard !== void 0 && typeof clipboard.writeText === "function") {
+    void clipboard.writeText(value).catch(() => {
+      fallback();
+    });
+    return;
+  }
+  fallback();
 }
 
 // src/client/interaction.ts
@@ -12145,6 +12176,11 @@ var import_react5 = require("react");
 // src/client/MenuIcons.tsx
 var import_jsx_runtime6 = require("react/jsx-runtime");
 var PATHS = {
+  copy: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M6 5.5h9.2c.7 0 1.3.6 1.3 1.3v9.2c0 .7-.6 1.3-1.3 1.3H6c-.7 0-1.3-.6-1.3-1.3V6.8c0-.7.6-1.3 1.3-1.3z", opacity: "0.35" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M5.2 11V4.4c0-.7.6-1.3 1.3-1.3H13" }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M8.2 8.2h8.6c.7 0 1.3.6 1.3 1.3v8.6c0 .7-.6 1.3-1.3 1.3H8.2c-.7 0-1.3-.6-1.3-1.3V9.5c0-.7.6-1.3 1.3-1.3z" })
+  ] }),
   digest: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_jsx_runtime6.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M5 2h10l4 4v16H5V2zm9 1.5V7h3.5L14 3.5zM7 11h10v1.6H7V11zm0 3.4h10v1.6H7v-1.6zm0 3.4h6.5V19H7v-1.2z" }) }),
   pin: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }),
   unpin: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
@@ -14756,6 +14792,15 @@ function RailCardMenu(props) {
     } },
     { key: "digest", icon: "digest", label: t("menu.viewDigest"), onPick: openDigest },
     {
+      key: "copyId",
+      icon: "copy",
+      label: t("menu.copySessionId"),
+      onPick: () => {
+        copyText(props.target.sessionId);
+        flash(t("copy.sessionIdDone"));
+      }
+    },
+    {
       key: "archive",
       icon: "archive",
       label: t("menu.archive"),
@@ -17156,6 +17201,17 @@ function CanvasInner(props) {
           const alreadyDone = glowOf(card.sessionId) === "done";
           if (alreadyDone) sessionActivity.acknowledge(card.sessionId);
           else sessionActivity.markFinished(card.sessionId);
+        }
+      });
+      items.push({
+        key: "copyId",
+        icon: "copy",
+        label: t("menu.copySessionId"),
+        onPick: () => {
+          close();
+          if (card === void 0) return;
+          copyText(card.sessionId);
+          showToast(t("copy.sessionIdDone"));
         }
       });
       items.push({
