@@ -1,7 +1,7 @@
 # dsh-talk-map 进度
 
 ## 恢复块
-- 目标：dsh-talk-map（DSH 对话地图插件）持续迭代；npm `dsh-talk-map` 最新 `0.8.70`，仓库 Da0Mine/dsh-talk-map
+- 目标：dsh-talk-map（DSH 对话地图插件）持续迭代；npm `dsh-talk-map` 最新 `0.8.71`，仓库 Da0Mine/dsh-talk-map
 - 当前阶段：性能收尾——修「打开地图后几秒内点击/拖动无响应」；0.8.64–0.8.70 已连续六版，仍差用户实测反馈
 - 已完成（本轮）：① 0.8.67 修「右键标为待查看、真去查看后样式不消失」（侧栏打开会话改 acknowledge + readOverride 不再被 unread=false 提前解除）；② 0.8.64–0.8.66 开图性能（虚拟化阈值 30 / 自动同步延后 / 卡片 memo / 相机改 ref / 手势期间暂停预热）；③ 0.8.68 分页挂载**被证伪并回退**（0.8.69）；④ 0.8.70 折叠卡片不再进入节点模型
 - 下一步：请用户给一条 F12 → Performance 录制（打开地图 + 3 秒），确认那条长任务是否在宿主侧（`layout.selectPanel` 卸载对话视图）；若确认在宿主，本插件不再改渲染，改为向宿主 issue 反馈
