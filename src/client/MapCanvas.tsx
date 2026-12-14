@@ -187,7 +187,9 @@ interface MenuContext {
 function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   const dark = useDsDarkTheme()
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
-  const sessions = props.useSessions(state => state)
+  const sessionsRaw = props.useSessions(state => state)
+  // 0.3 keeps the title in projectionsBySession; fill byId.displayTitle once so every read works.
+  const sessions = useMemo(() => withDisplayTitles(sessionsRaw), [sessionsRaw])
   const workspaces = props.useWorkspaces(state => state)
   // ui-session's own projection. The session list rows expose no completion
   // flag, so "ran to the end while you were looking elsewhere" lives here.

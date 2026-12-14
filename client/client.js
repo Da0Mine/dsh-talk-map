@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b873 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b874 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b873 · Search cards on the map",
+  "global.searchPlaceholder": "b874 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -15474,7 +15474,8 @@ function fitRect(members) {
 function CanvasInner(props) {
   const dark = useDsDarkTheme();
   const canvasState = (0, import_react15.useSyncExternalStore)(canvas.subscribe, canvas.get);
-  const sessions = props.useSessions((state3) => state3);
+  const sessionsRaw = props.useSessions((state3) => state3);
+  const sessions = (0, import_react15.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const workspaces = props.useWorkspaces((state3) => state3);
   const statusById = typeof props.useSessionStatus === "function" ? props.useSessionStatus((status) => status) : EMPTY_SESSION_STATUS;
   const alertById = (0, import_react15.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
@@ -17879,10 +17880,11 @@ function SidebarQueue() {
   const canvasState = (0, import_react20.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
   const list = services2?.sessions.list;
-  const sessions = (0, import_react20.useSyncExternalStore)(
+  const sessionsRaw = (0, import_react20.useSyncExternalStore)(
     list === void 0 ? NO_SUBSCRIBE : (listener) => list.subscribe(listener),
     list === void 0 ? emptySnapshot : () => list.getSnapshot()
   );
+  const sessions = (0, import_react20.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const statusStore = services2?.ctx?.get?.("uiSession")?.sessionStatus;
   const statusById = (0, import_react20.useSyncExternalStore)(
     statusStore === void 0 ? NO_SUBSCRIBE : (listener) => statusStore.subscribe(listener),

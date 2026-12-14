@@ -99,10 +99,12 @@ export function SidebarQueue(): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
   const list = services?.sessions.list
-  const sessions = useSyncExternalStore(
+  const sessionsRaw = useSyncExternalStore(
     list === undefined ? NO_SUBSCRIBE : (listener) => list.subscribe(listener),
     list === undefined ? emptySnapshot : () => list.getSnapshot(),
   )
+  // 0.3: the title lives in projectionsBySession, not on the summary row.
+  const sessions = useMemo(() => withDisplayTitles(sessionsRaw), [sessionsRaw])
   // uiSession.sessionStatus: the exact store behind the panel's useSessionStatus hook.
   const statusStore = (services?.ctx?.get?.('uiSession') as
     { sessionStatus?: { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void } } | undefined)?.sessionStatus

@@ -429,3 +429,36 @@ export function rememberOpenedSession(sessionId: string): void {
 export function lastOpenedSession(): string | undefined {
   return lastOpened
 }
+
+/**
+ * DSH 0.3 removed `displayTitle` from the session summary: the title now arrives separately in
+ * `SessionListState.projectionsBySession[id].values.title`. Every surface in this plugin reads
+ * `sessions.byId[id].displayTitle`, so fill that field in once here instead of touching dozens of
+ * call sites. The input object is returned unchanged when nothing needed filling, so
+ * `useSyncExternalStore` identity checks keep working.
+ */
+export function withDisplayTitles<T>(state: T): T {
+  const list = state as unknown as {
+    byId?: Record<string, Record<string, unknown>>
+    projectionsBySession?: Record<string, { values?: Record<string, unknown> }>
+  }
+  if (list === null || typeof list !== 'object' || list.byId === undefined) return state
+  const projections = list.projectionsBySession ?? {}
+  let changed = false
+  const byId: Record<string, Record<string, unknown>> = {}
+  for (const [id, row] of Object.entries(list.byId)) {
+    const direct = row?.displayTitle
+    if (typeof direct === 'string' && direct !== '') {
+      byId[id] = row
+      continue
+    }
+    const projected = projections[id]?.values?.title
+    if (typeof projected === 'string' && projected !== '') {
+      byId[id] = { ...row, displayTitle: projected }
+      changed = true
+      continue
+    }
+    byId[id] = row
+  }
+  return changed ? ({ ...(state as unknown as Record<string, unknown>), byId } as unknown as T) : state
+}
