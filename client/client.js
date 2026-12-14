@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b880 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b881 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b880 · Search cards on the map",
+  "global.searchPlaceholder": "b881 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -17854,22 +17854,42 @@ var import_react22 = require("react");
 
 // src/client/ErrorBoundary.tsx
 var import_react20 = require("react");
+var import_jsx_runtime21 = require("react/jsx-runtime");
 var ErrorBoundary = class extends import_react20.Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
+  state = { failed: false, message: "" };
+  static getDerivedStateFromError(error) {
+    const value = error;
+    return { failed: true, message: typeof value?.message === "string" ? value.message : String(error) };
   }
   componentDidCatch(error) {
     console.error("[dsh-talk-map] render failed:", this.props.label ?? "", error);
   }
   render() {
-    return this.state.failed ? null : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+      "div",
+      {
+        style: {
+          margin: "4px 2px",
+          padding: "4px 6px",
+          border: "1px solid rgba(255,120,120,0.5)",
+          borderRadius: 6,
+          color: "#ff9b9b",
+          font: "11px/1.4 ui-monospace, monospace",
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          maxHeight: 120,
+          overflow: "auto"
+        },
+        children: ("[talk-map] " + (this.props.label ?? "") + " 渲染失败：" + this.state.message).slice(0, 300)
+      }
+    );
   }
 };
 
 // src/client/SidebarQueue.tsx
 var import_react21 = require("react");
-var import_jsx_runtime21 = require("react/jsx-runtime");
+var import_jsx_runtime22 = require("react/jsx-runtime");
 var EMPTY_SESSIONS = { ids: [], byId: {} };
 var EMPTY_STATUS = /* @__PURE__ */ new Map();
 var NO_SUBSCRIBE = () => () => {
@@ -18217,7 +18237,7 @@ function SidebarQueue() {
       for (const item of wanted) askedRef.current.delete(item.id);
     });
   }, [rows, recentRows, previewAllowed]);
-  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
     "div",
     {
       className: talk_map_default["sidebarQueue"],
@@ -18234,7 +18254,7 @@ function SidebarQueue() {
         ...height === void 0 ? { maxHeight: "46vh" } : { height: `${height}px`, maxHeight: "70vh" }
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
           "div",
           {
             className: talk_map_default["queueGrip"],
@@ -18252,17 +18272,17 @@ function SidebarQueue() {
               } catch {
               }
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["queueGripBar"] })
+            children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["queueGripBar"] })
           }
         ),
-        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(RailCardMenu, { target: menu, onClose: () => {
+        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(RailCardMenu, { target: menu, onClose: () => {
           setMenu(null);
         } }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["sidebarQueueHead"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueHeadText"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["sidebarQueueCount"], children: atRecent ? unpinnedRecentRows.length : rows.length })
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["sidebarQueueHead"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["sidebarQueueHeadText"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["sidebarQueueCount"], children: atRecent ? unpinnedRecentRows.length : rows.length })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
           "div",
           {
             ref: listRef,
@@ -18270,9 +18290,9 @@ function SidebarQueue() {
             role: "list",
             style: { display: "flex", flexDirection: "column", gap: 6, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", padding: "10px 16px 12px", overscrollBehavior: "contain" },
             children: [
-              rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["sidebarQueueEmpty"], children: t("statusRail.empty") }) : null,
+              rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["sidebarQueueEmpty"], children: t("statusRail.empty") }) : null,
               pinnedExtraRows.map((row) => {
-                return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+                return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
                   "div",
                   {
                     className: `${talk_map_default[`card`] ?? ""} ${talk_map_default[`statusRailCard`] ?? ""} ${talk_map_default[`sidebarQueueCard`] ?? ""}`,
@@ -18286,12 +18306,12 @@ function SidebarQueue() {
                       setMenu({ sessionId: row.sessionId, title: row.title, pinned: isPinnedSession(localPinSet, row.sessionId), unread: row.lamp === "done", x: event.clientX, y: event.clientY });
                     },
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default[`cardTop`], children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default[`cardTitle`], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default[`cardTop`], children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default[`cardTitle`], children: row.title })
                       ] }),
-                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default[`cardSummary`], children: previews[row.sessionId] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default[`cardFooter`], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default[`cardTime`], children: relativeTime(row.updatedAt) }) })
+                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default[`cardSummary`], children: previews[row.sessionId] }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default[`cardFooter`], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default[`cardTime`], children: relativeTime(row.updatedAt) }) })
                     ]
                   },
                   `pin-${row.sessionId}`
@@ -18301,7 +18321,7 @@ function SidebarQueue() {
                 const draftText = row.draftText;
                 const body = draftText !== void 0 && draftText.trim() !== "" ? draftText : previews[row.sessionId];
                 const chip = row.lamp === void 0 ? void 0 : LAMP_CHIP[row.lamp];
-                return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+                return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
                   "div",
                   {
                     ref: (element) => {
@@ -18354,22 +18374,22 @@ function SidebarQueue() {
                       openSessionInUi(row.sessionId);
                     },
                     children: [
-                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {})
+                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {})
                       ] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
-                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
-                      body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }),
-                        row.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
-                        row.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[row.lamp].className]}`, children: [
-                          LAMP_CHIP[row.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+                      body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }),
+                        row.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
+                        row.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[row.lamp].className]}`, children: [
+                          LAMP_CHIP[row.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
                           t(LAMP_CHIP[row.lamp].key)
                         ] })
                       ] })
@@ -18378,9 +18398,9 @@ function SidebarQueue() {
                   row.cardId
                 );
               }),
-              recentRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { ref: recentHeadRef, className: talk_map_default["sidebarQueueRecentHead"], children: t("statusRail.recent") }),
-                visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(
+              recentRows.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { ref: recentHeadRef, className: talk_map_default["sidebarQueueRecentHead"], children: t("statusRail.recent") }),
+                visibleRecentRows.map((row) => /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
                   "div",
                   {
                     ref: (element) => {
@@ -18424,23 +18444,23 @@ function SidebarQueue() {
                       closeMapPanel();
                     },
                     children: [
-                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {}),
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("i", {})
+                      row.sessionId === activeSession ? /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {}),
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("i", {})
                       ] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)(import_jsx_runtime21.Fragment, { children: [
-                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
+                        isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
-                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
-                      /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })
+                      (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
+                      /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })
                     ]
                   },
                   "recent-" + row.sessionId
                 )),
-                hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
+                hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
                   "button",
                   {
                     type: "button",
@@ -18461,19 +18481,19 @@ function SidebarQueue() {
 }
 
 // src/client/MapToggleButton.tsx
-var import_jsx_runtime22 = require("react/jsx-runtime");
+var import_jsx_runtime23 = require("react/jsx-runtime");
 function MapIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("svg", { className: talk_map_default["toggleIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M9 4v14" }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M15 6v14" })
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("svg", { className: talk_map_default["toggleIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M9 4v14" }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M15 6v14" })
   ] });
 }
 function BackIcon2() {
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("svg", { className: talk_map_default["backToCurrentIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("circle", { cx: "12", cy: "12", r: "6.5" }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("circle", { cx: "12", cy: "12", r: "1.6", fill: "currentColor", stroke: "none" }),
-    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("path", { d: "M12 1.8v4.2M12 18v4.2M1.8 12h4.2M18 12h4.2" })
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)("svg", { className: talk_map_default["backToCurrentIcon"], viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("circle", { cx: "12", cy: "12", r: "6.5" }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("circle", { cx: "12", cy: "12", r: "1.6", fill: "currentColor", stroke: "none" }),
+    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("path", { d: "M12 1.8v4.2M12 18v4.2M1.8 12h4.2M18 12h4.2" })
   ] });
 }
 function MapToggleButton(props) {
@@ -18487,20 +18507,20 @@ function MapToggleButton(props) {
   const backTitle = t("map.backToCurrent");
   const classNames = [wide ? talk_map_default["toggleRow"] : talk_map_default["toggleButton"]];
   if (open) classNames.push(talk_map_default["toggleButtonActive"]);
-  return /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
     "div",
     {
       className: `${talk_map_default["toggleWrap"]}${wide ? ` ${talk_map_default["toggleWrapWide"]}` : ""}`,
       style: wide ? { display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, width: "100%", minWidth: 0, flex: "1 1 100%" } : void 0,
       children: [
-        wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(SidebarQueue, {}) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, {}) }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
           "div",
           {
             className: talk_map_default["toggleControls"],
             style: { display: "flex", alignItems: "center", gap: 4, flex: "none" },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
                 "button",
                 {
                   type: "button",
@@ -18513,12 +18533,12 @@ function MapToggleButton(props) {
                     mapUi.toggle();
                   },
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(MapIcon, {}),
-                    wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["toggleLabel"], children: t("map.toggle") }) : null
+                    /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(MapIcon, {}),
+                    wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: talk_map_default["toggleLabel"], children: t("map.toggle") }) : null
                   ]
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(
                 "button",
                 {
                   type: "button",
@@ -18533,7 +18553,7 @@ function MapToggleButton(props) {
                     closeMapPanel();
                     openSessionInUi(sessionId);
                   },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(BackIcon2, {})
+                  children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(BackIcon2, {})
                 }
               )
             ]
