@@ -84,7 +84,24 @@ if (EDGE === undefined) throw new Error('Microsoft Edge not found')
     throw new Error(`CDP port ${CDP} is already in use — refusing to attach to a foreign browser`)
   }
 }
-fs.rmSync(profileDir, { recursive: true, force: true })
+// A previous run's headless Edge can still hold files in this profile; kill only processes whose
+// command line points at OUR profile (never the user's Edge), then remove with retries.
+function clearProfileDir(dir) {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true })
+      return
+    } catch (error) {
+      try {
+        const script = "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like '*talkmap-edge-profile*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+        execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { stdio: 'ignore', timeout: 20000 })
+      } catch { /* best effort */ }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400 * (attempt + 1))
+      if (attempt === 5) throw error
+    }
+  }
+}
+clearProfileDir(profileDir)
 const edge = spawn(EDGE, [
   `--remote-debugging-port=${CDP}`,
   `--user-data-dir=${profileDir}`,

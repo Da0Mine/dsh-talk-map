@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b874 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b875 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b874 · Search cards on the map",
+  "global.searchPlaceholder": "b875 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1389,6 +1389,28 @@ function rememberOpenedSession(sessionId) {
 }
 function lastOpenedSession() {
   return lastOpened;
+}
+function withDisplayTitles(state3) {
+  const list = state3;
+  if (list === null || typeof list !== "object" || list.byId === void 0) return state3;
+  const projections = list.projectionsBySession ?? {};
+  let changed = false;
+  const byId2 = {};
+  for (const [id2, row] of Object.entries(list.byId)) {
+    const direct = row?.displayTitle;
+    if (typeof direct === "string" && direct !== "") {
+      byId2[id2] = row;
+      continue;
+    }
+    const projected = projections[id2]?.values?.title;
+    if (typeof projected === "string" && projected !== "") {
+      byId2[id2] = { ...row, displayTitle: projected };
+      changed = true;
+      continue;
+    }
+    byId2[id2] = row;
+  }
+  return changed ? { ...state3, byId: byId2 } : state3;
 }
 
 // src/client/MapOverlay.tsx
