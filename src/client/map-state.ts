@@ -343,14 +343,32 @@ export function setTitleResolver(resolver: ((sessionId: string) => string | unde
 }
 
 /** One-shot title for a session id (search results outside the board use it). */
+/**
+ * `ctx.sessions.list` is an observable store in 0.3 and a getter function in older builds.
+ * Returns undefined when neither shape is available so callers can fall back.
+ */
+function sessionListStore(): { getSnapshot: () => { byId?: Record<string, unknown> } } | undefined {
+  const services = getServices()
+  const raw = (services?.sessions as { list?: unknown } | undefined)?.list
+  try {
+    const value = typeof raw === 'function' ? (raw as () => unknown)() : raw
+    if (value !== null && typeof value === 'object' && typeof (value as { getSnapshot?: unknown }).getSnapshot === 'function') {
+      return value as { getSnapshot: () => { byId?: Record<string, unknown> } }
+    }
+  } catch {
+    return undefined
+  }
+  return undefined
+}
+
 export function sessionTitle(sessionId: string): string | undefined {
   const resolved = titleResolver?.(sessionId)
   if (resolved !== undefined && resolved !== '') return resolved
   const services = getServices()
   if (services === undefined) return undefined
   try {
-    const snapshot = services.sessions.list().getSnapshot()
-    return snapshot.byId[sessionId]?.displayTitle
+    const snapshot = sessionListStore()?.getSnapshot()
+    return (snapshot?.byId?.[sessionId] as { displayTitle?: string } | undefined)?.displayTitle
   } catch {
     return undefined
   }
@@ -371,8 +389,8 @@ export function allSessionTitles(): { sessionId: string; title: string }[] {
   const services = getServices()
   if (services === undefined) return []
   try {
-    const snapshot = services.sessions.list().getSnapshot()
-    return Object.entries(snapshot.byId)
+    const snapshot = sessionListStore()?.getSnapshot()
+    return Object.entries(snapshot?.byId ?? {})
       .map(([sessionId, row]) => ({ sessionId, title: (row as { displayTitle?: string }).displayTitle ?? '' }))
       .filter(entry => entry.title !== '')
   } catch {
