@@ -168,36 +168,6 @@ function useObserved<T>(store: unknown, fallback: T): T {
   return value
 }
 
-/**
- * The host's own session drag payload: the native sidebar rows set exactly this type on dragstart,
- * and the composer / tab strip accept drops by reading it. Reusing the type (and the SessionId
- * value) is what makes our cards draggable with the official behaviour instead of a copy of it.
- */
-const SESSION_DRAG_TYPE = 'application/x-dsh-session'
-
-/** Markup for the card title: drag it out to the composer or the tab strip. */
-function dragOut(sessionId: string): {
-  draggable: true
-  'data-drag-out': string
-  title: string
-  onDragStart: (event: React.DragEvent<HTMLElement>) => void
-} {
-  return {
-    draggable: true,
-    'data-drag-out': '',
-    title: t('card.dragOut'),
-    onDragStart: (event) => {
-      try {
-        event.dataTransfer.setData(SESSION_DRAG_TYPE, sessionId)
-        event.dataTransfer.setData('text/plain', sessionId)
-        event.dataTransfer.effectAllowed = 'copy'
-      } catch {
-        // A browser that refuses setData just does nothing; the click path still works.
-      }
-    },
-  }
-}
-
 export function SidebarQueue(): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
@@ -508,7 +478,9 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const queueIds = rows.map(row => row.sessionId)
   // No bucket restriction here: the queue is a flat list and the user expects 让位 in both
   // directions, including across priorities.
-  const queueDrag = useReorder(queueIds, setQueueOrder)
+  // sharedOrder.update takes an updater, not a sequence: passing the array straight through
+  // threw "work is not a function" inside the drop handler (the reorder silently did nothing).
+  const queueDrag = useReorder(queueIds, next => { setQueueOrder(() => next) })
 
   const recentIds = recentRows.map(row => row.sessionId)
   useEffect(() => {
@@ -664,7 +636,11 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
             <div
               key={row.cardId}
               ref={element => { queueDrag.register(row.sessionId, element) }}
-              onPointerDown={event => { queueDrag.begin(event, row.sessionId) }}
+              draggable
+              onDragStart={event => { queueDrag.beginHtml(event, row.sessionId) }}
+              onDragOver={queueDrag.overHtml}
+              onDrop={queueDrag.dropHtml}
+              onDragEnd={queueDrag.endHtml}
               onContextMenu={(event) => {
                 event.preventDefault()
                 setMenu({
@@ -718,7 +694,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               <div className={styles['cardTop']}>
                 <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
-        <span className={styles['cardTitle']} {...dragOut(row.sessionId)}>{row.title}</span>
+        <span className={styles['cardTitle']}>{row.title}</span>
       </>
               </div>
               {body !== undefined && body.trim() !== ''
@@ -750,7 +726,11 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                 <div
                   key={'recent-' + row.sessionId}
                   ref={element => { recentDrag.register(row.sessionId, element) }}
-                  onPointerDown={event => { recentDrag.begin(event, row.sessionId) }}
+                  draggable
+            onDragStart={event => { recentDrag.beginHtml(event, row.sessionId) }}
+            onDragOver={recentDrag.overHtml}
+            onDrop={recentDrag.dropHtml}
+            onDragEnd={recentDrag.endHtml}
                   className={`${styles['card']} ${styles['statusRailCard']} ${styles['sidebarQueueCard']}`}
                   style={{
                     width: '100%',
@@ -793,7 +773,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                   <div className={styles['cardTop']}>
                     <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
-        <span className={styles['cardTitle']} {...dragOut(row.sessionId)}>{row.title}</span>
+        <span className={styles['cardTitle']}>{row.title}</span>
       </>
                   </div>
                   {(previews[row.sessionId] ?? '').trim() !== ''

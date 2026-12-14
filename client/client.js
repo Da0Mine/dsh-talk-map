@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b886 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b887 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b886 · Search cards on the map",
+  "global.searchPlaceholder": "b887 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14505,6 +14505,7 @@ function isPinnedSession(hostPins, sessionId) {
 
 // src/client/reorder.ts
 var import_react11 = require("react");
+var SESSION_DRAG_TYPE = "application/x-dsh-session";
 var CLICK_GUARD_MS = 350;
 var FLIP_MIN_DELTA = 24;
 function useReorder(ids, apply2, options = {}) {
@@ -14515,17 +14516,23 @@ function useReorder(ids, apply2, options = {}) {
   bucketRef.current = options.bucketOf;
   const [drag, setDrag] = (0, import_react11.useState)(null);
   const [hover, setHover] = (0, import_react11.useState)(-1);
-  const [offsetY, setOffsetY] = (0, import_react11.useState)(0);
   const [flip, setFlip] = (0, import_react11.useState)({});
+  const [offsetY, setOffsetY] = (0, import_react11.useState)(0);
   const [flipPhase, setFlipPhase] = (0, import_react11.useState)(2);
   const dragEndAt = (0, import_react11.useRef)(0);
-  const begin = (0, import_react11.useCallback)((event, id2) => {
-    if (event.button !== 0) return;
-    if (event.target.closest("button") !== null) return;
-    if (event.target.closest("[data-drag-out]") !== null) return;
+  const committed = (0, import_react11.useRef)(false);
+  const dragRef = (0, import_react11.useRef)(null);
+  dragRef.current = drag;
+  const hoverRef = (0, import_react11.useRef)(-1);
+  hoverRef.current = hover;
+  const register = (0, import_react11.useCallback)((id2, element) => {
+    if (element === null) slots.current.delete(id2);
+    else slots.current.set(id2, element);
+  }, []);
+  const startAt = (0, import_react11.useCallback)((id2, clientY) => {
     const list = idsRef.current;
     const index2 = list.indexOf(id2);
-    if (index2 < 0) return;
+    if (index2 < 0) return null;
     const element = slots.current.get(id2);
     const height = element === void 0 ? 0 : element.getBoundingClientRect().height;
     const next = slots.current.get(list[index2 + 1]);
@@ -14540,15 +14547,92 @@ function useReorder(ids, apply2, options = {}) {
       const row = slots.current.get(rowId);
       return row === void 0 ? Number.NaN : row.getBoundingClientRect().top;
     });
-    setDrag({ id: id2, index: index2, startY: event.clientY, step: height + gap, centres, slots: slotTops });
+    const state3 = { id: id2, index: index2, startY: clientY, step: height + gap, centres, slots: slotTops };
+    committed.current = false;
+    dragRef.current = state3;
+    setDrag(state3);
     setHover(index2);
+    return state3;
+  }, []);
+  const targetAt = (0, import_react11.useCallback)((clientY) => {
+    const current = dragRef.current;
+    if (current === null) return -1;
+    const bucketOf = bucketRef.current;
+    const ownBucket = bucketOf === void 0 ? void 0 : bucketOf(current.id);
+    let target = current.index;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    current.centres.forEach((centre, index2) => {
+      if (Number.isNaN(centre)) return;
+      const id2 = idsRef.current[index2];
+      if (id2 === void 0) return;
+      if (bucketOf !== void 0 && bucketOf(id2) !== ownBucket) return;
+      const distance2 = Math.abs(clientY - centre);
+      if (distance2 < bestDistance) {
+        bestDistance = distance2;
+        target = index2;
+      }
+    });
+    return target;
+  }, []);
+  const finish = (0, import_react11.useCallback)((target) => {
+    const current = dragRef.current;
+    if (current === null) return;
+    const list = idsRef.current;
+    const from = list.indexOf(current.id);
+    const willReorder = from >= 0 && target >= 0 && target !== from;
+    const before = /* @__PURE__ */ new Map();
+    if (willReorder) {
+      for (const id2 of list) {
+        const element = slots.current.get(id2);
+        if (element === void 0) continue;
+        before.set(id2, element.getBoundingClientRect().top);
+      }
+      const next = [...list];
+      next.splice(from, 1);
+      next.splice(target, 0, current.id);
+      committed.current = true;
+      apply2(next);
+    }
+    dragEndAt.current = Date.now();
+    setFlipPhase(0);
+    dragRef.current = null;
+    setDrag(null);
+    setHover(-1);
     setOffsetY(0);
-    event.preventDefault();
-  }, []);
-  const register = (0, import_react11.useCallback)((id2, element) => {
-    if (element === null) slots.current.delete(id2);
-    else slots.current.set(id2, element);
-  }, []);
+    if (before.size === 0) {
+      requestAnimationFrame(() => {
+        setFlipPhase(2);
+      });
+      return;
+    }
+    requestAnimationFrame(() => {
+      const deltas = {};
+      for (const [id2, top] of before) {
+        const element = slots.current.get(id2);
+        if (element === void 0) continue;
+        const after = element.getBoundingClientRect().top;
+        const delta = top - after;
+        if (Math.abs(delta) > 1) deltas[id2] = delta;
+      }
+      for (const [id2, delta] of Object.entries(deltas)) {
+        if (Math.abs(delta) <= FLIP_MIN_DELTA) delete deltas[id2];
+      }
+      setFlip(deltas);
+      if (Object.keys(deltas).length === 0) {
+        requestAnimationFrame(() => {
+          setFlipPhase(2);
+        });
+        return;
+      }
+      requestAnimationFrame(() => {
+        setFlipPhase(1);
+        requestAnimationFrame(() => {
+          setFlip({});
+          setFlipPhase(2);
+        });
+      });
+    });
+  }, [apply2]);
   const shiftOf = (0, import_react11.useCallback)((id2) => {
     if (drag === null || id2 === drag.id || hover < 0) return 0;
     const list = idsRef.current;
@@ -14567,85 +14651,65 @@ function useReorder(ids, apply2, options = {}) {
   }, [drag, hover]);
   const flipOf = (0, import_react11.useCallback)((id2) => flip[id2] ?? 0, [flip]);
   const shouldIgnoreClick = (0, import_react11.useCallback)(() => Date.now() - dragEndAt.current < CLICK_GUARD_MS, []);
+  const begin = (0, import_react11.useCallback)((event, id2) => {
+    if (event.button !== 0) return;
+    if (event.target.closest("button") !== null) return;
+    const state3 = startAt(id2, event.clientY);
+    if (state3 === null) return;
+    setOffsetY(0);
+    event.preventDefault();
+  }, [startAt]);
+  const beginHtml = (0, import_react11.useCallback)((event, id2) => {
+    const dataTransfer = event.dataTransfer;
+    if (dataTransfer !== null) {
+      try {
+        dataTransfer.setData(SESSION_DRAG_TYPE, id2);
+        dataTransfer.setData("text/plain", id2);
+        dataTransfer.effectAllowed = "copyMove";
+      } catch {
+      }
+    }
+    startAt(id2, event.clientY);
+  }, [startAt]);
+  const overHtml = (0, import_react11.useCallback)((event) => {
+    if (dragRef.current === null) return;
+    event.preventDefault();
+    if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "move";
+    const target = targetAt(event.clientY);
+    if (target >= 0) setHover(target);
+  }, [targetAt]);
+  const dropHtml = (0, import_react11.useCallback)((event) => {
+    if (dragRef.current === null) return;
+    event.preventDefault();
+    const target = targetAt(event.clientY);
+    finish(target >= 0 ? target : hoverRef.current);
+  }, [finish, targetAt]);
+  const endHtml = (0, import_react11.useCallback)((event) => {
+    if (dragRef.current === null) return;
+    if (committed.current) {
+      setDrag(null);
+      setHover(-1);
+      return;
+    }
+    const effect = event.dataTransfer === null ? "none" : event.dataTransfer.dropEffect;
+    if (effect === "copy") {
+      dragEndAt.current = Date.now();
+      setDrag(null);
+      setHover(-1);
+      setFlipPhase(2);
+      return;
+    }
+    finish(hoverRef.current);
+  }, [finish]);
   (0, import_react11.useEffect)(() => {
     if (drag === null) return;
     const onMove = (event) => {
       setOffsetY(event.clientY - drag.startY);
-      const bucketOf = bucketRef.current;
-      const ownBucket = bucketOf === void 0 ? void 0 : bucketOf(drag.id);
-      let target = drag.index;
-      let bestDistance = Number.POSITIVE_INFINITY;
-      drag.centres.forEach((centre, index2) => {
-        if (Number.isNaN(centre)) return;
-        const id2 = idsRef.current[index2];
-        if (id2 === void 0) return;
-        if (bucketOf !== void 0 && bucketOf(id2) !== ownBucket) return;
-        const distance2 = Math.abs(event.clientY - centre);
-        if (distance2 < bestDistance) {
-          bestDistance = distance2;
-          target = index2;
-        }
-      });
-      setHover(target);
+      const target = targetAt(event.clientY);
+      if (target >= 0) setHover(target);
     };
     const onUp = () => {
-      const list = idsRef.current;
-      const from = list.indexOf(drag.id);
-      const target = hover;
-      const moved = Math.abs(offsetY) > 3 || target >= 0 && target !== from;
-      const willReorder = from >= 0 && target >= 0 && target !== from;
-      const before = /* @__PURE__ */ new Map();
-      if (willReorder) {
-        for (const id2 of list) {
-          const element = slots.current.get(id2);
-          if (element === void 0) continue;
-          before.set(id2, element.getBoundingClientRect().top);
-        }
-      }
-      if (willReorder) {
-        const next = [...list];
-        next.splice(from, 1);
-        next.splice(target, 0, drag.id);
-        apply2(next);
-      }
-      if (moved) dragEndAt.current = Date.now();
-      setFlipPhase(0);
-      setDrag(null);
-      setHover(-1);
-      setOffsetY(0);
-      if (before.size === 0) {
-        requestAnimationFrame(() => {
-          setFlipPhase(2);
-        });
-        return;
-      }
-      requestAnimationFrame(() => {
-        const deltas = {};
-        for (const [id2, top] of before) {
-          const element = slots.current.get(id2);
-          if (element === void 0) continue;
-          const after = element.getBoundingClientRect().top;
-          const delta = top - after;
-          if (Math.abs(delta) > 1) deltas[id2] = delta;
-        }
-        for (const [id2, delta] of Object.entries(deltas)) {
-          if (Math.abs(delta) <= FLIP_MIN_DELTA) delete deltas[id2];
-        }
-        setFlip(deltas);
-        if (Object.keys(deltas).length === 0) {
-          requestAnimationFrame(() => {
-            setFlipPhase(2);
-          });
-          return;
-        }
-        requestAnimationFrame(() => {
-          setFlipPhase(1);
-          requestAnimationFrame(() => {
-            setFlip({});
-            setFlipPhase(2);
-          });
-        });
-      });
+      finish(hoverRef.current);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -14655,7 +14719,7 @@ function useReorder(ids, apply2, options = {}) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [drag, hover, offsetY, apply2]);
+  }, [drag, finish, targetAt]);
   return {
     draggingId: drag?.id,
     offsetY,
@@ -14664,6 +14728,10 @@ function useReorder(ids, apply2, options = {}) {
     flipping: flipPhase === 0,
     shouldIgnoreClick,
     begin,
+    beginHtml,
+    overHtml,
+    dropHtml,
+    endHtml,
     register
   };
 }
@@ -17967,22 +18035,6 @@ function normalizeStore(store) {
     return void 0;
   }
 }
-var SESSION_DRAG_TYPE = "application/x-dsh-session";
-function dragOut(sessionId) {
-  return {
-    draggable: true,
-    "data-drag-out": "",
-    title: t("card.dragOut"),
-    onDragStart: (event) => {
-      try {
-        event.dataTransfer.setData(SESSION_DRAG_TYPE, sessionId);
-        event.dataTransfer.setData("text/plain", sessionId);
-        event.dataTransfer.effectAllowed = "copy";
-      } catch {
-      }
-    }
-  };
-}
 function SidebarQueue() {
   const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
@@ -18231,7 +18283,9 @@ function SidebarQueue() {
     };
   }, []);
   const queueIds = rows.map((row) => row.sessionId);
-  const queueDrag = useReorder(queueIds, setQueueOrder);
+  const queueDrag = useReorder(queueIds, (next) => {
+    setQueueOrder(() => next);
+  });
   const recentIds = recentRows.map((row) => row.sessionId);
   (0, import_react21.useEffect)(() => {
     setRecentOrder((current) => {
@@ -18378,9 +18432,13 @@ function SidebarQueue() {
                     ref: (element) => {
                       queueDrag.register(row.sessionId, element);
                     },
-                    onPointerDown: (event) => {
-                      queueDrag.begin(event, row.sessionId);
+                    draggable: true,
+                    onDragStart: (event) => {
+                      queueDrag.beginHtml(event, row.sessionId);
                     },
+                    onDragOver: queueDrag.overHtml,
+                    onDrop: queueDrag.dropHtml,
+                    onDragEnd: queueDrag.endHtml,
                     onContextMenu: (event) => {
                       event.preventDefault();
                       setMenu({
@@ -18433,7 +18491,7 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], ...dragOut(row.sessionId), children: row.title })
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
                       body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
@@ -18457,9 +18515,13 @@ function SidebarQueue() {
                     ref: (element) => {
                       recentDrag.register(row.sessionId, element);
                     },
-                    onPointerDown: (event) => {
-                      recentDrag.begin(event, row.sessionId);
+                    draggable: true,
+                    onDragStart: (event) => {
+                      recentDrag.beginHtml(event, row.sessionId);
                     },
+                    onDragOver: recentDrag.overHtml,
+                    onDrop: recentDrag.dropHtml,
+                    onDragEnd: recentDrag.endHtml,
                     className: `${talk_map_default["card"]} ${talk_map_default["statusRailCard"]} ${talk_map_default["sidebarQueueCard"]}`,
                     style: {
                       width: "100%",
@@ -18503,7 +18565,7 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], ...dragOut(row.sessionId), children: row.title })
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
                       ] }) }),
                       (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })
