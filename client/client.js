@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b883 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b884 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b883 · Search cards on the map",
+  "global.searchPlaceholder": "b884 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11837,6 +11837,22 @@ try {
 } catch (error) {
   debugLog("hydrate failed: " + String(error).slice(0, 120));
 }
+function toStatusMap(input) {
+  if (input instanceof Map) return input;
+  if (input !== null && typeof input === "object") {
+    const candidate = input;
+    if (typeof candidate.keys === "function" && typeof candidate.get === "function") {
+      return input;
+    }
+    const out = /* @__PURE__ */ new Map();
+    for (const key of Object.keys(input)) {
+      const value = input[key];
+      if (value !== void 0 && value !== null) out.set(key, value);
+    }
+    return out;
+  }
+  return /* @__PURE__ */ new Map();
+}
 var sessionActivity = {
   /** Sessions the map believes "finished, unread" (drives the green lamp). */
   getSnapshot() {
@@ -11897,8 +11913,9 @@ var sessionActivity = {
     needsBaseline = true;
     panelEpoch += 1;
   },
-  observe(status, summaries, options) {
+  observe(statusInput, summaries, options) {
     let changed = false;
+    const status = toStatusMap(statusInput);
     const ids = /* @__PURE__ */ new Set([...status.keys(), ...Object.keys(summaries)]);
     if (needsBaseline) {
       needsBaseline = false;
@@ -17959,10 +17976,11 @@ function SidebarQueue() {
   const sessions = (0, import_react21.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const statusStore = safeProp(safeGet(services2, "uiSession"), "sessionStatus");
   const status = normalizeStore(statusStore);
-  const statusById = (0, import_react21.useSyncExternalStore)(
+  const statusRaw = (0, import_react21.useSyncExternalStore)(
     typeof status?.subscribe === "function" ? (listener) => status.subscribe(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === "function" ? () => status.getSnapshot() : () => emptyStatus
   );
+  const statusById = (0, import_react21.useMemo)(() => toStatusMap(statusRaw), [statusRaw]);
   const workspaceStore = services2?.workspaces;
   const EMPTY_WORKSPACES = {};
   const emptyWorkspaces = () => EMPTY_WORKSPACES;

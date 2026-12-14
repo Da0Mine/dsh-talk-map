@@ -184,6 +184,27 @@ try {
   debugLog('hydrate failed: ' + String(error).slice(0, 120))
 }
 
+/**
+ * The status snapshot is a Map in older builds and a plain record in DSH 0.3; both must work,
+ * because `status.keys()` on a record throws "keys is not a function".
+ */
+export function toStatusMap(input: unknown): ReadonlyMap<string, SessionStatusFact> {
+  if (input instanceof Map) return input as ReadonlyMap<string, SessionStatusFact>
+  if (input !== null && typeof input === 'object') {
+    const candidate = input as { keys?: unknown; get?: unknown }
+    if (typeof candidate.keys === 'function' && typeof candidate.get === 'function') {
+      return input as ReadonlyMap<string, SessionStatusFact>
+    }
+    const out = new Map<string, SessionStatusFact>()
+    for (const key of Object.keys(input as Record<string, unknown>)) {
+      const value = (input as Record<string, unknown>)[key]
+      if (value !== undefined && value !== null) out.set(key, value as SessionStatusFact)
+    }
+    return out
+  }
+  return new Map()
+}
+
 export const sessionActivity = {
   /** Sessions the map believes "finished, unread" (drives the green lamp). */
   getSnapshot(): ReadonlySet<string> {
@@ -243,11 +264,12 @@ export const sessionActivity = {
     panelEpoch += 1
   },
   observe(
-    status: ReadonlyMap<string, SessionStatusFact>,
+    statusInput: ReadonlyMap<string, SessionStatusFact> | Readonly<Record<string, SessionStatusFact>> | undefined,
     summaries: Readonly<Record<string, SummaryLike>>,
     options?: { onlyBackground?: boolean },
   ): void {
     let changed = false
+    const status = toStatusMap(statusInput)
     const ids = new Set<string>([...status.keys(), ...Object.keys(summaries)])
     if (needsBaseline) {
       needsBaseline = false

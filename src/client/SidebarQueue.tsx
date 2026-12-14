@@ -30,7 +30,7 @@ import { useReorder } from './reorder.ts'
 import { RailCardMenu, type RailMenuTarget } from './rail-menu.tsx'
 import { readPreviewTexts } from './preview-cache.ts'
 import { debugLog } from './debug-log.ts'
-import { sessionActivity } from './session-activity.ts'
+import { sessionActivity, toStatusMap } from './session-activity.ts'
 import { sessionAlerts } from './session-alerts.ts'
 import styles from './talk-map.module.css'
 
@@ -183,10 +183,12 @@ export function SidebarQueue(): React.JSX.Element | null {
     | { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void }
     | undefined
   const status = normalizeStore(statusStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => ReadonlyMap<string, SessionStatusFact> } | undefined
-  const statusById = useSyncExternalStore(
+  const statusRaw = useSyncExternalStore(
     typeof status?.subscribe === 'function' ? (listener) => status.subscribe!(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === 'function' ? () => status.getSnapshot!() : () => emptyStatus,
   )
+  // 0.3 hands back a record; every consumer below calls .get().
+  const statusById = useMemo(() => toStatusMap(statusRaw), [statusRaw])
   // ctx.workspaces is a ClientWorkspaceModel at runtime (subscribe + getSnapshot); our
   // type only declares the two methods we call elsewhere, so probe it defensively.
   const workspaceStore = services?.workspaces as unknown as {
