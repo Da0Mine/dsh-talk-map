@@ -75,7 +75,7 @@ export const name = 'dsh-talk-map'
  * service faces; we already reach the Host over plain `/talk-map/*` HTTP), so waiting for it
  * never resolved and the whole client half stayed inactive.
  */
-export const inject = ['slots', 'sessions', 'workspaces']
+export const inject = ['slots', 'sessions', 'workspaces', 'layout', 'uiWorkspace']
 
 /**
  * Each page load may import this bundle more than once — the shell serves one

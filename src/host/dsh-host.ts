@@ -90,6 +90,15 @@ export interface SessionRecordLite {
 }
 export interface SessionQueryService {
   listSessions(signal?: AbortSignal): Promise<SessionRecordLite[]>
+  /**
+   * 0.3 moved the title out of the session header into the `title` projection: fold it per
+   * session in one corpus observation. Absent on older builds, where header.title still exists.
+   */
+  readTitleSnapshots?(sessionIds: readonly string[], signal?: AbortSignal): Promise<readonly {
+    status: 'fulfilled' | 'rejected'
+    value?: { session?: { id?: string }; title?: { title?: string; updatedAt?: number } }
+    reason?: unknown
+  }[]>
   readSurface(sessionId: string): Promise<{
     capturedThroughSeq: number | null
     events: SessionEventLite[]
