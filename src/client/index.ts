@@ -45,6 +45,20 @@ function resolveUiWorkspace(ctx: TalkMapClientContext): UiWorkspaceService | und
   }
 }
 
+/** A `ctx.get` wrapper that returns undefined instead of throwing for an undeclared service. */
+function safeServiceGetter(ctx: unknown): { get: (name: string) => unknown } {
+  return {
+    get: (name: string): unknown => {
+      try {
+        const getter = (ctx as { get?: (key: string) => unknown }).get
+        return typeof getter === 'function' ? getter.call(ctx, name) : undefined
+      } catch {
+        return undefined
+      }
+    },
+  }
+}
+
 /** Read a service only if present: cordis throws on a member whose service was not injected. */
 function optionalService<T>(ctx: unknown, name: string): T | undefined {
   try {
@@ -197,7 +211,9 @@ export function apply(ctx: TalkMapClientContext): void {
       layout: resolveLayout(ctx),
       // Also kept live: a cold boot reaches this plugin before ui-workspace
       // registers, so the click resolves the service through ctx instead.
-      ctx: { get: typeof ctx.get === 'function' ? (name: string) => ctx.get?.(name) : undefined },
+      // cordis throws when an undeclared service is read ("cannot get property ... without
+      // inject"), which used to take the whole sidebar queue down. Never let that escape.
+      ctx: safeServiceGetter(ctx),
     })
     reportClient('attached', { hasServices: getServicesForReport() })
     ctx.effect(() => () => { attachServices(undefined) }, 'dsh-talk-map: services')
@@ -215,7 +231,7 @@ export function apply(ctx: TalkMapClientContext): void {
             connection: optionalService(scoped, 'connection') ?? optionalService(ctx, 'connection'),
             uiWorkspace: scoped.uiWorkspace,
             layout: resolveLayout(scoped),
-            ctx: { get: typeof scoped.get === 'function' ? (name: string) => scoped.get?.(name) : undefined },
+            ctx: safeServiceGetter(scoped),
           })
         })
       } catch (error) {

@@ -102,6 +102,16 @@ function lampOf(
  * fallback otherwise. Unlike useSyncExternalStore it can never loop on an unstable snapshot.
  */
 /** Older builds expose `sessions.list` as a getter function; 0.3 exposes the store itself. */
+/** services.ctx.get can throw in this DSH version; read it defensively. */
+function safeGet(services: unknown, name: string): unknown {
+  try {
+    const getter = (services as { ctx?: { get?: (key: string) => unknown } } | undefined)?.ctx?.get
+    return typeof getter === 'function' ? getter(name) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function normalizeStore(store: unknown): unknown {
   if (typeof store !== 'function') return store
   try {
@@ -160,7 +170,7 @@ export function SidebarQueue(): React.JSX.Element | null {
   // 0.3: the title lives in projectionsBySession, not on the summary row.
   const sessions = useMemo(() => withDisplayTitles(sessionsRaw), [sessionsRaw])
   // uiSession.sessionStatus: the exact store behind the panel's useSessionStatus hook.
-  const statusStore = (services?.ctx?.get?.('uiSession') as
+  const statusStore = (safeGet(services, 'uiSession') as
     { sessionStatus?: { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void } } | undefined)?.sessionStatus
   const status = normalizeStore(statusStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => ReadonlyMap<string, SessionStatusFact> } | undefined
   const statusById = useSyncExternalStore(

@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b881 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b882 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b881 · Search cards on the map",
+  "global.searchPlaceholder": "b882 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -17924,6 +17924,14 @@ function lampOf(sessionId, status, summary, alerts2, finished2, manual, forcedRe
   if (!isMain && (status?.completionUnread === true || finished2.has(sessionId))) return "done";
   return void 0;
 }
+function safeGet(services2, name2) {
+  try {
+    const getter = services2?.ctx?.get;
+    return typeof getter === "function" ? getter(name2) : void 0;
+  } catch {
+    return void 0;
+  }
+}
 function normalizeStore(store) {
   if (typeof store !== "function") return store;
   try {
@@ -17942,7 +17950,7 @@ function SidebarQueue() {
     typeof list?.getSnapshot === "function" ? () => list.getSnapshot() : emptySnapshot
   );
   const sessions = (0, import_react21.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
-  const statusStore = services2?.ctx?.get?.("uiSession")?.sessionStatus;
+  const statusStore = safeGet(services2, "uiSession")?.sessionStatus;
   const status = normalizeStore(statusStore);
   const statusById = (0, import_react21.useSyncExternalStore)(
     typeof status?.subscribe === "function" ? (listener) => status.subscribe(listener) : NO_SUBSCRIBE,
@@ -18585,6 +18593,18 @@ function resolveUiWorkspace2(ctx) {
     return void 0;
   }
 }
+function safeServiceGetter(ctx) {
+  return {
+    get: (name2) => {
+      try {
+        const getter = ctx.get;
+        return typeof getter === "function" ? getter.call(ctx, name2) : void 0;
+      } catch {
+        return void 0;
+      }
+    }
+  };
+}
 function optionalService(ctx, name2) {
   try {
     const value = ctx[name2];
@@ -18700,7 +18720,9 @@ function apply(ctx) {
       layout: resolveLayout2(ctx),
       // Also kept live: a cold boot reaches this plugin before ui-workspace
       // registers, so the click resolves the service through ctx instead.
-      ctx: { get: typeof ctx.get === "function" ? (name2) => ctx.get?.(name2) : void 0 }
+      // cordis throws when an undeclared service is read ("cannot get property ... without
+      // inject"), which used to take the whole sidebar queue down. Never let that escape.
+      ctx: safeServiceGetter(ctx)
     });
     reportClient("attached", { hasServices: getServicesForReport() });
     ctx.effect(() => () => {
@@ -18715,7 +18737,7 @@ function apply(ctx) {
             connection: optionalService(scoped, "connection") ?? optionalService(ctx, "connection"),
             uiWorkspace: scoped.uiWorkspace,
             layout: resolveLayout2(scoped),
-            ctx: { get: typeof scoped.get === "function" ? (name2) => scoped.get?.(name2) : void 0 }
+            ctx: safeServiceGetter(scoped)
           });
         });
       } catch (error) {
