@@ -34,7 +34,7 @@ export interface RpcFailure {
  */
 export async function callRpc<T>(endpoint: string, request: Record<string, unknown> = {}): Promise<T> {
   const rpc = connectionService()?.rpc
-  if (rpc === undefined) throw new Error(t('spawn.apiUnavailable'))
+  if (rpc === undefined) return callRpcOverHttp<T>(endpoint, request)
   // Endpoints that declare cancellation: { parameter: 'signal' } (session/search
   // is one) expect the signal as the RPC call's own argument, not inside rgs.
   // Omitting it is what made the full-text search fail while rename/create were
@@ -46,6 +46,30 @@ export async function callRpc<T>(endpoint: string, request: Record<string, unkno
     throw new Error(`${endpoint}: ${failure?.message ?? failure?.code ?? 'failed'}`)
   }
   return (result as { value: T }).value
+}
+
+/**
+ * Fallback for builds without the shared connection handle: the same endpoint over same-origin
+ * HTTP, with the wire shape the RPC face uses ({ args: { request } }, { ok, value | error }).
+ */
+async function callRpcOverHttp<T>(endpoint: string, request: Record<string, unknown>): Promise<T> {
+  const response = await fetch('/api/' + endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ args: { request } }),
+  })
+  const text = await response.text()
+  let payload: { ok?: boolean; value?: T; error?: RpcFailure } | undefined
+  try {
+    payload = JSON.parse(text) as { ok?: boolean; value?: T; error?: RpcFailure }
+  } catch {
+    throw new Error(`${endpoint}: unexpected response (${response.status})`)
+  }
+  if (payload?.ok !== true) {
+    const failure = payload?.error
+    throw new Error(`${endpoint}: ${failure?.message ?? failure?.code ?? `failed (${response.status})`}`)
+  }
+  return payload.value as T
 }
 
 /** Report a client-side failure to the Host log, so it is diagnosable later. */

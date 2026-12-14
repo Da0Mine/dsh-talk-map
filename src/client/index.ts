@@ -70,7 +70,12 @@ function resolveRemote(ctx: TalkMapClientContext): AlertSource | undefined {
 }
 
 export const name = 'dsh-talk-map'
-export const inject = ['slots', 'sessions', 'workspaces', 'connection']
+/**
+ * Service injection. 0.3 dropped the client `connection` service (RPC moved into the typed
+ * service faces; we already reach the Host over plain `/talk-map/*` HTTP), so waiting for it
+ * never resolved and the whole client half stayed inactive.
+ */
+export const inject = ['slots', 'sessions', 'workspaces']
 
 /**
  * Each page load may import this bundle more than once — the shell serves one

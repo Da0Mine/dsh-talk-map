@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b871 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b872 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b871 · Search cards on the map",
+  "global.searchPlaceholder": "b872 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11322,7 +11322,7 @@ function DigestDialog(props) {
 // src/client/rpc.ts
 async function callRpc(endpoint, request = {}) {
   const rpc = connectionService()?.rpc;
-  if (rpc === void 0) throw new Error(t("spawn.apiUnavailable"));
+  if (rpc === void 0) return callRpcOverHttp(endpoint, request);
   const controller = new AbortController();
   const result = await rpc.call("/api", endpoint, { args: { request } }, controller.signal);
   if (result.ok !== true) {
@@ -11330,6 +11330,25 @@ async function callRpc(endpoint, request = {}) {
     throw new Error(`${endpoint}: ${failure?.message ?? failure?.code ?? "failed"}`);
   }
   return result.value;
+}
+async function callRpcOverHttp(endpoint, request) {
+  const response = await fetch("/api/" + endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ args: { request } })
+  });
+  const text = await response.text();
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    throw new Error(`${endpoint}: unexpected response (${response.status})`);
+  }
+  if (payload?.ok !== true) {
+    const failure = payload?.error;
+    throw new Error(`${endpoint}: ${failure?.message ?? failure?.code ?? `failed (${response.status})`}`);
+  }
+  return payload.value;
 }
 function reportToHost(payload) {
   try {
@@ -18525,7 +18544,7 @@ function resolveRemote(ctx) {
   }
 }
 var name = "dsh-talk-map";
-var inject = ["slots", "sessions", "workspaces", "connection"];
+var inject = ["slots", "sessions", "workspaces"];
 function apply(ctx) {
   try {
     const registerSafely = (slot, factory, label) => {
