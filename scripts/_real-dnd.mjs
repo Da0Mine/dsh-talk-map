@@ -43,7 +43,7 @@ if (cards.length >= 2) {
   await page.mouse.move(cards[1].x, cards[1].y + 10, { steps: 12 })
   await page.waitForTimeout(150)
   out.midTransforms = await page.evaluate(() => [...document.querySelectorAll('[data-talkmap-queue-root] [data-talkmap-queue]')]
-    .map(el => ({ id: el.getAttribute('data-talkmap-queue'), t: el.style.transform, z: el.style.zIndex, shadow: el.style.boxShadow.slice(0, 24) })))
+    .map(el => ({ id: el.getAttribute('data-talkmap-queue'), t: el.style.transform, z: el.style.zIndex, pe: el.style.pointerEvents })))
   await page.mouse.move(cards[1].x, cards[1].y + 16, { steps: 4 })
   await page.mouse.up()
   await page.waitForTimeout(500)

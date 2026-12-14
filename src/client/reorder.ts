@@ -243,6 +243,16 @@ export function useReorder(
     const dataTransfer = event.dataTransfer
     if (dataTransfer !== null) {
       try {
+        // Suppress the browser's own ghost image: the card itself follows the pointer below, and
+        // two moving copies read as a glitch.
+        const ghost = document.createElement('canvas')
+        ghost.width = 1
+        ghost.height = 1
+        dataTransfer.setDragImage(ghost, 0, 0)
+      } catch {
+        // Refusing the ghost only costs the duplicate; the drag still works.
+      }
+      try {
         // Same payload the host's own rows set: the Session id, under the Session drag type.
         dataTransfer.setData(SESSION_DRAG_TYPE, id)
         dataTransfer.setData('text/plain', id)
@@ -260,6 +270,9 @@ export function useReorder(
     // accepts the Session sets 'copy' instead, and endHtml then discards the pending reorder.
     event.preventDefault()
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'move'
+    // Follow the pointer: the dragged row is translated by this, exactly like the pointer path.
+    const current = dragRef.current
+    if (current !== null) setOffsetY(event.clientY - current.startY)
     const target = targetAt(event.clientY)
     if (target >= 0) setHover(target)
   }, [targetAt])

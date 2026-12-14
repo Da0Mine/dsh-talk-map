@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b888 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b889 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b888 · Search cards on the map",
+  "global.searchPlaceholder": "b889 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14786,6 +14786,13 @@ function useReorder(ids, apply2, options = {}) {
     const dataTransfer = event.dataTransfer;
     if (dataTransfer !== null) {
       try {
+        const ghost = document.createElement("canvas");
+        ghost.width = 1;
+        ghost.height = 1;
+        dataTransfer.setDragImage(ghost, 0, 0);
+      } catch {
+      }
+      try {
         dataTransfer.setData(SESSION_DRAG_TYPE, id2);
         dataTransfer.setData("text/plain", id2);
         dataTransfer.effectAllowed = "copyMove";
@@ -14798,6 +14805,8 @@ function useReorder(ids, apply2, options = {}) {
     if (dragRef.current === null) return;
     event.preventDefault();
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "move";
+    const current = dragRef.current;
+    if (current !== null) setOffsetY(event.clientY - current.startY);
     const target = targetAt(event.clientY);
     if (target >= 0) setHover(target);
   }, [targetAt]);
@@ -18592,7 +18601,7 @@ function SidebarQueue() {
                       touchAction: "none",
                       transform: `translateY(${queueDrag.draggingId === row.sessionId ? queueDrag.offsetY : queueDrag.shiftOf(row.sessionId) + queueDrag.flipOf(row.sessionId)}px)`,
                       transition: queueDrag.draggingId === row.sessionId || queueDrag.flipping ? "none" : "transform 150ms ease",
-                      ...queueDrag.draggingId === row.sessionId ? { zIndex: 3, boxShadow: "0 12px 30px rgba(0,0,0,0.45)" } : {}
+                      ...queueDrag.draggingId === row.sessionId ? { zIndex: 3, boxShadow: "0 12px 30px rgba(0,0,0,0.45)", pointerEvents: "none" } : {}
                     },
                     "data-talkmap-queue": row.sessionId,
                     "data-lamp": row.lamp ?? "draft",
@@ -18664,7 +18673,7 @@ function SidebarQueue() {
                       touchAction: "none",
                       transform: `translateY(${recentDrag.draggingId === row.sessionId ? recentDrag.offsetY : recentDrag.shiftOf(row.sessionId) + recentDrag.flipOf(row.sessionId)}px)`,
                       transition: recentDrag.draggingId === row.sessionId || recentDrag.flipping ? "none" : "transform 150ms ease",
-                      ...recentDrag.draggingId === row.sessionId ? { zIndex: 3, boxShadow: "0 12px 30px rgba(0,0,0,0.45)" } : {}
+                      ...recentDrag.draggingId === row.sessionId ? { zIndex: 3, boxShadow: "0 12px 30px rgba(0,0,0,0.45)", pointerEvents: "none" } : {}
                     },
                     "data-talkmap-queue-recent": row.sessionId,
                     onContextMenu: (event) => {
