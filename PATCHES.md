@@ -352,3 +352,29 @@ node test/probe.mjs         # 无头 Edge 全链路 19 项（自己起静态服�
 - 文件夹高度不再自动跟随内容：装不下就折叠成堆叠格（这是设计，不是 bug）；
 - 从草稿卡发出的新对话不会自动生成卡片（`startSession` 不返回 sessionId），
   仍要等它出现在侧栏后用「同步该工作区的新会话」。
+
+---
+
+## 2026-12-14 · 恢复「隐藏 remote 侧栏入口」（0.3.0 升级后）
+
+`src/client/index.ts` 里的 `installRemoteEntryHiding()` 在 0.8.85 那一轮被注释掉了
+（原注释：`// installRemoteEntryHiding() 关闭：0.3 里不再改动宿主 DOM`），
+于是 `ds-harness-remote` 的侧栏按钮又出现。
+
+用户要求它**只在设置页**出现，所以恢复调用：
+
+- `src/client/index.ts`：import 补上 `installRemoteEntryHiding`，调用恢复
+- 重新构建并发布：`node scripts/build-client.mjs --publish`（**必须带 --publish**，
+  否则只写 `client.dev.js`，`client.js` 不动）
+- 验证：`client.js` 里 `hide-remote-entry` = 1，`dshRemoteSidebarEntry` = 1
+
+**为什么用 CSS 隐藏而不是取消注册**：`RemoteControlPanel`（设置页那个「打开远程控制面板」）
+靠 `document.querySelector('.dshRemoteSidebarEntry')` 找节点再 `.click()`。
+取消注册会让它永远找不到 → 设置页报「没找到远程控制插件的入口节点」。
+**2026-12-14 踩过这个坑**：我曾在外层插件上短路 `ctx.slots.inject("sidebar.footer.action")`，
+结果就是那个报错；已撤销（`dist/client.js` 从 `.bak-hide-sidebar` 还原，脚本已弃用）。
+
+已纳入 `D:\Plugins\tool-updates\check-patches.mjs` 的 `talkmap-hide-remote-entry` 项
+（查 src 里有调用 + bundle 里有 hide-remote-entry）。
+
+**需重启 DSH 生效**（client bundle 在启动时注册）。

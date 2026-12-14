@@ -48,6 +48,8 @@ export interface ReorderApi {
 }
 
 interface DragState {
+  /** Which gesture started this: the pointer path must not react to a native drag's pointercancel. */
+  source: 'pointer' | 'html'
   id: string
   index: number
   startY: number
@@ -81,8 +83,10 @@ export function useReorder(
   const dragEndAt = useRef(0)
   /** A drop already committed this gesture; dragend must not commit a second time. */
   const committed = useRef(false)
+  // Written ONLY by startAt / finish / endHtml. A render-time `dragRef.current = drag` used to
+  // overwrite it with the stale null state between dragstart and the first dragover, which is why
+  // the native drag looked dead.
   const dragRef = useRef<DragState | null>(null)
-  dragRef.current = drag
   const hoverRef = useRef(-1)
   hoverRef.current = hover
 
@@ -92,7 +96,7 @@ export function useReorder(
   }, [])
 
   /** Capture the list geometry once, at the moment the gesture starts. */
-  const startAt = useCallback((id: string, clientY: number): DragState | null => {
+  const startAt = useCallback((id: string, clientY: number, source: 'pointer' | 'html'): DragState | null => {
     const list = idsRef.current
     const index = list.indexOf(id)
     if (index < 0) return null
@@ -112,7 +116,7 @@ export function useReorder(
       const row = slots.current.get(rowId)
       return row === undefined ? Number.NaN : row.getBoundingClientRect().top
     })
-    const state: DragState = { id, index, startY: clientY, step: height + gap, centres, slots: slotTops }
+    const state: DragState = { source, id, index, startY: clientY, step: height + gap, centres, slots: slotTops }
     committed.current = false
     // Write the ref NOW: a drop can arrive in the same tick as the dragstart (synthetic events do,
     // and a fast real gesture can too), and the handlers read the ref.
@@ -229,7 +233,7 @@ export function useReorder(
   const begin = useCallback((event: React.PointerEvent<HTMLElement>, id: string) => {
     if (event.button !== 0) return
     if ((event.target as HTMLElement).closest('button') !== null) return
-    const state = startAt(id, event.clientY)
+    const state = startAt(id, event.clientY, 'pointer')
     if (state === null) return
     setOffsetY(0)
     event.preventDefault()
@@ -247,7 +251,7 @@ export function useReorder(
         // A refused setData still allows the in-list reorder below.
       }
     }
-    startAt(id, event.clientY)
+    startAt(id, event.clientY, 'html')
   }, [startAt])
 
   const overHtml = useCallback((event: React.DragEvent<HTMLElement>) => {
@@ -288,7 +292,9 @@ export function useReorder(
   }, [finish])
 
   useEffect(() => {
-    if (drag === null) return
+    // A native drag also fires pointercancel; without this guard the restored pointer path ended
+    // the HTML5 gesture on its first dragover.
+    if (drag === null || drag.source !== 'pointer') return
     const onMove = (event: PointerEvent): void => {
       setOffsetY(event.clientY - drag.startY)
       const target = targetAt(event.clientY)
