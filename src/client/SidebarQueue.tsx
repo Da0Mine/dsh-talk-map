@@ -168,6 +168,36 @@ function useObserved<T>(store: unknown, fallback: T): T {
   return value
 }
 
+/**
+ * The host's own session drag payload: the native sidebar rows set exactly this type on dragstart,
+ * and the composer / tab strip accept drops by reading it. Reusing the type (and the SessionId
+ * value) is what makes our cards draggable with the official behaviour instead of a copy of it.
+ */
+const SESSION_DRAG_TYPE = 'application/x-dsh-session'
+
+/** Markup for the card title: drag it out to the composer or the tab strip. */
+function dragOut(sessionId: string): {
+  draggable: true
+  'data-drag-out': string
+  title: string
+  onDragStart: (event: React.DragEvent<HTMLElement>) => void
+} {
+  return {
+    draggable: true,
+    'data-drag-out': '',
+    title: t('card.dragOut'),
+    onDragStart: (event) => {
+      try {
+        event.dataTransfer.setData(SESSION_DRAG_TYPE, sessionId)
+        event.dataTransfer.setData('text/plain', sessionId)
+        event.dataTransfer.effectAllowed = 'copy'
+      } catch {
+        // A browser that refuses setData just does nothing; the click path still works.
+      }
+    },
+  }
+}
+
 export function SidebarQueue(): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
@@ -688,7 +718,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
               <div className={styles['cardTop']}>
                 <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
-        <span className={styles['cardTitle']}>{row.title}</span>
+        <span className={styles['cardTitle']} {...dragOut(row.sessionId)}>{row.title}</span>
       </>
               </div>
               {body !== undefined && body.trim() !== ''
@@ -763,7 +793,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
                   <div className={styles['cardTop']}>
                     <>
         {isPinnedSession(localPinSet, row.sessionId) ? <PinMark /> : null}
-        <span className={styles['cardTitle']}>{row.title}</span>
+        <span className={styles['cardTitle']} {...dragOut(row.sessionId)}>{row.title}</span>
       </>
                   </div>
                   {(previews[row.sessionId] ?? '').trim() !== ''

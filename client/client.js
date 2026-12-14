@@ -472,6 +472,7 @@ var zh = {
   "menu.pin": "置顶会话",
   "menu.unpin": "取消置顶",
   "menu.copySessionId": "复制会话 ID",
+  "card.dragOut": "拖到输入框或标签栏可打开这个会话",
   "copy.sessionIdDone": "已复制会话 ID",
   "menu.archive": "归档会话",
   "menu.deleteSession": "删除会话（回收站）",
@@ -512,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b885 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b886 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b885 · Search cards on the map",
+  "global.searchPlaceholder": "b886 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14521,6 +14522,7 @@ function useReorder(ids, apply2, options = {}) {
   const begin = (0, import_react11.useCallback)((event, id2) => {
     if (event.button !== 0) return;
     if (event.target.closest("button") !== null) return;
+    if (event.target.closest("[data-drag-out]") !== null) return;
     const list = idsRef.current;
     const index2 = list.indexOf(id2);
     if (index2 < 0) return;
@@ -17965,6 +17967,22 @@ function normalizeStore(store) {
     return void 0;
   }
 }
+var SESSION_DRAG_TYPE = "application/x-dsh-session";
+function dragOut(sessionId) {
+  return {
+    draggable: true,
+    "data-drag-out": "",
+    title: t("card.dragOut"),
+    onDragStart: (event) => {
+      try {
+        event.dataTransfer.setData(SESSION_DRAG_TYPE, sessionId);
+        event.dataTransfer.setData("text/plain", sessionId);
+        event.dataTransfer.effectAllowed = "copy";
+      } catch {
+      }
+    }
+  };
+}
 function SidebarQueue() {
   const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
@@ -18415,7 +18433,7 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], ...dragOut(row.sessionId), children: row.title })
                       ] }) }),
                       body !== void 0 && body.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: body }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
@@ -18485,7 +18503,7 @@ function SidebarQueue() {
                       ] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(import_jsx_runtime22.Fragment, { children: [
                         isPinnedSession(localPinSet, row.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(PinMark, {}) : null,
-                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], children: row.title })
+                        /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTitle"], ...dragOut(row.sessionId), children: row.title })
                       ] }) }),
                       (previews[row.sessionId] ?? "").trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardSummary"], children: previews[row.sessionId] }) : null,
                       /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("div", { className: talk_map_default["cardFooter"], children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(row.updatedAt) }) })

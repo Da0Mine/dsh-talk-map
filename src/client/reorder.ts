@@ -73,6 +73,9 @@ export function useReorder(
   const begin = useCallback((event: React.PointerEvent<HTMLElement>, id: string) => {
     if (event.button !== 0) return
     if ((event.target as HTMLElement).closest('button') !== null) return
+    // A card title is a native drag source (drop on the composer / tab strip); let that happen
+    // instead of starting a reorder.
+    if ((event.target as HTMLElement).closest('[data-drag-out]') !== null) return
     const list = idsRef.current
     const index = list.indexOf(id)
     if (index < 0) return
