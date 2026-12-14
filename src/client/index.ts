@@ -10,7 +10,7 @@
 import type { AlertSource, LayoutService, TalkMapClientContext, UiWorkspaceService } from './dsh.ts'
 import { canvas } from './canvas-store.ts'
 import { DEFAULT_HOTKEY, hotkeyMatches } from './hotkey.ts'
-import { attachServices, mapUi, MAP_PANEL_ID } from './map-state.ts'
+import { attachServices, getServices, mapUi, MAP_PANEL_ID } from './map-state.ts'
 import { MapOverlay } from './MapOverlay.tsx'
 import { RemoteControlPanel, installRemoteEntryHiding } from './RemoteEntry.tsx'
 import { MapToggleButton } from './MapToggleButton.tsx'
@@ -22,6 +22,14 @@ import { t } from './i18n.ts'
  * leaner runtime cannot keep the whole map from mounting; reach it directly when
  * cordis exposes the service, otherwise through ctx.get().
  */
+function getServicesForReport(): boolean {
+  try {
+    return getServices() !== undefined
+  } catch {
+    return false
+  }
+}
+
 function resolveUiWorkspace(ctx: TalkMapClientContext): UiWorkspaceService | undefined {
   try {
     const direct = ctx.uiWorkspace
@@ -79,6 +87,49 @@ function resolveRemote(ctx: TalkMapClientContext): AlertSource | undefined {
   }
 }
 
+/**
+ * Report client failures and boot steps to the Host, which appends them to
+ * %TEMP%\\dsh-talk-map-client.log. The renderer console is unreachable from the agent side, and
+ * "the sidebar disappeared" cannot be diagnosed without the client's own stack.
+ */
+const reported = new Set<string>()
+let reports = 0
+function reportClient(kind: string, payload: Record<string, unknown> = {}): void {
+  if (typeof window === 'undefined' || reports > 40) return
+  const message = typeof payload.message === 'string' ? payload.message : ''
+  const key = kind + '|' + message
+  if (reported.has(key)) return
+  reported.add(key)
+  reports += 1
+  try {
+    void fetch('/talk-map/client-boot', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind, ...payload, href: location.href }),
+    }).catch(() => {})
+  } catch { /* nothing else to do */ }
+}
+
+function installCrashReporting(): void {
+  if (typeof window === 'undefined') return
+  reportClient('module-eval', { version: 'boot' })
+  window.addEventListener('error', (event) => {
+    const error = event.error as { message?: string; stack?: string } | undefined
+    reportClient('error', {
+      message: error?.message ?? String(event.message ?? ''),
+      stack: typeof error?.stack === 'string' ? error.stack.slice(0, 4000) : undefined,
+    })
+  })
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = (event as PromiseRejectionEvent).reason as { message?: string; stack?: string } | undefined
+    reportClient('rejection', {
+      message: reason?.message ?? String(reason ?? ''),
+      stack: typeof reason?.stack === 'string' ? reason.stack.slice(0, 4000) : undefined,
+    })
+  })
+}
+installCrashReporting()
+
 export const name = 'dsh-talk-map'
 /**
  * Service injection. 0.3 dropped the client `connection` service (RPC moved into the typed
@@ -86,6 +137,7 @@ export const name = 'dsh-talk-map'
  * never resolved and the whole client half stayed inactive.
  */
 export const inject = ['slots', 'sessions', 'workspaces', 'layout', 'uiWorkspace']
+const exportedInject = inject.join(',')
 
 /**
  * Each page load may import this bundle more than once — the shell serves one
@@ -111,6 +163,7 @@ export function apply(ctx: TalkMapClientContext): void {
     // contributed. If the optional wiring below throws (it does on a second load
     // in the same document), the entry must still count as activated — that is
     // exactly the crash loop observed on 2026-10-26.
+    reportClient('apply-start', { inject: String(exportedInject) })
     registerSafely('sidebar.footer.action', () => ctx.slots.register({
       name: 'sidebar.footer.action',
       id: 'talk-map',
@@ -119,6 +172,7 @@ export function apply(ctx: TalkMapClientContext): void {
     }, MapToggleButton), 'sidebar.footer.action')
     // The remote-control plugin's only entry is a sidebar footer button; the user
     // wants it in the settings page instead. Hide it there, host it here.
+    reportClient('registered-footer')
     installRemoteEntryHiding()
     registerSafely('settings.section', () => ctx.slots.register({
       name: 'settings.section',
@@ -131,6 +185,10 @@ export function apply(ctx: TalkMapClientContext): void {
       key: MAP_PANEL_ID,
       label: () => t('map.title'),
     }, MapOverlay), 'main panel')
+    reportClient('before-attach', {
+      hasSessions: typeof ctx.sessions === 'object',
+      hasWorkspaces: typeof ctx.workspaces === 'object',
+    })
     attachServices({
       sessions: ctx.sessions,
       workspaces: ctx.workspaces,
@@ -141,6 +199,7 @@ export function apply(ctx: TalkMapClientContext): void {
       // registers, so the click resolves the service through ctx instead.
       ctx: { get: typeof ctx.get === 'function' ? (name: string) => ctx.get?.(name) : undefined },
     })
+    reportClient('attached', { hasServices: getServicesForReport() })
     ctx.effect(() => () => { attachServices(undefined) }, 'dsh-talk-map: services')
 
     // Cold boot: this plugin activates before `connection` has its api and
@@ -208,5 +267,10 @@ export function apply(ctx: TalkMapClientContext): void {
     }, 'dsh-talk-map: toggle hotkey')
   } catch (error) {
     console.error('[dsh-talk-map] client apply failed:', error)
+    const value = error as { message?: string; stack?: string } | undefined
+    reportClient('apply-failed', {
+      message: value?.message ?? String(error),
+      stack: typeof value?.stack === 'string' ? value.stack.slice(0, 4000) : undefined,
+    })
   }
 }

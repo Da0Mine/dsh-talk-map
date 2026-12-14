@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b877 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b878 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b877 · Search cards on the map",
+  "global.searchPlaceholder": "b878 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -18554,6 +18554,13 @@ function MapToggleButton(props) {
 }
 
 // src/client/index.ts
+function getServicesForReport() {
+  try {
+    return getServices() !== void 0;
+  } catch {
+    return false;
+  }
+}
 function resolveUiWorkspace2(ctx) {
   try {
     const direct = ctx.uiWorkspace;
@@ -18601,8 +18608,47 @@ function resolveRemote(ctx) {
     return void 0;
   }
 }
+var reported = /* @__PURE__ */ new Set();
+var reports = 0;
+function reportClient(kind, payload = {}) {
+  if (typeof window === "undefined" || reports > 40) return;
+  const message = typeof payload.message === "string" ? payload.message : "";
+  const key = kind + "|" + message;
+  if (reported.has(key)) return;
+  reported.add(key);
+  reports += 1;
+  try {
+    void fetch("/talk-map/client-boot", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind, ...payload, href: location.href })
+    }).catch(() => {
+    });
+  } catch {
+  }
+}
+function installCrashReporting() {
+  if (typeof window === "undefined") return;
+  reportClient("module-eval", { version: "boot" });
+  window.addEventListener("error", (event) => {
+    const error = event.error;
+    reportClient("error", {
+      message: error?.message ?? String(event.message ?? ""),
+      stack: typeof error?.stack === "string" ? error.stack.slice(0, 4e3) : void 0
+    });
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    reportClient("rejection", {
+      message: reason?.message ?? String(reason ?? ""),
+      stack: typeof reason?.stack === "string" ? reason.stack.slice(0, 4e3) : void 0
+    });
+  });
+}
+installCrashReporting();
 var name = "dsh-talk-map";
 var inject = ["slots", "sessions", "workspaces", "layout", "uiWorkspace"];
+var exportedInject = inject.join(",");
 function apply(ctx) {
   try {
     const registerSafely = (slot, factory, label) => {
@@ -18612,12 +18658,14 @@ function apply(ctx) {
         console.error(`[dsh-talk-map] ${label} registration skipped:`, error);
       }
     };
+    reportClient("apply-start", { inject: String(exportedInject) });
     registerSafely("sidebar.footer.action", () => ctx.slots.register({
       name: "sidebar.footer.action",
       id: "talk-map",
       order: 10,
       label: () => t("map.toggle")
     }, MapToggleButton), "sidebar.footer.action");
+    reportClient("registered-footer");
     installRemoteEntryHiding();
     registerSafely("settings.section", () => ctx.slots.register({
       name: "settings.section",
@@ -18630,6 +18678,10 @@ function apply(ctx) {
       key: MAP_PANEL_ID,
       label: () => t("map.title")
     }, MapOverlay), "main panel");
+    reportClient("before-attach", {
+      hasSessions: typeof ctx.sessions === "object",
+      hasWorkspaces: typeof ctx.workspaces === "object"
+    });
     attachServices({
       sessions: ctx.sessions,
       workspaces: ctx.workspaces,
@@ -18640,6 +18692,7 @@ function apply(ctx) {
       // registers, so the click resolves the service through ctx instead.
       ctx: { get: typeof ctx.get === "function" ? (name2) => ctx.get?.(name2) : void 0 }
     });
+    reportClient("attached", { hasServices: getServicesForReport() });
     ctx.effect(() => () => {
       attachServices(void 0);
     }, "dsh-talk-map: services");
@@ -18685,6 +18738,11 @@ function apply(ctx) {
     }, "dsh-talk-map: toggle hotkey");
   } catch (error) {
     console.error("[dsh-talk-map] client apply failed:", error);
+    const value = error;
+    reportClient("apply-failed", {
+      message: value?.message ?? String(error),
+      stack: typeof value?.stack === "string" ? value.stack.slice(0, 4e3) : void 0
+    });
   }
 }
 	} catch (error) {

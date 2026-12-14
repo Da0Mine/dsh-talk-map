@@ -7,9 +7,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { sameOrigin } from './origin.ts'
 import { createPreviewCache, runLimited, PREVIEW_CONCURRENCY } from './preview.ts'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { resolve as resolvePath, sep } from 'node:path'
+import { resolve as resolvePath, join as joinPath, sep } from 'node:path'
 import { z } from 'zod'
 import type { DomainChanged, TalkMapHostServices } from './dsh-host.ts'
 import type { DigestPipeline } from './digest/pipeline.ts'
@@ -137,6 +137,23 @@ const injectBody = z.object({
 const ensureDirBody = z.object({
   path: z.string().min(1),
 })
+
+/** Append one client report to a bounded temp log (last ~64 KB kept). */
+const statSize = (file: string): number => statSync(file).size
+const readTextTail = (file: string, bytes: number): string => readFileSync(file, 'utf8').slice(-bytes)
+const writeText = (file: string, text: string): void => { writeFileSync(file, text, 'utf8') }
+
+function appendClientReport(body: unknown): void {
+  try {
+    const file = joinPath(tmpdir(), 'dsh-talk-map-client.log')
+    let kept = ''
+    try {
+      if (statSize(file) > 65536) kept = readTextTail(file, 32768)
+    } catch { /* first write */ }
+    const line = JSON.stringify({ at: new Date().toISOString(), ...(body as Record<string, unknown>) })
+    writeText(file, kept + line + '\n')
+  } catch { /* diagnostics must never break the route */ }
+}
 
 /**
  * Title + last-activity per session. DSH 0.3 keeps the title as a `title` projection and no
@@ -462,6 +479,9 @@ export function mountTalkMapRoutes(
           try {
             const body = await readJsonBody(request)
             if (runtime.debugLog !== undefined) runtime.debugLog('client-boot', body)
+            // Also land it on disk: the renderer console is not reachable from the agent side, and
+            // "the sidebar disappeared" cannot be debugged without the client's own stack.
+            appendClientReport(body)
           } catch { /* an unreadable report is still acknowledged */ }
           sendJson(response, 200, { ok: true })
           return
