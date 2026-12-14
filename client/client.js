@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b878 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b879 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b878 · Search cards on the map",
+  "global.searchPlaceholder": "b879 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -17827,15 +17827,6 @@ var import_react18 = require("react");
 var import_react19 = require("react");
 var import_jsx_runtime20 = require("react/jsx-runtime");
 var REMOTE_ENTRY = ".dshRemoteSidebarEntry";
-var STYLE_ID = "dsh-talk-map-hide-remote-entry";
-function installRemoteEntryHiding() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(STYLE_ID) !== null) return;
-  const style2 = document.createElement("style");
-  style2.id = STYLE_ID;
-  style2.textContent = `${REMOTE_ENTRY}{display:none !important}`;
-  document.head.appendChild(style2);
-}
 function RemoteControlPanel() {
   const locale = (0, import_react19.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
   const [found, setFound] = (0, import_react18.useState)(null);
@@ -18666,7 +18657,6 @@ function apply(ctx) {
       label: () => t("map.toggle")
     }, MapToggleButton), "sidebar.footer.action");
     reportClient("registered-footer");
-    installRemoteEntryHiding();
     registerSafely("settings.section", () => ctx.slots.register({
       name: "settings.section",
       id: "talk-map-remote",

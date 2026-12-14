@@ -12,7 +12,7 @@ import { canvas } from './canvas-store.ts'
 import { DEFAULT_HOTKEY, hotkeyMatches } from './hotkey.ts'
 import { attachServices, getServices, mapUi, MAP_PANEL_ID } from './map-state.ts'
 import { MapOverlay } from './MapOverlay.tsx'
-import { RemoteControlPanel, installRemoteEntryHiding } from './RemoteEntry.tsx'
+import { RemoteControlPanel } from './RemoteEntry.tsx'
 import { MapToggleButton } from './MapToggleButton.tsx'
 import { attachAlertSource } from './session-alerts.ts'
 import { t } from './i18n.ts'
@@ -173,7 +173,7 @@ export function apply(ctx: TalkMapClientContext): void {
     // The remote-control plugin's only entry is a sidebar footer button; the user
     // wants it in the settings page instead. Hide it there, host it here.
     reportClient('registered-footer')
-    installRemoteEntryHiding()
+    // installRemoteEntryHiding() 关闭：0.3 里不再改动宿主 DOM
     registerSafely('settings.section', () => ctx.slots.register({
       name: 'settings.section',
       id: 'talk-map-remote',
