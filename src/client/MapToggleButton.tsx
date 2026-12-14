@@ -7,6 +7,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import type { SidebarFooterActionOwnerProps } from './dsh.ts'
 import { activeLocale, subscribeLocale, t } from './i18n.ts'
 import { closeMapPanel, currentSessionId, mapUi, openSessionInUi, reportSidebarWide } from './map-state.ts'
+import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { SidebarQueue } from './SidebarQueue.tsx'
 import styles from './talk-map.module.css'
 
@@ -59,7 +60,7 @@ export function MapToggleButton(props: SidebarFooterActionOwnerProps): React.JSX
     >
       {/* The queue fills the empty space under the workspace list; it only makes sense
           when the sidebar is expanded into its wide form. */}
-      {wide ? <SidebarQueue /> : null}
+      {wide ? <ErrorBoundary label="sidebar queue"><SidebarQueue /></ErrorBoundary> : null}
       {/* The two original controls keep their own row, so a long queue can never push
           them off the bottom of the sidebar. */}
       <div

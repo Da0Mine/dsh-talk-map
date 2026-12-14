@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b876 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b877 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b876 · Search cards on the map",
+  "global.searchPlaceholder": "b877 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -17859,10 +17859,25 @@ function RemoteControlPanel() {
 }
 
 // src/client/MapToggleButton.tsx
-var import_react21 = require("react");
+var import_react22 = require("react");
+
+// src/client/ErrorBoundary.tsx
+var import_react20 = require("react");
+var ErrorBoundary = class extends import_react20.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    console.error("[dsh-talk-map] render failed:", this.props.label ?? "", error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+};
 
 // src/client/SidebarQueue.tsx
-var import_react20 = require("react");
+var import_react21 = require("react");
 var import_jsx_runtime21 = require("react/jsx-runtime");
 var EMPTY_SESSIONS = { ids: [], byId: {} };
 var EMPTY_STATUS = /* @__PURE__ */ new Map();
@@ -17898,61 +17913,72 @@ function lampOf(sessionId, status, summary, alerts2, finished2, manual, forcedRe
   if (!isMain && (status?.completionUnread === true || finished2.has(sessionId))) return "done";
   return void 0;
 }
+function normalizeStore(store) {
+  if (typeof store !== "function") return store;
+  try {
+    const value = store();
+    return value === void 0 || value === null ? void 0 : value;
+  } catch {
+    return void 0;
+  }
+}
 function SidebarQueue() {
-  const canvasState = (0, import_react20.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
-  const list = services2?.sessions.list;
-  const sessionsRaw = (0, import_react20.useSyncExternalStore)(
-    list === void 0 ? NO_SUBSCRIBE : (listener) => list.subscribe(listener),
-    list === void 0 ? emptySnapshot : () => list.getSnapshot()
+  const list = normalizeStore(services2?.sessions?.list);
+  const sessionsRaw = (0, import_react21.useSyncExternalStore)(
+    typeof list?.subscribe === "function" ? (listener) => list.subscribe(listener) : NO_SUBSCRIBE,
+    typeof list?.getSnapshot === "function" ? () => list.getSnapshot() : emptySnapshot
   );
-  const sessions = (0, import_react20.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
+  const sessions = (0, import_react21.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const statusStore = services2?.ctx?.get?.("uiSession")?.sessionStatus;
-  const statusById = (0, import_react20.useSyncExternalStore)(
-    statusStore === void 0 ? NO_SUBSCRIBE : (listener) => statusStore.subscribe(listener),
-    statusStore === void 0 ? emptyStatus : () => statusStore.getSnapshot()
+  const status = normalizeStore(statusStore);
+  const statusById = (0, import_react21.useSyncExternalStore)(
+    typeof status?.subscribe === "function" ? (listener) => status.subscribe(listener) : NO_SUBSCRIBE,
+    typeof status?.getSnapshot === "function" ? () => status.getSnapshot() : () => emptyStatus
   );
   const workspaceStore = services2?.workspaces;
   const EMPTY_WORKSPACES = {};
   const emptyWorkspaces = () => EMPTY_WORKSPACES;
-  const workspaceState = (0, import_react20.useSyncExternalStore)(
-    workspaceStore?.subscribe === void 0 ? NO_SUBSCRIBE : (listener) => workspaceStore.subscribe(listener),
-    workspaceStore?.getSnapshot === void 0 ? emptyWorkspaces : () => workspaceStore.getSnapshot()
+  const ws = normalizeStore(workspaceStore);
+  const workspaceState = (0, import_react21.useSyncExternalStore)(
+    typeof ws?.subscribe === "function" ? (listener) => ws.subscribe(listener) : NO_SUBSCRIBE,
+    typeof ws?.getSnapshot === "function" ? () => ws.getSnapshot() : emptyWorkspaces
   );
-  const archivedSessionIds = (0, import_react20.useMemo)(
+  const archivedSessionIds = (0, import_react21.useMemo)(
     () => new Set(workspaceState.archivedSessionIds ?? []),
     [workspaceState]
   );
-  const alerts2 = (0, import_react20.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
-  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const alerts2 = (0, import_react21.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const finished2 = sessionActivity.getSnapshot();
-  const locale = (0, import_react20.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const [drafts, setDrafts] = (0, import_react20.useState)(() => readDraftTexts());
-  const [previews, setPreviews] = (0, import_react20.useState)(readPreviewTexts);
-  const [height, setHeight] = (0, import_react20.useState)(() => storedHeight());
-  const drag = (0, import_react20.useRef)(null);
-  const [opened, setOpened] = (0, import_react20.useState)(() => /* @__PURE__ */ new Set());
-  const queueOrder = (0, import_react20.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const [drafts, setDrafts] = (0, import_react21.useState)(() => readDraftTexts());
+  const [previews, setPreviews] = (0, import_react21.useState)(readPreviewTexts);
+  const [height, setHeight] = (0, import_react21.useState)(() => storedHeight());
+  const drag = (0, import_react21.useRef)(null);
+  const [opened, setOpened] = (0, import_react21.useState)(() => /* @__PURE__ */ new Set());
+  const queueOrder = (0, import_react21.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
   const setQueueOrder = sharedOrder.update;
-  const [recentOrder, setRecentOrder] = (0, import_react20.useState)([]);
-  const [recentLimit, setRecentLimit] = (0, import_react20.useState)(RECENT_PAGE_SIZE);
-  const [atRecent, setAtRecent] = (0, import_react20.useState)(false);
-  const recentHeadRef = (0, import_react20.useRef)(null);
-  const listRef = (0, import_react20.useRef)(null);
-  const moreRef = (0, import_react20.useRef)({ hasMore: false, loadMore: () => {
+  const [recentOrder, setRecentOrder] = (0, import_react21.useState)([]);
+  const [recentLimit, setRecentLimit] = (0, import_react21.useState)(RECENT_PAGE_SIZE);
+  const [atRecent, setAtRecent] = (0, import_react21.useState)(false);
+  const recentHeadRef = (0, import_react21.useRef)(null);
+  const listRef = (0, import_react21.useRef)(null);
+  const moreRef = (0, import_react21.useRef)({ hasMore: false, loadMore: () => {
   } });
-  const [menu, setMenu] = (0, import_react20.useState)(null);
-  const localPinSet = (0, import_react20.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
-  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const [menu, setMenu] = (0, import_react21.useState)(null);
+  const localPinSet = (0, import_react21.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const manualUnread2 = sessionActivity.manualSnapshot();
-  (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
   const forcedRead = sessionActivity.forcedReadSnapshot();
-  const sessionsRef = (0, import_react20.useRef)(sessions);
+  const sessionsRef = (0, import_react21.useRef)(sessions);
   sessionsRef.current = sessions;
-  const askedRef = (0, import_react20.useRef)(/* @__PURE__ */ new Map());
-  const [previewAllowed, setPreviewAllowed] = (0, import_react20.useState)(false);
+  const askedRef = (0, import_react21.useRef)(/* @__PURE__ */ new Map());
+  const [previewAllowed, setPreviewAllowed] = (0, import_react21.useState)(false);
   const PREVIEW_REFRESH_MS = 25e3;
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     const timer4 = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       setDrafts(readDraftTexts());
@@ -17983,16 +18009,16 @@ function SidebarQueue() {
     } catch {
     }
   };
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     sessionActivity.observe(statusById, sessions.byId, { onlyBackground: true });
   }, [statusById, sessions]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     for (const sessionId of finished2) {
       const summary = sessions.byId[sessionId];
       if ((summary?.retainedBy?.mainView ?? 0) > 0) sessionActivity.forget(sessionId);
     }
   }, [finished2, sessions]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     if (opened.size === 0) return;
     const stale = [...opened].filter((sessionId) => {
       const summary = sessions.byId[sessionId];
@@ -18006,8 +18032,8 @@ function SidebarQueue() {
       return next;
     });
   }, [opened, sessions, statusById, alerts2, finished2]);
-  const pinnedSessions = (0, import_react20.useMemo)(() => new Set(workspaceState.pinnedSessionIds ?? []), [workspaceState]);
-  const rows = (0, import_react20.useMemo)(() => {
+  const pinnedSessions = (0, import_react21.useMemo)(() => new Set(workspaceState.pinnedSessionIds ?? []), [workspaceState]);
+  const rows = (0, import_react21.useMemo)(() => {
     const cardBySession = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (card.boardId === INBOX_BOARD_ID) cardBySession.set(card.sessionId, cardId);
@@ -18054,10 +18080,10 @@ function SidebarQueue() {
     }
     return sortQueueRows(out);
   }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
-  const finishHistory = (0, import_react20.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
-  const readMarks = (0, import_react20.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
-  const [activeSession, setActiveSession] = (0, import_react20.useState)(() => currentSessionId() ?? lastOpenedSession());
-  (0, import_react20.useEffect)(() => {
+  const finishHistory = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
+  const readMarks = (0, import_react21.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
+  const [activeSession, setActiveSession] = (0, import_react21.useState)(() => currentSessionId() ?? lastOpenedSession());
+  (0, import_react21.useEffect)(() => {
     const resolve = () => {
       const direct = currentSessionId();
       if (direct !== void 0) return direct;
@@ -18078,16 +18104,16 @@ function SidebarQueue() {
       clearInterval(timer4);
     };
   }, []);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     sessionActivity.markViewing(activeSession);
   }, [activeSession]);
-  const rowsWithViewing = (0, import_react20.useMemo)(() => {
+  const rowsWithViewing = (0, import_react21.useMemo)(() => {
     if (activeSession === void 0) return rows;
     const index2 = rows.findIndex((row) => row.sessionId === activeSession);
     if (index2 <= 0) return rows;
     return [rows[index2], ...rows.slice(0, index2), ...rows.slice(index2 + 1)];
   }, [rows, activeSession]);
-  const recentRows = (0, import_react20.useMemo)(() => {
+  const recentRows = (0, import_react21.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));
     return computeRecentTasks({
       cards: boardCards,
@@ -18116,7 +18142,7 @@ function SidebarQueue() {
       }
     }).map((entry) => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...entry.updatedAt !== void 0 ? { updatedAt: entry.updatedAt } : {} }));
   }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession]);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     const list2 = listRef.current;
     if (list2 === null) return;
     const onWheel = (event) => {
@@ -18145,7 +18171,7 @@ function SidebarQueue() {
   const queueIds = rows.map((row) => row.sessionId);
   const queueDrag = useReorder(queueIds, setQueueOrder);
   const recentIds = recentRows.map((row) => row.sessionId);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     setRecentOrder((current) => {
       const kept = current.filter((id2) => recentIds.includes(id2));
       const added = recentIds.filter((id2) => !kept.includes(id2));
@@ -18154,7 +18180,7 @@ function SidebarQueue() {
     });
   }, [recentIds.join("|")]);
   const recentRowsOrdered = recentRows;
-  const pinnedExtraRows = (0, import_react20.useMemo)(() => recentRowsOrdered.filter((row) => isPinnedSession(localPinSet, row.sessionId)).map((row) => ({
+  const pinnedExtraRows = (0, import_react21.useMemo)(() => recentRowsOrdered.filter((row) => isPinnedSession(localPinSet, row.sessionId)).map((row) => ({
     cardId: row.cardId,
     sessionId: row.sessionId,
     title: row.title,
@@ -18174,7 +18200,7 @@ function SidebarQueue() {
   const recentDrag = useReorder(recentRenderedIds, (next) => {
     sharedOrder.set(next.map((cardId) => recentRows.find((row) => row.cardId === cardId)?.sessionId ?? cardId));
   });
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     const timer4 = setTimeout(() => {
       setPreviewAllowed(true);
     }, PREVIEW_START_DELAY_MS);
@@ -18182,7 +18208,7 @@ function SidebarQueue() {
       clearTimeout(timer4);
     };
   }, []);
-  (0, import_react20.useEffect)(() => {
+  (0, import_react21.useEffect)(() => {
     if (!previewAllowed) return;
     const pick = (list2, cap) => list2.slice(0, cap).map((row) => ({ id: row.sessionId, stamp: row.updatedAt ?? 0 })).filter((item) => Date.now() - (askedRef.current.get(item.id) ?? 0) > PREVIEW_REFRESH_MS);
     const wanted = [...pick(rows, PREVIEW_PAGE), ...pick(recentRows, PREVIEW_PAGE)].slice(0, PREVIEW_PAGE * 2);
@@ -18460,11 +18486,11 @@ function BackIcon2() {
   ] });
 }
 function MapToggleButton(props) {
-  const open = (0, import_react21.useSyncExternalStore)(mapUi.subscribe, () => mapUi.get().open);
-  const locale = (0, import_react21.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const open = (0, import_react22.useSyncExternalStore)(mapUi.subscribe, () => mapUi.get().open);
+  const locale = (0, import_react22.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
   const forceWideForTest = typeof location !== "undefined" && new URLSearchParams(location.search).has("queue");
   const wide = props.wide === true || forceWideForTest;
-  (0, import_react21.useEffect)(() => {
+  (0, import_react22.useEffect)(() => {
     reportSidebarWide(wide);
   }, [wide]);
   const backTitle = t("map.backToCurrent");
@@ -18476,7 +18502,7 @@ function MapToggleButton(props) {
       className: `${talk_map_default["toggleWrap"]}${wide ? ` ${talk_map_default["toggleWrapWide"]}` : ""}`,
       style: wide ? { display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, width: "100%", minWidth: 0, flex: "1 1 100%" } : void 0,
       children: [
-        wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(SidebarQueue, {}) : null,
+        wide ? /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime22.jsx)(SidebarQueue, {}) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime22.jsxs)(
           "div",
           {

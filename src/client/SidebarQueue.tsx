@@ -95,22 +95,77 @@ function lampOf(
   return undefined
 }
 
+
+/**
+ * Read an unknown store without letting a shape change crash the render: older builds expose a
+ * function, 0.3 exposes an object, some expose neither. Subscribes when possible, returns the
+ * fallback otherwise. Unlike useSyncExternalStore it can never loop on an unstable snapshot.
+ */
+/** Older builds expose `sessions.list` as a getter function; 0.3 exposes the store itself. */
+function normalizeStore(store: unknown): unknown {
+  if (typeof store !== 'function') return store
+  try {
+    const value = (store as () => unknown)()
+    return value === undefined || value === null ? undefined : value
+  } catch {
+    return undefined
+  }
+}
+
+function useObserved<T>(store: unknown, fallback: T): T {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const snapshot = (store as { getSnapshot?: () => T } | undefined)?.getSnapshot
+      return typeof snapshot === 'function' ? snapshot.call(store) : fallback
+    } catch {
+      return fallback
+    }
+  })
+  useEffect(() => {
+    const subscribe = (store as { subscribe?: (listener: () => void) => unknown } | undefined)?.subscribe
+    if (typeof subscribe !== 'function') return undefined
+    const read = (): void => {
+      try {
+        const snapshot = (store as { getSnapshot?: () => T }).getSnapshot
+        if (typeof snapshot === 'function') setValue(snapshot.call(store) as T)
+      } catch {
+        // Keep the last good value.
+      }
+    }
+    let dispose: unknown
+    try {
+      dispose = subscribe.call(store, read)
+    } catch {
+      return undefined
+    }
+    return () => {
+      try {
+        if (typeof dispose === 'function') (dispose as () => void)()
+      } catch {
+        // nothing to do
+      }
+    }
+  }, [store])
+  return value
+}
+
 export function SidebarQueue(): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
-  const list = services?.sessions.list
+  const list = normalizeStore(services?.sessions?.list) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => SessionListState } | undefined
   const sessionsRaw = useSyncExternalStore(
-    list === undefined ? NO_SUBSCRIBE : (listener) => list.subscribe(listener),
-    list === undefined ? emptySnapshot : () => list.getSnapshot(),
+    typeof list?.subscribe === 'function' ? (listener) => list.subscribe!(listener) : NO_SUBSCRIBE,
+    typeof list?.getSnapshot === 'function' ? () => list.getSnapshot!() : emptySnapshot,
   )
   // 0.3: the title lives in projectionsBySession, not on the summary row.
   const sessions = useMemo(() => withDisplayTitles(sessionsRaw), [sessionsRaw])
   // uiSession.sessionStatus: the exact store behind the panel's useSessionStatus hook.
   const statusStore = (services?.ctx?.get?.('uiSession') as
     { sessionStatus?: { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void } } | undefined)?.sessionStatus
+  const status = normalizeStore(statusStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => ReadonlyMap<string, SessionStatusFact> } | undefined
   const statusById = useSyncExternalStore(
-    statusStore === undefined ? NO_SUBSCRIBE : (listener) => statusStore.subscribe(listener),
-    statusStore === undefined ? emptyStatus : () => statusStore.getSnapshot(),
+    typeof status?.subscribe === 'function' ? (listener) => status.subscribe!(listener) : NO_SUBSCRIBE,
+    typeof status?.getSnapshot === 'function' ? () => status.getSnapshot!() : () => emptyStatus,
   )
   // ctx.workspaces is a ClientWorkspaceModel at runtime (subscribe + getSnapshot); our
   // type only declares the two methods we call elsewhere, so probe it defensively.
@@ -120,9 +175,10 @@ export function SidebarQueue(): React.JSX.Element | null {
   } | undefined
   const EMPTY_WORKSPACES: { archivedSessionIds?: readonly string[] } = {}
 const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_WORKSPACES
+  const ws = normalizeStore(workspaceStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => { archivedSessionIds?: readonly string[] } } | undefined
   const workspaceState = useSyncExternalStore(
-    workspaceStore?.subscribe === undefined ? NO_SUBSCRIBE : (listener) => workspaceStore.subscribe!(listener),
-    workspaceStore?.getSnapshot === undefined ? emptyWorkspaces : () => workspaceStore.getSnapshot!(),
+    typeof ws?.subscribe === 'function' ? (listener) => ws.subscribe!(listener) : NO_SUBSCRIBE,
+    typeof ws?.getSnapshot === 'function' ? () => ws.getSnapshot!() : emptyWorkspaces,
   )
   const archivedSessionIds = useMemo(
     () => new Set(workspaceState.archivedSessionIds ?? []),
