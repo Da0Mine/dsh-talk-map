@@ -512,7 +512,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b875 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b876 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -717,7 +717,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b875 · Search cards on the map",
+  "global.searchPlaceholder": "b876 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -18541,6 +18541,14 @@ function resolveUiWorkspace2(ctx) {
     return void 0;
   }
 }
+function optionalService(ctx, name2) {
+  try {
+    const value = ctx[name2];
+    return value === void 0 || value === null ? void 0 : value;
+  } catch {
+    return void 0;
+  }
+}
 function resolveLayout2(ctx) {
   try {
     const direct = ctx.layout;
@@ -18599,7 +18607,7 @@ function apply(ctx) {
     attachServices({
       sessions: ctx.sessions,
       workspaces: ctx.workspaces,
-      connection: ctx.connection,
+      connection: optionalService(ctx, "connection"),
       uiWorkspace: resolveUiWorkspace2(ctx),
       layout: resolveLayout2(ctx),
       // Also kept live: a cold boot reaches this plugin before ui-workspace
@@ -18611,11 +18619,11 @@ function apply(ctx) {
     }, "dsh-talk-map: services");
     if (typeof ctx.inject === "function") {
       try {
-        ctx.inject(["connection", "uiWorkspace"], (scoped) => {
+        ctx.inject(["uiWorkspace"], (scoped) => {
           attachServices({
             sessions: ctx.sessions,
             workspaces: ctx.workspaces,
-            connection: scoped.connection ?? ctx.connection,
+            connection: optionalService(scoped, "connection") ?? optionalService(ctx, "connection"),
             uiWorkspace: scoped.uiWorkspace,
             layout: resolveLayout2(scoped),
             ctx: { get: typeof scoped.get === "function" ? (name2) => scoped.get?.(name2) : void 0 }

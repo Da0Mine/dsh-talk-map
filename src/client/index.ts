@@ -37,6 +37,16 @@ function resolveUiWorkspace(ctx: TalkMapClientContext): UiWorkspaceService | und
   }
 }
 
+/** Read a service only if present: cordis throws on a member whose service was not injected. */
+function optionalService<T>(ctx: unknown, name: string): T | undefined {
+  try {
+    const value = (ctx as Record<string, unknown>)[name]
+    return value === undefined || value === null ? undefined : value as T
+  } catch {
+    return undefined
+  }
+}
+
 /** ctx.layout — panel navigation; reached the same way as uiWorkspace. */
 function resolveLayout(ctx: TalkMapClientContext): LayoutService | undefined {
   try {
@@ -124,7 +134,7 @@ export function apply(ctx: TalkMapClientContext): void {
     attachServices({
       sessions: ctx.sessions,
       workspaces: ctx.workspaces,
-      connection: ctx.connection,
+      connection: optionalService(ctx, 'connection'),
       uiWorkspace: resolveUiWorkspace(ctx),
       layout: resolveLayout(ctx),
       // Also kept live: a cold boot reaches this plugin before ui-workspace
@@ -139,11 +149,11 @@ export function apply(ctx: TalkMapClientContext): void {
     // handles instead of keeping a pre-connection stub forever.
     if (typeof ctx.inject === 'function') {
       try {
-        ctx.inject(['connection', 'uiWorkspace'], (scoped) => {
+        ctx.inject(['uiWorkspace'], (scoped) => {
           attachServices({
             sessions: ctx.sessions,
             workspaces: ctx.workspaces,
-            connection: scoped.connection ?? ctx.connection,
+            connection: optionalService(scoped, 'connection') ?? optionalService(ctx, 'connection'),
             uiWorkspace: scoped.uiWorkspace,
             layout: resolveLayout(scoped),
             ctx: { get: typeof scoped.get === 'function' ? (name: string) => scoped.get?.(name) : undefined },

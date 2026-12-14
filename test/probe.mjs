@@ -40,7 +40,8 @@ const CDP = await (async () => {
   })
 })()
 const headed = process.argv.includes('--headed')
-const profileDir = path.join(os.tmpdir(), 'talkmap-edge-profile')
+// One profile per run: a leftover headless Edge from an earlier run cannot lock this path.
+const profileDir = path.join(os.tmpdir(), `talkmap-edge-profile-${process.pid}`)
 const shots = path.join(ROOT, 'test/shots')
 
 const results = []
