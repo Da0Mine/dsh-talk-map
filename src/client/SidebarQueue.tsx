@@ -112,6 +112,15 @@ function safeGet(services: unknown, name: string): unknown {
   }
 }
 
+/** cordis defers the inject check to the property read, so even a successful `get` can throw here. */
+function safeProp(value: unknown, key: string): unknown {
+  try {
+    return (value as Record<string, unknown> | undefined)?.[key]
+  } catch {
+    return undefined
+  }
+}
+
 function normalizeStore(store: unknown): unknown {
   if (typeof store !== 'function') return store
   try {
@@ -170,8 +179,9 @@ export function SidebarQueue(): React.JSX.Element | null {
   // 0.3: the title lives in projectionsBySession, not on the summary row.
   const sessions = useMemo(() => withDisplayTitles(sessionsRaw), [sessionsRaw])
   // uiSession.sessionStatus: the exact store behind the panel's useSessionStatus hook.
-  const statusStore = (safeGet(services, 'uiSession') as
-    { sessionStatus?: { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void } } | undefined)?.sessionStatus
+  const statusStore = safeProp(safeGet(services, 'uiSession'), 'sessionStatus') as
+    | { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void }
+    | undefined
   const status = normalizeStore(statusStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => ReadonlyMap<string, SessionStatusFact> } | undefined
   const statusById = useSyncExternalStore(
     typeof status?.subscribe === 'function' ? (listener) => status.subscribe!(listener) : NO_SUBSCRIBE,
