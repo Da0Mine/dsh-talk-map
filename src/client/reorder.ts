@@ -244,11 +244,18 @@ export function useReorder(
     if (dataTransfer !== null) {
       try {
         // Suppress the browser's own ghost image: the card itself follows the pointer below, and
-        // two moving copies read as a glitch.
-        const ghost = document.createElement('canvas')
+        // two moving copies read as a glitch. A 1x1 transparent IMAGE that is attached to the
+        // document (a detached canvas can make Chromium drop the drag entirely).
+        const ghost = new Image()
+        ghost.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+        ghost.style.position = 'fixed'
+        ghost.style.top = '-10px'
+        ghost.style.left = '-10px'
         ghost.width = 1
         ghost.height = 1
+        document.body.appendChild(ghost)
         dataTransfer.setDragImage(ghost, 0, 0)
+        window.setTimeout(() => { ghost.remove() }, 0)
       } catch {
         // Refusing the ghost only costs the duplicate; the drag still works.
       }
