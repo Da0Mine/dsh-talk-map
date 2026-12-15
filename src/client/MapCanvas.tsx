@@ -703,6 +703,22 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
 
   /** Cards folded into a stack cell — kept in the model, hidden from the grid. */
   const foldedSet = useMemo(() => new Set(Object.values(foldedCards).flat()), [foldedCards])
+  /**
+   * Freeze which cards are folded while a frame or a card is being dragged. Members stream in
+   * and out of the grid as the folder moves, and 0.8.70 no longer puts folded cards in the node
+   * model — so re-evaluating folding per drag frame unmounted and remounted whole swathes of the
+   * board (the flicker). The frozen set keeps the same cards mounted until the drop lands.
+   */
+  const frozenFoldRef = useRef<Set<string> | null>(null)
+  const dragGesture = liveFrame !== null || draggingCardId !== null
+  const effectiveFolded = dragGesture ? (frozenFoldRef.current ?? foldedSet) : foldedSet
+  useEffect(() => {
+    if (dragGesture) {
+      if (frozenFoldRef.current === null) frozenFoldRef.current = foldedSet
+    } else {
+      frozenFoldRef.current = null
+    }
+  }, [dragGesture, foldedSet])
 
   // "An active conversation jumps the queue": when a session's stamp advances
   // (a message was just sent, or it started running), its card is promoted to
@@ -1270,7 +1286,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     })
     const cardNodes: TalkMapNode[] = Object.entries(visibleCards)
       .filter(([, card]) => card.boardId === INBOX_BOARD_ID)
-      .filter(([cardId]) => !foldedSet.has(cardId))
+      .filter(([cardId]) => !effectiveFolded.has(cardId))
       .map(([cardId, card]) => {
         const summary = sessions.byId[card.sessionId]
         const digest = canvasState.digests[card.sessionId]

@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b891 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b892 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b891 · Search cards on the map",
+  "global.searchPlaceholder": "b892 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16089,6 +16089,16 @@ function CanvasInner(props) {
     return () => window.clearTimeout(timer4);
   }, [cardLayout, canvasState.cards, canvasState.phase, draggingCardId, liveFrame]);
   const foldedSet = (0, import_react15.useMemo)(() => new Set(Object.values(foldedCards).flat()), [foldedCards]);
+  const frozenFoldRef = (0, import_react15.useRef)(null);
+  const dragGesture = liveFrame !== null || draggingCardId !== null;
+  const effectiveFolded = dragGesture ? frozenFoldRef.current ?? foldedSet : foldedSet;
+  (0, import_react15.useEffect)(() => {
+    if (dragGesture) {
+      if (frozenFoldRef.current === null) frozenFoldRef.current = foldedSet;
+    } else {
+      frozenFoldRef.current = null;
+    }
+  }, [dragGesture, foldedSet]);
   (0, import_react15.useEffect)(() => {
     if (canvasState.phase !== "ready") return;
     if (draggingCardId !== null || liveFrame !== null) return;
@@ -16521,7 +16531,7 @@ function CanvasInner(props) {
         style: { pointerEvents: "none" }
       };
     });
-    const cardNodes = Object.entries(visibleCards).filter(([, card]) => card.boardId === INBOX_BOARD_ID).filter(([cardId]) => !foldedSet.has(cardId)).map(([cardId, card]) => {
+    const cardNodes = Object.entries(visibleCards).filter(([, card]) => card.boardId === INBOX_BOARD_ID).filter(([cardId]) => !effectiveFolded.has(cardId)).map(([cardId, card]) => {
       const summary = sessions.byId[card.sessionId];
       const digest = canvasState.digests[card.sessionId];
       const status = statusById.get(card.sessionId);

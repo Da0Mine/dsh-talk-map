@@ -25,14 +25,18 @@ await page.waitForTimeout(1500)
 
 // 找一个工作区框的标题（拖动把手）
 const handle = await page.evaluate(() => {
-  const frame = document.querySelector('.react-flow__node[data-id^="frame-"]')
-  if (frame === null) return null
-  const label = frame.querySelector('[class*="wsFrameLabel"], [class*="frameLabel"], [class*="wsFrameHead"]')
-  const target = label ?? frame
-  const r = target.getBoundingClientRect()
-  return { id: frame.getAttribute('data-id'), x: r.x + Math.min(40, r.width / 2), y: r.y + Math.min(14, r.height / 2), w: r.width }
+  const label = document.querySelector('[data-talkmap-frame] [class*="wsFrameLabel"]')
+  if (label === null) return null
+  const r = label.getBoundingClientRect()
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, text: (label.textContent ?? '').slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }
 })
 const out = { handle }
+const track = () => page.evaluate(() => {
+  const frame = document.querySelector('.react-flow__node[data-id="frame-ws-daily"]')
+  const cards = [...document.querySelectorAll('.react-flow__node')].map(n => n.getAttribute('data-id'))
+  return { frame: frame === null ? null : (() => { const r = frame.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y) } })(), nodes: cards.length, cards }
+})
+out.beforeDrag = await track()
 if (handle !== null) {
   await page.evaluate(() => {
     window.__counts = []
@@ -48,6 +52,7 @@ if (handle !== null) {
   }
   await page.mouse.up()
   await page.waitForTimeout(400)
+  out.afterDrag = await track()
   out.counts = await page.evaluate(() => {
     clearInterval(window.__timer)
     const c = window.__counts
