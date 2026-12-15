@@ -12,7 +12,7 @@ import { talkMapApi } from './api.ts'
 import { canvas, INBOX_BOARD_ID, newCardId } from './canvas-store.ts'
 import { buildInjectionText } from './digest-text.ts'
 import { closeMapPanel, forkSessionInUi, getServices, mapUi, openSessionInUi } from './map-state.ts'
-import { callRpc } from './rpc.ts'
+import { createSessionViaService, promptSession } from './renames.ts'
 import { t } from './i18n.ts'
 import type { Card, EdgeInjection } from '../shared/model.ts'
 import styles from './talk-map.module.css'
@@ -132,10 +132,9 @@ export function SpawnPreview(props: {
     setBusy(true)
     setError(undefined)
     try {
-      const createSession = async (): Promise<{ sessionId: string }> => callRpc<{ sessionId: string }>(
-        'session/create',
-        pending.parentWorkspaceId !== undefined ? { workspaceId: pending.parentWorkspaceId } : {},
-      )
+      const createSession = async (): Promise<{ sessionId: string }> => ({
+        sessionId: await createSessionViaService(pending.parentWorkspaceId !== undefined ? { workspaceId: pending.parentWorkspaceId } : {}),
+      })
       if (mode === 'digest') {
         if (text.trim() === '') throw new Error(t('spawn.needText'))
         // The session comes from dsh's own create RPC — full composition
@@ -180,12 +179,8 @@ export function SpawnPreview(props: {
       if (firstMessage.trim() === '') throw new Error(t('spawn.needFirstMessage'))
       const created = await createSession()
       addCardAndEdge(created.sessionId, 'none')
-      await callRpc('session/prompt', {
-        sessionId: created.sessionId,
-        mode: 'queue',
-        content: [{ type: 'text', text: firstMessage }],
-        clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      })
+      // 0.3 has no plugin-facing session/prompt endpoint: the reference's session face carries it.
+      await promptSession(created.sessionId, firstMessage)
       jumpIn(created.sessionId)
     } catch (spawnError) {
       setError(String(spawnError))

@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b895 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b896 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b895 · Search cards on the map",
+  "global.searchPlaceholder": "b896 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11563,6 +11563,75 @@ async function fetchSessionHits(sessionId, query) {
   }
 }
 
+// src/client/renames.ts
+async function renameSessionTitle(sessionId, title) {
+  const sessions = getServices()?.sessions;
+  if (typeof sessions?.using === "function") {
+    const result = await sessions.using(
+      sessionId,
+      // The shipped workspace UI's own source label; runtime accounting only.
+      { source: "workspaceOperation" },
+      (reference) => reference.binding.session.rename(title)
+    );
+    if (result !== void 0 && result.ok === false) {
+      throw new Error(result.error?.message ?? result.error?.code ?? "rename rejected");
+    }
+    return;
+  }
+  await callRpc("session/rename", { sessionId, title });
+}
+async function renameWorkspaceTitle(workspaceId, title) {
+  const workspaces = getServices()?.workspaces;
+  if (typeof workspaces?.rename === "function") {
+    await workspaces.rename(workspaceId, title);
+    return;
+  }
+  await callRpc("workspace/rename", { workspaceId, title });
+}
+async function promptSession(sessionId, text) {
+  const sessions = getServices()?.sessions;
+  if (typeof sessions?.using === "function") {
+    const result = await sessions.using(
+      sessionId,
+      { source: "workspaceOperation" },
+      (reference) => reference.binding.session.prompt([{ type: "text", text }], "queue")
+    );
+    if (result !== void 0 && result.ok === false) {
+      throw new Error(result.error?.message ?? result.error?.code ?? "prompt rejected");
+    }
+    return;
+  }
+  await callRpc("session/prompt", {
+    sessionId,
+    mode: "queue",
+    content: [{ type: "text", text }],
+    clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+  });
+}
+async function createSessionViaService(opts = {}) {
+  const sessions = getServices()?.sessions;
+  if (typeof sessions?.create === "function") return sessions.create(opts);
+  const created = await callRpc("session/create", opts);
+  return created.sessionId;
+}
+async function createWorkspaceViaService(path) {
+  const workspaces = getServices()?.workspaces;
+  if (typeof workspaces?.create === "function") {
+    const view = await workspaces.create({ path });
+    return view.workspaceId;
+  }
+  const created = await callRpc("workspace/create", { path });
+  return created.workspace.workspaceId;
+}
+async function deleteWorkspaceViaService(workspaceId) {
+  const workspaces = getServices()?.workspaces;
+  if (typeof workspaces?.delete === "function") {
+    await workspaces.delete(workspaceId);
+    return;
+  }
+  await callRpc("workspace/delete", { workspaceId });
+}
+
 // src/client/session-actions.ts
 var RECYCLE_BIN_ROUTE = "dsh-session-recycle-bin/api";
 async function postRecycleBin(body) {
@@ -11637,6 +11706,15 @@ async function trashSessions(sessionIds, onStopping) {
   }
 }
 async function archiveSessions(sessionIds) {
+  const workspaces = getServices()?.workspaces;
+  if (typeof workspaces?.archiveSession === "function") {
+    let count = 0;
+    for (const sessionId of sessionIds) {
+      await workspaces.archiveSession(sessionId, { stopActivity: true });
+      count += 1;
+    }
+    return count;
+  }
   const ui = uiWorkspaceService();
   if (ui === void 0 || typeof ui.archiveSession !== "function") {
     throw new Error("这个构建没有暴露归档接口");
@@ -11649,6 +11727,12 @@ async function archiveSessions(sessionIds) {
   return done;
 }
 async function setPinned(sessionId, pinned2) {
+  const workspaces = getServices()?.workspaces;
+  const direct = pinned2 ? workspaces?.pinSession : workspaces?.unpinSession;
+  if (workspaces !== void 0 && typeof direct === "function") {
+    await direct.call(workspaces, sessionId);
+    return;
+  }
   const ui = uiWorkspaceService();
   const call = pinned2 ? ui?.pinSession : ui?.unpinSession;
   if (ui === void 0 || typeof call !== "function") {
@@ -11656,20 +11740,9 @@ async function setPinned(sessionId, pinned2) {
   }
   await call.call(ui, sessionId);
 }
-async function deleteSessionsDirect(sessionIds) {
-  let firstFailure;
-  for (const sessionId of sessionIds) {
-    try {
-      await callRpc("session/delete", { sessionId });
-    } catch (error) {
-      firstFailure ??= error.message;
-    }
-  }
-  if (firstFailure !== void 0) throw new Error(firstFailure);
-}
 async function deleteWorkspaceRegistration(workspaceId) {
   try {
-    await callRpc("workspace/delete", { workspaceId });
+    await deleteWorkspaceViaService(workspaceId);
   } catch {
   }
 }
@@ -13300,26 +13373,16 @@ function RenameDialog(props) {
     setBusy(true);
     setError(null);
     try {
-      const connection = connectionService();
-      const rpc = connection?.rpc;
-      if (rpc === void 0) {
-        setError(t("rename.unavailable"));
-        setBusy(false);
-        return;
-      }
-      const endpoint = props.target.kind === "workspace" ? "workspace/rename" : "session/rename";
-      const request = props.target.kind === "workspace" ? { workspaceId: props.target.id, title } : { sessionId: props.target.id, title };
-      const result = await rpc.call("/api", endpoint, { args: { request } });
-      if (result.ok !== true) {
-        console.error("[dsh-talk-map] rename rejected:", result.error);
-        setError(result.error?.message ?? t("rename.failed"));
-        setBusy(false);
-        return;
+      if (props.target.kind === "workspace") {
+        await renameWorkspaceTitle(props.target.id, title);
+      } else {
+        await renameSessionTitle(props.target.id, title);
       }
       props.onDone(title);
     } catch (cause) {
       console.error("[dsh-talk-map] rename failed:", cause);
-      setError(t("rename.failed"));
+      const message = cause instanceof Error ? cause.message : "";
+      setError(message === "" ? t("rename.failed") : message);
       setBusy(false);
     }
   };
@@ -13603,10 +13666,9 @@ ${t("inject.contextNote")}`);
     setBusy(true);
     setError(void 0);
     try {
-      const createSession = async () => callRpc(
-        "session/create",
-        pending.parentWorkspaceId !== void 0 ? { workspaceId: pending.parentWorkspaceId } : {}
-      );
+      const createSession = async () => ({
+        sessionId: await createSessionViaService(pending.parentWorkspaceId !== void 0 ? { workspaceId: pending.parentWorkspaceId } : {})
+      });
       if (mode === "digest") {
         if (text.trim() === "") throw new Error(t("spawn.needText"));
         const created2 = await createSession();
@@ -13644,12 +13706,7 @@ ${t("inject.contextNote")}`);
       if (firstMessage.trim() === "") throw new Error(t("spawn.needFirstMessage"));
       const created = await createSession();
       addCardAndEdge(created.sessionId, "none");
-      await callRpc("session/prompt", {
-        sessionId: created.sessionId,
-        mode: "queue",
-        content: [{ type: "text", text: firstMessage }],
-        clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
-      });
+      await promptSession(created.sessionId, firstMessage);
       jumpIn(created.sessionId);
     } catch (spawnError) {
       setError(String(spawnError));
@@ -14972,7 +15029,7 @@ function RailCardMenu(props) {
     const title = renameValue.trim();
     if (title === "") return;
     run(async () => {
-      await callRpc("session/rename", { sessionId: props.target.sessionId, title });
+      await renameSessionTitle(props.target.sessionId, title);
     });
   };
   const openDigest = () => {
@@ -17381,11 +17438,11 @@ function CanvasInner(props) {
             });
           } catch (error) {
             if (!/HTTP (404|405)|未注册|not found/i.test(String(error.message))) throw error;
-            await deleteSessionsDirect(sessionIds);
+            await archiveSessions(sessionIds);
             await deleteWorkspaceRegistration(groupId);
           }
         } else {
-          await deleteSessionsDirect(sessionIds);
+          await archiveSessions(sessionIds);
           await deleteWorkspaceRegistration(groupId);
         }
       }
@@ -17445,8 +17502,8 @@ function CanvasInner(props) {
             if (services2 === void 0 || parentDir === "") throw new Error("no workspace root available");
             const path = `${parentDir}/${value2}`;
             await talkMapApi.ensureDir(path);
-            const created = await callRpc("workspace/create", { path });
-            importWorkspace(created.workspace.workspaceId, menu.flowX, menu.flowY);
+            const createdId = await createWorkspaceViaService(path);
+            importWorkspace(createdId, menu.flowX, menu.flowY);
             close();
           }
         },

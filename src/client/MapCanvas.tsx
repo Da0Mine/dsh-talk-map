@@ -35,10 +35,11 @@ import { pickFaces, type Obstacle } from './edge-routing.ts'
 import { lastPushFor, stampPush } from './push-log.ts'
 import { DigestDialog } from './DigestDialog.tsx'
 import { claimBatchIntent, closeMapPanel, currentSessionId, getServices, lastOpenedSession, mapUi, openSessionInUi, rememberOpenedSession, uiWorkspaceService } from './map-state.ts'
-import { archiveSessions, deleteSessionsDirect, deleteWorkspaceRegistration, recycleBinReady, setPinned, trashSessions } from './session-actions.ts'
+import { archiveSessions, deleteWorkspaceRegistration, recycleBinReady, setPinned, trashSessions } from './session-actions.ts'
 import { allSessionTitles, setCardTable, setTitleResolver, setTitleTable, withDisplayTitles } from './map-state.ts'
 import { drawerState } from './drawer-state.ts'
-import { callRpc, fetchSearchContext, fetchSessionHits, searchSessions, type ContentHit } from './rpc.ts'
+import { fetchSearchContext, fetchSessionHits, searchSessions, type ContentHit } from './rpc.ts'
+import { createWorkspaceViaService } from './renames.ts'
 import { sessionAlerts } from './session-alerts.ts'
 import { sessionActivity } from './session-activity.ts'
 import { draftWatch, readDraftTexts } from './draft-watch.ts'
@@ -2412,11 +2413,13 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
             await trashSessions(sessionIds, () => { showToast(t('toast.stopping')) })
           } catch (error) {
             if (!/HTTP (404|405)|未注册|not found/i.test(String((error as Error).message))) throw error
-            await deleteSessionsDirect(sessionIds)
+            // 0.3 has no public session/delete; archive is the restorable equivalent the sidebar
+            // itself offers, and the Host refuses nothing here.
+            await archiveSessions(sessionIds)
             await deleteWorkspaceRegistration(groupId)
           }
         } else {
-          await deleteSessionsDirect(sessionIds)
+          await archiveSessions(sessionIds)
           await deleteWorkspaceRegistration(groupId)
         }
       }
@@ -2486,8 +2489,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
             if (services === undefined || parentDir === '') throw new Error('no workspace root available')
             const path = `${parentDir}/${value}`
             await talkMapApi.ensureDir(path)
-            const created = await callRpc<{ workspace: { workspaceId: string } }>('workspace/create', { path })
-            importWorkspace(created.workspace.workspaceId, menu.flowX, menu.flowY)
+            const createdId = await createWorkspaceViaService(path)
+            importWorkspace(createdId, menu.flowX, menu.flowY)
             close()
           },
         },

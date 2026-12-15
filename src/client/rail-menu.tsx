@@ -13,8 +13,8 @@ import { openMapPanel, requestBatch } from './map-state.ts'
 import { copyText } from './clipboard.ts'
 import { t } from './i18n.ts'
 import { MenuIcon, type MenuIconName } from './MenuIcons.tsx'
-import { callRpc } from './rpc.ts'
 import { localPins } from './pins.ts'
+import { renameSessionTitle } from './renames.ts'
 import { archiveSessions, setPinned, trashSessions } from './session-actions.ts'
 import { debugLog } from './debug-log.ts'
 import { ACTIVITY_INSTANCE, sessionActivity } from './session-activity.ts'
@@ -108,7 +108,7 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
     const title = renameValue.trim()
     if (title === '') return
     run(async () => {
-      await callRpc('session/rename', { sessionId: props.target.sessionId, title })
+      await renameSessionTitle(props.target.sessionId, title)
     })
   }
 

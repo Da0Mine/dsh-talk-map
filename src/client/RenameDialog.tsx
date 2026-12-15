@@ -8,12 +8,15 @@
  * client exposes as `api.sessions.rename`.
  */
 import { useEffect, useRef, useState } from 'react'
-import { connectionService, mapUi } from './map-state.ts'
+import { mapUi } from './map-state.ts'
+import { renameSessionTitle, renameWorkspaceTitle } from './renames.ts'
 import { t } from './i18n.ts'
 import styles from './talk-map.module.css'
 
 export interface RenameTarget {
-  sessionId: string
+  /** Which kind of thing the menu asked to rename. */
+  kind: 'session' | 'workspace'
+  id: string
   title: string
 }
 
@@ -61,35 +64,19 @@ export function RenameDialog(props: RenameDialogProps): React.JSX.Element {
     setBusy(true)
     setError(null)
     try {
-      // The real channel: connection.rpc.call('/api', endpoint, { args }), where
-      // the endpoint is the generated one for sessionController.rename
-      // ("Rename one Session after explicitly resuming it"). The legacy
-      // pi.sessions.* shape never existed — an optional chain there silently
-      // did nothing, which is why the title used to stay put.
-      const connection = connectionService()
-      const rpc = connection?.rpc
-      if (rpc === undefined) {
-        setError(t('rename.unavailable'))
-        setBusy(false)
-        return
-      }
-      // The wire payload takes NAMED args: the endpoint declares a single parameter
-      // with "Remote payload must contain exactly one plain-object args field".
-      const endpoint = props.target.kind === 'workspace' ? 'workspace/rename' : 'session/rename'
-      const request = props.target.kind === 'workspace'
-        ? { workspaceId: props.target.id, title }
-        : { sessionId: props.target.id, title }
-      const result = await rpc.call('/api', endpoint, { args: { request } })
-      if (result.ok !== true) {
-        console.error('[dsh-talk-map] rename rejected:', result.error)
-        setError(result.error?.message ?? t('rename.failed'))
-        setBusy(false)
-        return
+      // 0.3: the shipped UI renames through the retained session reference
+      // (sessions.using(…) → binding.session.rename) and workspaces.rename(…) — not the old
+      // connection.rpc channel, which no plugin-facing service carries any more.
+      if (props.target.kind === 'workspace') {
+        await renameWorkspaceTitle(props.target.id, title)
+      } else {
+        await renameSessionTitle(props.target.id, title)
       }
       props.onDone(title)
     } catch (cause) {
       console.error('[dsh-talk-map] rename failed:', cause)
-      setError(t('rename.failed'))
+      const message = cause instanceof Error ? cause.message : ''
+      setError(message === '' ? t('rename.failed') : message)
       setBusy(false)
     }
   }
