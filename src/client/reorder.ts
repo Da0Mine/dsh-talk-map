@@ -316,6 +316,7 @@ export function useReorder(
     // the HTML5 gesture on its first dragover.
     if (drag === null || drag.source !== 'pointer') return
     const onMove = (event: PointerEvent): void => {
+      if (event.buttons === 0) { finish(hoverRef.current); return }
       setOffsetY(event.clientY - drag.startY)
       const target = targetAt(event.clientY)
       if (target >= 0) setHover(target)

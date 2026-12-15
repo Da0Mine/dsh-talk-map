@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b894 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b895 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b894 · Search cards on the map",
+  "global.searchPlaceholder": "b895 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14879,6 +14879,10 @@ function useReorder(ids, apply2, options = {}) {
   (0, import_react12.useEffect)(() => {
     if (drag2 === null || drag2.source !== "pointer") return;
     const onMove = (event) => {
+      if (event.buttons === 0) {
+        finish(hoverRef.current);
+        return;
+      }
       setOffsetY(event.clientY - drag2.startY);
       const target = targetAt(event.clientY);
       if (target >= 0) setHover(target);
@@ -15421,6 +15425,10 @@ function StatusRail(props) {
       return best;
     };
     const onMove = (event) => {
+      if (event.buttons === 0) {
+        onUp();
+        return;
+      }
       const startY = dragRef.current?.startPointerY;
       if (startY !== void 0 && Math.abs(event.clientY - startY) > 4) movedRef.current = true;
       const hover = indexUnder(event.clientY);

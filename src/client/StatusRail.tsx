@@ -360,6 +360,10 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
     }
 
     const onMove = (event: PointerEvent): void => {
+      // The release can happen where our pointerup never arrives (another pointer capture, or the
+      // window lost the event). With no button down the gesture is over: drop it, otherwise the
+      // picked slot stays hidden (the "card vanished, empty slot remains" symptom).
+      if (event.buttons === 0) { onUp(); return }
       const startY = dragRef.current?.startPointerY
       if (startY !== undefined && Math.abs(event.clientY - startY) > 4) movedRef.current = true
       const hover = indexUnder(event.clientY)
