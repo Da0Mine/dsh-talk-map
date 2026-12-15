@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b893 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b894 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b893 · Search cards on the map",
+  "global.searchPlaceholder": "b894 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16530,12 +16530,18 @@ function CanvasInner(props) {
     if (point === void 0) return;
     setCenter(point.x + CARD_W / 2, point.y + CARD_H / 2, { zoom: getZoom(), duration: 320 });
   }, [cardLayout, visibleCards, setCenter, getZoom, setSelectedIds]);
+  const measuredRef = (0, import_react16.useRef)({});
+  const measuredOf = (id2) => {
+    const size = measuredRef.current[id2];
+    return size === void 0 ? {} : { measured: size };
+  };
   const liveNodes = (0, import_react16.useMemo)(() => {
     const wsColors = canvasState.global?.wsColors ?? {};
     const frameNodes = Object.entries(frameRects).map(([groupId, rect]) => {
       const members = membersByGroup.get(groupId) ?? [];
       return {
         id: `frame-${groupId}`,
+        ...measuredOf(`frame-${groupId}`),
         type: "wsFrame",
         position: { x: rect.x, y: rect.y },
         data: {
@@ -16592,6 +16598,7 @@ function CanvasInner(props) {
       };
       return {
         id: cardId,
+        ...measuredOf(cardId),
         type: "sessionCard",
         // The dragged card follows the pointer; every other card sits on its
         // slot (and glides there — the CSS transition owns the animation).
@@ -16622,6 +16629,7 @@ function CanvasInner(props) {
       });
       return {
         id: `stack-${groupId}`,
+        ...measuredOf(`stack-${groupId}`),
         type: "stackCell",
         position: point,
         draggable: false,
@@ -16844,6 +16852,13 @@ function CanvasInner(props) {
     setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, position: { x: base.x, y: base.y } } : node));
   };
   const onNodesChange = (changes) => {
+    for (const change of changes) {
+      if (change.type === "dimensions" && change.dimensions !== void 0) {
+        measuredRef.current[change.id] = { width: change.dimensions.width, height: change.dimensions.height };
+      } else if (change.type === "remove") {
+        delete measuredRef.current[change.id];
+      }
+    }
     const removedCardIds = changes.filter((change) => change.type === "remove").map((change) => change.id).filter((id2) => !id2.startsWith("frame-") && !id2.startsWith("stack-"));
     for (const change of changes) {
       if (change.type === "position" && change.position !== void 0) {

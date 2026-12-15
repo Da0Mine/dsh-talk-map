@@ -1248,12 +1248,26 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     setCenter(point.x + CARD_W / 2, point.y + CARD_H / 2, { zoom: getZoom(), duration: 320 })
   }, [cardLayout, visibleCards, setCenter, getZoom, setSelectedIds])
 
+  /**
+   * React Flow measures every node once (ResizeObserver) and stores the size on the node's
+   * `measured`. We rebuild the node array on every state tick (preview poll, status poll …); without
+   * carrying `measured` over, a node briefly has no size, so `onlyRenderVisibleElements` decides
+   * it is outside the viewport, unmounts it, and it never gets measured again — the board blinked
+   * every few hundred milliseconds. Remember the measurements and put them back on every rebuild.
+   */
+  const measuredRef = useRef<Record<string, { width: number; height: number }>>({})
+  const measuredOf = (id: string): { measured?: { width: number; height: number } } => {
+    const size = measuredRef.current[id]
+    return size === undefined ? {} : { measured: size }
+  }
+
   const liveNodes = useMemo<TalkMapNode[]>(() => {
     const wsColors = canvasState.global?.wsColors ?? {}
     const frameNodes: TalkMapNode[] = Object.entries(frameRects).map(([groupId, rect]) => {
       const members = membersByGroup.get(groupId) ?? []
       return {
         id: `frame-${groupId}`,
+        ...measuredOf(`frame-${groupId}`),
         type: 'wsFrame' as const,
         position: { x: rect.x, y: rect.y },
         data: {
@@ -1318,6 +1332,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         }
         return {
           id: cardId,
+          ...measuredOf(cardId),
           type: 'sessionCard' as const,
           // The dragged card follows the pointer; every other card sits on its
           // slot (and glides there — the CSS transition owns the animation).
@@ -1354,6 +1369,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
       })
       return {
         id: `stack-${groupId}`,
+        ...measuredOf(`stack-${groupId}`),
         type: 'stackCell' as const,
         position: point,
         draggable: false,
@@ -1688,6 +1704,13 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   }
 
   const onNodesChange = (changes: NodeChange<TalkMapNode>[]): void => {
+    for (const change of changes) {
+      if (change.type === 'dimensions' && change.dimensions !== undefined) {
+        measuredRef.current[change.id] = { width: change.dimensions.width, height: change.dimensions.height }
+      } else if (change.type === 'remove') {
+        delete measuredRef.current[change.id]
+      }
+    }
     const removedCardIds = changes
       .filter((change): change is Extract<NodeChange<TalkMapNode>, { type: 'remove' }> => change.type === 'remove')
       .map(change => change.id)
