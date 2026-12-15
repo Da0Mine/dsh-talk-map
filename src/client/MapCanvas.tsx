@@ -2791,10 +2791,10 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
       onClick={() => { if (menu !== null) setMenu(null) }}
     >
       <ReactFlow
-        // Virtualisation removed 2026-12-14: with onlyRenderVisibleElements on (boards over 30
-        // cards), dragging a workspace frame made React Flow re-evaluate visibility every frame and
-        // unmount/remount whole swathes of the board — the map visibly flashed. It never showed a
-        // measurable speed-up when it was introduced either, so render the board plainly.
+        // Restored 2026-12-15: without it a 100+ card board re-rendered EVERY node on every drag
+        // frame, and the user's window went from flickering to flashing black whole-screen. The
+        // earlier flicker is handled by freezing the folded set while a drag is in flight.
+        onlyRenderVisibleElements={Object.keys(visibleCards).length > 30}
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}

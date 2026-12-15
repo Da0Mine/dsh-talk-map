@@ -13,6 +13,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import type { RootSlotStandardProps } from './dsh.ts'
 import { activeLocale, subscribeLocale, t } from './i18n.ts'
 import { fontScale } from './font-scale.ts'
+import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { GlobalSearch } from './GlobalSearch.tsx'
 import { closeMapPanel, hideSidebarForMap, mapUi, openSessionInUi, restoreSidebarAfterMap } from './map-state.ts'
 import { MapCanvas } from './MapCanvas.tsx'
@@ -145,7 +146,7 @@ export function MapOverlay(props: RootSlotStandardProps): React.JSX.Element {
           <CloseIcon />
         </button>
       </div>
-      <MapCanvas {...props} />
+      <ErrorBoundary label="map"><MapCanvas {...props} /></ErrorBoundary>
     </div>
   )
 }

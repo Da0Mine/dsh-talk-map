@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b892 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b893 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b892 · Search cards on the map",
+  "global.searchPlaceholder": "b893 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -1415,7 +1415,7 @@ function withDisplayTitles(state3) {
 }
 
 // src/client/MapOverlay.tsx
-var import_react17 = require("react");
+var import_react18 = require("react");
 
 // src/client/font-scale.ts
 var STORAGE_KEY = "dsh.talk-map.font-step";
@@ -1477,8 +1477,43 @@ var fontScale = {
   }
 };
 
-// src/client/GlobalSearch.tsx
+// src/client/ErrorBoundary.tsx
 var import_react = require("react");
+var import_jsx_runtime = require("react/jsx-runtime");
+var ErrorBoundary = class extends import_react.Component {
+  state = { failed: false, message: "" };
+  static getDerivedStateFromError(error) {
+    const value2 = error;
+    return { failed: true, message: typeof value2?.message === "string" ? value2.message : String(error) };
+  }
+  componentDidCatch(error) {
+    console.error("[dsh-talk-map] render failed:", this.props.label ?? "", error);
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "div",
+      {
+        style: {
+          margin: "4px 2px",
+          padding: "4px 6px",
+          border: "1px solid rgba(255,120,120,0.5)",
+          borderRadius: 6,
+          color: "#ff9b9b",
+          font: "11px/1.4 ui-monospace, monospace",
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
+          maxHeight: 120,
+          overflow: "auto"
+        },
+        children: ("[talk-map] " + (this.props.label ?? "") + " 渲染失败：" + this.state.message).slice(0, 300)
+      }
+    );
+  }
+};
+
+// src/client/GlobalSearch.tsx
+var import_react2 = require("react");
 
 // src/client/snippet-text.ts
 var NOISE_MARKER = /\[(?:tool\/result|assistant\/message|user\/message|system\/message|developer\/message|dsh-[a-z-]+)[^\]]*\]/gi;
@@ -1547,7 +1582,7 @@ if (typeof document !== "undefined") {
 var talk_map_default = { "backButton": "tm_backButton", "backToCurrent": "tm_backToCurrent", "backToCurrentIcon": "tm_backToCurrentIcon", "batchAction": "tm_batchAction", "batchBar": "tm_batchBar", "batchCount": "tm_batchCount", "batchDanger": "tm_batchDanger", "batchSpace": "tm_batchSpace", "canvas": "tm_canvas", "canvasConnecting": "tm_canvasConnecting", "card": "tm_card", "cardBadgeDone": "tm_cardBadgeDone", "cardBadgeWaiting": "tm_cardBadgeWaiting", "cardChip": "tm_cardChip", "cardChipDone": "tm_cardChipDone", "cardChipDraft": "tm_cardChipDraft", "cardChipError": "tm_cardChipError", "cardChipInterrupted": "tm_cardChipInterrupted", "cardChipRunning": "tm_cardChipRunning", "cardChipWaiting": "tm_cardChipWaiting", "cardFooter": "tm_cardFooter", "cardGhost": "tm_cardGhost", "cardHandle": "tm_cardHandle", "cardLampDone": "tm_cardLampDone", "cardLampError": "tm_cardLampError", "cardLampRunning": "tm_cardLampRunning", "cardLampWaiting": "tm_cardLampWaiting", "cardLinkChip": "tm_cardLinkChip", "cardLinks": "tm_cardLinks", "cardNext": "tm_cardNext", "cardNextLabel": "tm_cardNextLabel", "cardNextText": "tm_cardNextText", "cardPin": "tm_cardPin", "cardQuiet": "tm_cardQuiet", "cardRefresh": "tm_cardRefresh", "cardRefreshBusy": "tm_cardRefreshBusy", "cardRemove": "tm_cardRemove", "cardReticle": "tm_cardReticle", "cardSelected": "tm_cardSelected", "cardStale": "tm_cardStale", "cardSummary": "tm_cardSummary", "cardTime": "tm_cardTime", "cardTitle": "tm_cardTitle", "cardTop": "tm_cardTop", "closeButton": "tm_closeButton", "colorSwatch": "tm_colorSwatch", "colorSwatchClear": "tm_colorSwatchClear", "colorToolbar": "tm_colorToolbar", "colorToolbarLabel": "tm_colorToolbarLabel", "dangerActions": "tm_dangerActions", "dangerBackdrop": "tm_dangerBackdrop", "dangerBody": "tm_dangerBody", "dangerCancel": "tm_dangerCancel", "dangerDialog": "tm_dangerDialog", "dangerOk": "tm_dangerOk", "dangerTitle": "tm_dangerTitle", "dialogBackdrop": "tm_dialogBackdrop", "digestActions": "tm_digestActions", "digestDialog": "tm_digestDialog", "digestDialogFrom": "tm_digestDialogFrom", "digestDialogHead": "tm_digestDialogHead", "digestDialogTitle": "tm_digestDialogTitle", "digestEmpty": "tm_digestEmpty", "digestLabel": "tm_digestLabel", "digestText": "tm_digestText", "drawer": "tm_drawer", "drawerAgentChip": "tm_drawerAgentChip", "drawerAgentChipSub": "tm_drawerAgentChipSub", "drawerBackdrop": "tm_drawerBackdrop", "drawerBackdropOut": "tm_drawerBackdropOut", "drawerCard": "tm_drawerCard", "drawerClose": "tm_drawerClose", "drawerCount": "tm_drawerCount", "drawerEmpty": "tm_drawerEmpty", "drawerHead": "tm_drawerHead", "drawerHint": "tm_drawerHint", "drawerHit": "tm_drawerHit", "drawerHitBlock": "tm_drawerHitBlock", "drawerHitHead": "tm_drawerHitHead", "drawerHitLine": "tm_drawerHitLine", "drawerHitMore": "tm_drawerHitMore", "drawerHitTitle": "tm_drawerHitTitle", "drawerHits": "tm_drawerHits", "drawerHitsHead": "tm_drawerHitsHead", "drawerOut": "tm_drawerOut", "drawerRoleChip": "tm_drawerRoleChip", "drawerScroll": "tm_drawerScroll", "drawerScrollSensor": "tm_drawerScrollSensor", "drawerSearch": "tm_drawerSearch", "drawerSearchError": "tm_drawerSearchError", "drawerSearchGo": "tm_drawerSearchGo", "drawerSearchRow": "tm_drawerSearchRow", "drawerSearchState": "tm_drawerSearchState", "drawerSpace": "tm_drawerSpace", "drawerTitle": "tm_drawerTitle", "drawerWires": "tm_drawerWires", "emptyHint": "tm_emptyHint", "fontButton": "tm_fontButton", "fontGlyphLarge": "tm_fontGlyphLarge", "fontGlyphSmall": "tm_fontGlyphSmall", "fontGroup": "tm_fontGroup", "fontReset": "tm_fontReset", "fontSign": "tm_fontSign", "globalSearch": "tm_globalSearch", "globalSearchBackdrop": "tm_globalSearchBackdrop", "globalSearchBody": "tm_globalSearchBody", "globalSearchButton": "tm_globalSearchButton", "globalSearchHead": "tm_globalSearchHead", "globalSearchInput": "tm_globalSearchInput", "globalSearchPanel": "tm_globalSearchPanel", "globalSearchTitle": "tm_globalSearchTitle", "header": "tm_header", "headerSpace": "tm_headerSpace", "hitMark": "tm_hitMark", "langButton": "tm_langButton", "menu": "tm_menu", "menuEmpty": "tm_menuEmpty", "menuError": "tm_menuError", "menuHint": "tm_menuHint", "menuIcon": "tm_menuIcon", "menuItem": "tm_menuItem", "menuItemDanger": "tm_menuItemDanger", "menuPreview": "tm_menuPreview", "menuSearch": "tm_menuSearch", "menuTitle": "tm_menuTitle", "panel": "tm_panel", "peek": "tm_peek", "peekHint": "tm_peekHint", "peekLine": "tm_peekLine", "peekTitle": "tm_peekTitle", "pickBox": "tm_pickBox", "pickBoxChecked": "tm_pickBoxChecked", "queueGrip": "tm_queueGrip", "queueGripBar": "tm_queueGripBar", "railMenuToast": "tm_railMenuToast", "reactFlowNodeEnter": "tm_reactFlowNodeEnter", "remoteMissing": "tm_remoteMissing", "remoteNote": "tm_remoteNote", "remoteOpen": "tm_remoteOpen", "remotePanel": "tm_remotePanel", "renameActions": "tm_renameActions", "renameBackdrop": "tm_renameBackdrop", "renameButton": "tm_renameButton", "renameDialog": "tm_renameDialog", "renameError": "tm_renameError", "renameHeading": "tm_renameHeading", "renameInput": "tm_renameInput", "renamePrimary": "tm_renamePrimary", "runningDot": "tm_runningDot", "searchInlineLoading": "tm_searchInlineLoading", "searchLoading": "tm_searchLoading", "searchLoadingBar": "tm_searchLoadingBar", "searchSkeletonLine": "tm_searchSkeletonLine", "searchSkeletonRow": "tm_searchSkeletonRow", "searchSkeletonTitle": "tm_searchSkeletonTitle", "sidebarQueue": "tm_sidebarQueue", "sidebarQueueCard": "tm_sidebarQueueCard", "sidebarQueueCount": "tm_sidebarQueueCount", "sidebarQueueEmpty": "tm_sidebarQueueEmpty", "sidebarQueueHead": "tm_sidebarQueueHead", "sidebarQueueHeadText": "tm_sidebarQueueHeadText", "sidebarQueueList": "tm_sidebarQueueList", "sidebarQueueMore": "tm_sidebarQueueMore", "sidebarQueueRecentHead": "tm_sidebarQueueRecentHead", "snippetCode": "tm_snippetCode", "snippetLink": "tm_snippetLink", "spawnActions": "tm_spawnActions", "spawnBtnGhost": "tm_spawnBtnGhost", "spawnBtnPrimary": "tm_spawnBtnPrimary", "spawnError": "tm_spawnError", "spawnFrom": "tm_spawnFrom", "spawnHeading": "tm_spawnHeading", "spawnHint": "tm_spawnHint", "spawnModeActive": "tm_spawnModeActive", "spawnModeBtn": "tm_spawnModeBtn", "spawnModes": "tm_spawnModes", "spawnPanel": "tm_spawnPanel", "spawnTextarea": "tm_spawnTextarea", "stackBadge": "tm_stackBadge", "stackBadgeBusy": "tm_stackBadgeBusy", "stackCell": "tm_stackCell", "stackFace": "tm_stackFace", "stackFaceTitle": "tm_stackFaceTitle", "stackSheetBack": "tm_stackSheetBack", "stackSheetMid": "tm_stackSheetMid", "statusRail": "tm_statusRail", "statusRailCard": "tm_statusRailCard", "statusRailCardDragging": "tm_statusRailCardDragging", "statusRailCount": "tm_statusRailCount", "statusRailEmpty": "tm_statusRailEmpty", "statusRailFloating": "tm_statusRailFloating", "statusRailGhost": "tm_statusRailGhost", "statusRailHead": "tm_statusRailHead", "statusRailList": "tm_statusRailList", "statusRailMore": "tm_statusRailMore", "statusRailPanel": "tm_statusRailPanel", "statusRailRecentHead": "tm_statusRailRecentHead", "statusRailSlot": "tm_statusRailSlot", "statusRailSlotFloating": "tm_statusRailSlotFloating", "statusRailTab": "tm_statusRailTab", "statusRailTabCount": "tm_statusRailTabCount", "statusRailTitle": "tm_statusRailTitle", "toast": "tm_toast", "toggleButton": "tm_toggleButton", "toggleButtonActive": "tm_toggleButtonActive", "toggleControls": "tm_toggleControls", "toggleIcon": "tm_toggleIcon", "toggleLabel": "tm_toggleLabel", "toggleRow": "tm_toggleRow", "toggleWrap": "tm_toggleWrap", "toggleWrapWide": "tm_toggleWrapWide", "wsFrame": "tm_wsFrame", "wsFrameBlocked": "tm_wsFrameBlocked", "wsFrameCount": "tm_wsFrameCount", "wsFrameEdge": "tm_wsFrameEdge", "wsFrameHidden": "tm_wsFrameHidden", "wsFrameLabel": "tm_wsFrameLabel", "wsFrameResize": "tm_wsFrameResize", "wsFrameResizeE": "tm_wsFrameResizeE", "wsFrameResizeN": "tm_wsFrameResizeN", "wsFrameResizeNe": "tm_wsFrameResizeNe", "wsFrameResizeNw": "tm_wsFrameResizeNw", "wsFrameResizeS": "tm_wsFrameResizeS", "wsFrameResizeSe": "tm_wsFrameResizeSe", "wsFrameResizeSw": "tm_wsFrameResizeSw", "wsFrameResizeW": "tm_wsFrameResizeW", "wsFrameSelected": "tm_wsFrameSelected", "zoomResetLabel": "tm_zoomResetLabel" };
 
 // src/client/markdown-inline.tsx
-var import_jsx_runtime = require("react/jsx-runtime");
+var import_jsx_runtime2 = require("react/jsx-runtime");
 function stripBlockMarkers(text) {
   return text.replace(/^\s{0,3}#{1,6}\s+/, "").replace(/^\s{0,3}>\s?/, "").replace(/^\s{0,3}(?:[-*+]|\d+[.)])\s+/, "").replace(/^\s{0,3}`{3,}.*$/, "").replace(/\s{2,}$/, "");
 }
@@ -1566,7 +1601,7 @@ function highlight(text, query, keyPrefix) {
     }
     if (at > cursor) parts.push(text.slice(cursor, at));
     parts.push(
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("mark", { className: talk_map_default["hitMark"], children: text.slice(at, at + needle.length) }, `${keyPrefix}-m${index2++}`)
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("mark", { className: talk_map_default["hitMark"], children: text.slice(at, at + needle.length) }, `${keyPrefix}-m${index2++}`)
     );
     cursor = at + needle.length;
   }
@@ -1592,19 +1627,19 @@ function renderMarkdownInline(raw, query) {
     const [whole] = match;
     if (whole.startsWith("`")) {
       const body = whole.slice(1, -1);
-      push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { className: talk_map_default["snippetCode"], children: highlight(body, query, `c${token}`) }, `c${token++}`), body);
+      push(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)("code", { className: talk_map_default["snippetCode"], children: highlight(body, query, `c${token}`) }, `c${token++}`), body);
     } else if (whole.startsWith("**") || whole.startsWith("__")) {
       const body = whole.slice(2, -2);
-      push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: highlight(body, query, `s${token}`) }, `s${token++}`), body);
+      push(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)("strong", { children: highlight(body, query, `s${token}`) }, `s${token++}`), body);
     } else if (whole.startsWith("~~")) {
       const body = whole.slice(2, -2);
-      push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("s", { children: highlight(body, query, `d${token}`) }, `d${token++}`), body);
+      push(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)("s", { children: highlight(body, query, `d${token}`) }, `d${token++}`), body);
     } else if (whole.startsWith("[")) {
       const label = whole.replace(/^\[([^\]]+)\].*$/, "$1");
-      push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: talk_map_default["snippetLink"], children: highlight(label, query, `l${token}`) }, `l${token++}`), label);
+      push(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: talk_map_default["snippetLink"], children: highlight(label, query, `l${token}`) }, `l${token++}`), label);
     } else {
       const body = whole.slice(1, -1);
-      push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: highlight(body, query, `e${token}`) }, `e${token++}`), body);
+      push(/* @__PURE__ */ (0, import_jsx_runtime2.jsx)("em", { children: highlight(body, query, `e${token}`) }, `e${token++}`), body);
     }
     cursor = at + whole.length;
   }
@@ -1616,12 +1651,12 @@ function renderMarkdownInline(raw, query) {
 }
 
 // src/client/SearchResults.tsx
-var import_jsx_runtime2 = require("react/jsx-runtime");
+var import_jsx_runtime3 = require("react/jsx-runtime");
 function SearchResults(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: talk_map_default["drawerHits"], "data-talkmap-local-results": "", children: [
-    props.hits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: talk_map_default["drawerEmpty"], children: props.empty }) : null,
-    props.hits.map((hit) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: talk_map_default["drawerHit"], "data-talkmap-search-hit": hit.sessionId, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: talk_map_default["drawerHitHead"], children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: talk_map_default["drawerHits"], "data-talkmap-local-results": "", children: [
+    props.hits.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: talk_map_default["drawerEmpty"], children: props.empty }) : null,
+    props.hits.map((hit) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: talk_map_default["drawerHit"], "data-talkmap-search-hit": hit.sessionId, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: talk_map_default["drawerHitHead"], children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "button",
         {
           type: "button",
@@ -1635,7 +1670,7 @@ function SearchResults(props) {
       hit.blocks.map((block, index2) => {
         const needle = props.query.trim().toLowerCase();
         const line = block.find((entry) => entry.toLowerCase().includes(needle)) ?? block[0] ?? "";
-        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "button",
           {
             type: "button",
@@ -1687,16 +1722,16 @@ function clearSearch(scope) {
 }
 
 // src/client/GlobalSearch.tsx
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_jsx_runtime4 = require("react/jsx-runtime");
 var GLOBAL_SCOPE = "global";
 function GlobalSearch(props) {
   const remembered = loadSearch(GLOBAL_SCOPE);
-  const [query, setQuery] = (0, import_react.useState)(remembered?.query ?? "");
-  const [submitted, setSubmitted] = (0, import_react.useState)("");
-  const [hits, setHits] = (0, import_react.useState)(remembered?.hits ?? []);
-  const [searching, setSearching] = (0, import_react.useState)(false);
-  const [error, setError] = (0, import_react.useState)(null);
-  (0, import_react.useEffect)(() => {
+  const [query, setQuery] = (0, import_react2.useState)(remembered?.query ?? "");
+  const [submitted, setSubmitted] = (0, import_react2.useState)("");
+  const [hits, setHits] = (0, import_react2.useState)(remembered?.hits ?? []);
+  const [searching, setSearching] = (0, import_react2.useState)(false);
+  const [error, setError] = (0, import_react2.useState)(null);
+  (0, import_react2.useEffect)(() => {
     if (submitted === "") return;
     const release = mapUi.claimEscape("global-search");
     const onKeyDown = (event) => {
@@ -1742,8 +1777,8 @@ function GlobalSearch(props) {
     setHits(views);
     saveSearch(GLOBAL_SCOPE, { query: value2.trim(), hits: views });
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: talk_map_default["globalSearch"], children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: talk_map_default["globalSearch"], children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "input",
       {
         className: talk_map_default["globalSearchInput"],
@@ -1761,7 +1796,7 @@ function GlobalSearch(props) {
         }
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "button",
       {
         type: "button",
@@ -1775,23 +1810,23 @@ function GlobalSearch(props) {
         children: t("global.searchRun")
       }
     ),
-    submitted !== "" || hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    submitted !== "" || hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
       "div",
       {
         className: talk_map_default["globalSearchBackdrop"],
         onMouseDown: (event) => {
           if (event.target === event.currentTarget) dismiss();
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: talk_map_default["globalSearchPanel"], role: "dialog", "aria-label": t("global.searchTitle"), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: talk_map_default["globalSearchHead"], children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: talk_map_default["globalSearchTitle"], children: [
+        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: talk_map_default["globalSearchPanel"], role: "dialog", "aria-label": t("global.searchTitle"), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: talk_map_default["globalSearchHead"], children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: talk_map_default["globalSearchTitle"], children: [
               t("global.searchTitle"),
               "「",
               submitted,
               "」"
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: talk_map_default["drawerSpace"] }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: talk_map_default["drawerSpace"] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "button",
               {
                 type: "button",
@@ -1803,7 +1838,7 @@ function GlobalSearch(props) {
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: talk_map_default["globalSearchBody"], children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: talk_map_default["globalSearchBody"], children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             SearchResults,
             {
               query: submitted === "" ? query : submitted,
@@ -2051,11 +2086,11 @@ var readArchive = {
 };
 
 // src/client/MapCanvas.tsx
-var import_react15 = require("react");
+var import_react16 = require("react");
 
 // node_modules/.pnpm/@xyflow+react@12.12.1_@type_abdc265b2efc92c7484aab978dac0c93/node_modules/@xyflow/react/dist/esm/index.js
-var import_jsx_runtime4 = require("react/jsx-runtime");
-var import_react3 = require("react");
+var import_jsx_runtime5 = require("react/jsx-runtime");
+var import_react4 = require("react");
 
 // node_modules/.pnpm/classcat@5.0.5/node_modules/classcat/index.js
 function cc(names) {
@@ -7864,7 +7899,7 @@ function XYResizer({ domNode, nodeId, getStoreItems, onChange, onEnd }) {
 }
 
 // node_modules/.pnpm/zustand@4.5.7_@types+react@18.3.32_react@18.3.1/node_modules/zustand/esm/traditional.mjs
-var import_react2 = __toESM(require("react"), 1);
+var import_react3 = __toESM(require("react"), 1);
 var import_with_selector = __toESM(require_with_selector(), 1);
 
 // node_modules/.pnpm/zustand@4.5.7_@types+react@18.3.32_react@18.3.1/node_modules/zustand/esm/vanilla.mjs
@@ -7901,7 +7936,7 @@ var createStoreImpl = (createState) => {
 var createStore = (createState) => createState ? createStoreImpl(createState) : createStoreImpl;
 
 // node_modules/.pnpm/zustand@4.5.7_@types+react@18.3.32_react@18.3.1/node_modules/zustand/esm/traditional.mjs
-var { useDebugValue } = import_react2.default;
+var { useDebugValue } = import_react3.default;
 var { useSyncExternalStoreWithSelector } = import_with_selector.default;
 var identity3 = (arg) => arg;
 function useStoreWithEqualityFn(api, selector2 = identity3, equalityFn) {
@@ -7963,22 +7998,22 @@ function shallow$1(objA, objB) {
 
 // node_modules/.pnpm/@xyflow+react@12.12.1_@type_abdc265b2efc92c7484aab978dac0c93/node_modules/@xyflow/react/dist/esm/index.js
 var import_react_dom = require("react-dom");
-var StoreContext = (0, import_react3.createContext)(null);
+var StoreContext = (0, import_react4.createContext)(null);
 var Provider$1 = StoreContext.Provider;
 var zustandErrorMessage = errorMessages["error001"]("react");
 function useStore(selector2, equalityFn) {
-  const store = (0, import_react3.useContext)(StoreContext);
+  const store = (0, import_react4.useContext)(StoreContext);
   if (store === null) {
     throw new Error(zustandErrorMessage);
   }
   return useStoreWithEqualityFn(store, selector2, equalityFn);
 }
 function useStoreApi() {
-  const store = (0, import_react3.useContext)(StoreContext);
+  const store = (0, import_react4.useContext)(StoreContext);
   if (store === null) {
     throw new Error(zustandErrorMessage);
   }
-  return (0, import_react3.useMemo)(() => ({
+  return (0, import_react4.useMemo)(() => ({
     getState: store.getState,
     setState: store.setState,
     subscribe: store.subscribe
@@ -8003,20 +8038,20 @@ var ariaLiveSelector = (s) => s.ariaLiveMessage;
 var ariaLabelConfigSelector = (s) => s.ariaLabelConfig;
 function AriaLiveMessage({ rfId }) {
   const ariaLiveMessage = useStore(ariaLiveSelector);
-  return (0, import_jsx_runtime4.jsx)("div", { id: `${ARIA_LIVE_MESSAGE}-${rfId}`, "aria-live": "assertive", "aria-atomic": "true", style: ariaLiveStyle, children: ariaLiveMessage });
+  return (0, import_jsx_runtime5.jsx)("div", { id: `${ARIA_LIVE_MESSAGE}-${rfId}`, "aria-live": "assertive", "aria-atomic": "true", style: ariaLiveStyle, children: ariaLiveMessage });
 }
 function A11yDescriptions({ rfId, disableKeyboardA11y }) {
   const ariaLabelConfig = useStore(ariaLabelConfigSelector);
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(0, import_jsx_runtime4.jsx)("div", { id: `${ARIA_NODE_DESC_KEY}-${rfId}`, style, children: disableKeyboardA11y ? ariaLabelConfig["node.a11yDescription.default"] : ariaLabelConfig["node.a11yDescription.keyboardDisabled"] }), (0, import_jsx_runtime4.jsx)("div", { id: `${ARIA_EDGE_DESC_KEY}-${rfId}`, style, children: ariaLabelConfig["edge.a11yDescription.default"] }), !disableKeyboardA11y && (0, import_jsx_runtime4.jsx)(AriaLiveMessage, { rfId })] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(0, import_jsx_runtime5.jsx)("div", { id: `${ARIA_NODE_DESC_KEY}-${rfId}`, style, children: disableKeyboardA11y ? ariaLabelConfig["node.a11yDescription.default"] : ariaLabelConfig["node.a11yDescription.keyboardDisabled"] }), (0, import_jsx_runtime5.jsx)("div", { id: `${ARIA_EDGE_DESC_KEY}-${rfId}`, style, children: ariaLabelConfig["edge.a11yDescription.default"] }), !disableKeyboardA11y && (0, import_jsx_runtime5.jsx)(AriaLiveMessage, { rfId })] });
 }
-var Panel = (0, import_react3.forwardRef)(({ position = "top-left", children: children2, className, style: style2, ...rest }, ref) => {
+var Panel = (0, import_react4.forwardRef)(({ position = "top-left", children: children2, className, style: style2, ...rest }, ref) => {
   const positionClasses = `${position}`.split("-");
-  return (0, import_jsx_runtime4.jsx)("div", { className: cc(["react-flow__panel", className, ...positionClasses]), style: style2, ref, ...rest, children: children2 });
+  return (0, import_jsx_runtime5.jsx)("div", { className: cc(["react-flow__panel", className, ...positionClasses]), style: style2, ref, ...rest, children: children2 });
 });
 Panel.displayName = "Panel";
 var link = `https://reactflow.dev${true ? "?utm_source=attribution" : "/attribution"}`;
 function Attribution({ proOptions, position = "bottom-right" }) {
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (true) {
       return;
     }
@@ -8025,7 +8060,7 @@ function Attribution({ proOptions, position = "bottom-right" }) {
   if (proOptions?.hideAttribution) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)(Panel, { position, className: "react-flow__attribution", "data-message": `Please only hide this attribution when you are subscribed to React Flow Pro: ${link}`, children: (0, import_jsx_runtime4.jsx)("a", { href: link, target: "_blank", rel: "noopener noreferrer", "aria-label": "React Flow attribution", children: "React Flow" }) });
+  return (0, import_jsx_runtime5.jsx)(Panel, { position, className: "react-flow__attribution", "data-message": `Please only hide this attribution when you are subscribed to React Flow Pro: ${link}`, children: (0, import_jsx_runtime5.jsx)("a", { href: link, target: "_blank", rel: "noopener noreferrer", "aria-label": "React Flow attribution", children: "React Flow" }) });
 }
 var selector$l = (s) => {
   const selectedNodes = [];
@@ -8049,7 +8084,7 @@ function areEqual$1(a, b) {
 function SelectionListenerInner({ onSelectionChange }) {
   const store = useStoreApi();
   const { selectedNodes, selectedEdges } = useStore(selector$l, areEqual$1);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const params = { nodes: selectedNodes, edges: selectedEdges };
     onSelectionChange?.(params);
     store.getState().onSelectionChangeHandlers.forEach((fn) => fn(params));
@@ -8060,7 +8095,7 @@ var changeSelector = (s) => !!s.onSelectionChangeHandlers;
 function SelectionListener({ onSelectionChange }) {
   const storeHasSelectionChangeHandlers = useStore(changeSelector);
   if (onSelectionChange || storeHasSelectionChangeHandlers) {
-    return (0, import_jsx_runtime4.jsx)(SelectionListenerInner, { onSelectionChange });
+    return (0, import_jsx_runtime5.jsx)(SelectionListenerInner, { onSelectionChange });
   }
   return null;
 }
@@ -8154,15 +8189,15 @@ var initPrevValues2 = {
 function StoreUpdater(props) {
   const { setNodes, setEdges, setMinZoom, setMaxZoom, setTranslateExtent, setNodeExtent, reset, setDefaultNodesAndEdges } = useStore(selector$k, shallow$1);
   const store = useStoreApi();
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     setDefaultNodesAndEdges(props.defaultNodes, props.defaultEdges);
     return () => {
       previousFields.current = initPrevValues2;
       reset();
     };
   }, []);
-  const previousFields = (0, import_react3.useRef)(initPrevValues2);
-  (0, import_react3.useEffect)(
+  const previousFields = (0, import_react4.useRef)(initPrevValues2);
+  (0, import_react4.useEffect)(
     () => {
       for (const fieldName of fieldsToTrack) {
         const fieldValue = props[fieldName];
@@ -8206,8 +8241,8 @@ function getMediaQuery() {
   return window.matchMedia("(prefers-color-scheme: dark)");
 }
 function useColorModeClass(colorMode) {
-  const [colorModeClass, setColorModeClass] = (0, import_react3.useState)(colorMode === "system" ? null : colorMode);
-  (0, import_react3.useEffect)(() => {
+  const [colorModeClass, setColorModeClass] = (0, import_react4.useState)(colorMode === "system" ? null : colorMode);
+  (0, import_react4.useEffect)(() => {
     if (colorMode !== "system") {
       setColorModeClass(colorMode);
       return;
@@ -8224,10 +8259,10 @@ function useColorModeClass(colorMode) {
 }
 var defaultDoc = typeof document !== "undefined" ? document : null;
 function useKeyPress(keyCode = null, options = { target: defaultDoc, actInsideInputWithModifier: true }) {
-  const [keyPressed, setKeyPressed] = (0, import_react3.useState)(false);
-  const modifierPressed = (0, import_react3.useRef)(false);
-  const pressedKeys = (0, import_react3.useRef)(/* @__PURE__ */ new Set([]));
-  const [keyCodes, keysToWatch] = (0, import_react3.useMemo)(() => {
+  const [keyPressed, setKeyPressed] = (0, import_react4.useState)(false);
+  const modifierPressed = (0, import_react4.useRef)(false);
+  const pressedKeys = (0, import_react4.useRef)(/* @__PURE__ */ new Set([]));
+  const [keyCodes, keysToWatch] = (0, import_react4.useMemo)(() => {
     if (keyCode !== null) {
       const keyCodeArr = Array.isArray(keyCode) ? keyCode : [keyCode];
       const keys = keyCodeArr.filter((kc) => typeof kc === "string").map((kc) => kc.replace(/\+/g, "\n").replace("\n\n", "\n+").split("\n"));
@@ -8236,7 +8271,7 @@ function useKeyPress(keyCode = null, options = { target: defaultDoc, actInsideIn
     }
     return [[], []];
   }, [keyCode]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const target = options?.target ?? defaultDoc;
     const actInsideInputWithModifier = options?.actInsideInputWithModifier ?? true;
     if (keyCode !== null) {
@@ -8296,7 +8331,7 @@ function useKeyOrCode(eventCode, keysToWatch) {
 }
 var useViewportHelper = () => {
   const store = useStoreApi();
-  return (0, import_react3.useMemo)(() => {
+  return (0, import_react4.useMemo)(() => {
     return {
       zoomIn: async (options) => {
         const { panZoom } = store.getState();
@@ -8517,12 +8552,12 @@ function addEdge2(edgeParams, edges, options = {}) {
 var isNode = (element) => isNodeBase(element);
 var isEdge = (element) => isEdgeBase(element);
 function fixedForwardRef(render) {
-  return (0, import_react3.forwardRef)(render);
+  return (0, import_react4.forwardRef)(render);
 }
-var useIsomorphicLayoutEffect = typeof window !== "undefined" ? import_react3.useLayoutEffect : import_react3.useEffect;
+var useIsomorphicLayoutEffect = typeof window !== "undefined" ? import_react4.useLayoutEffect : import_react4.useEffect;
 function useQueue(runQueue) {
-  const [serial, setSerial] = (0, import_react3.useState)(BigInt(0));
-  const [queue] = (0, import_react3.useState)(() => createQueue(() => setSerial((n) => n + BigInt(1))));
+  const [serial, setSerial] = (0, import_react4.useState)(BigInt(0));
+  const [queue] = (0, import_react4.useState)(() => createQueue(() => setSerial((n) => n + BigInt(1))));
   useIsomorphicLayoutEffect(() => {
     const queueItems = queue.get();
     if (queueItems.length) {
@@ -8545,10 +8580,10 @@ function createQueue(cb) {
     }
   };
 }
-var BatchContext = (0, import_react3.createContext)(null);
+var BatchContext = (0, import_react4.createContext)(null);
 function BatchProvider({ children: children2 }) {
   const store = useStoreApi();
-  const nodeQueueHandler = (0, import_react3.useCallback)((queueItems) => {
+  const nodeQueueHandler = (0, import_react4.useCallback)((queueItems) => {
     const { nodes = [], setNodes, hasDefaultNodes, onNodesChange, nodeLookup, fitViewQueued, onNodesChangeMiddlewareMap } = store.getState();
     let next = nodes;
     for (const payload of queueItems) {
@@ -8576,7 +8611,7 @@ function BatchProvider({ children: children2 }) {
     }
   }, []);
   const nodeQueue = useQueue(nodeQueueHandler);
-  const edgeQueueHandler = (0, import_react3.useCallback)((queueItems) => {
+  const edgeQueueHandler = (0, import_react4.useCallback)((queueItems) => {
     const { edges = [], setEdges, hasDefaultEdges, onEdgesChange, edgeLookup } = store.getState();
     let next = edges;
     for (const payload of queueItems) {
@@ -8592,11 +8627,11 @@ function BatchProvider({ children: children2 }) {
     }
   }, []);
   const edgeQueue = useQueue(edgeQueueHandler);
-  const value2 = (0, import_react3.useMemo)(() => ({ nodeQueue, edgeQueue }), []);
-  return (0, import_jsx_runtime4.jsx)(BatchContext.Provider, { value: value2, children: children2 });
+  const value2 = (0, import_react4.useMemo)(() => ({ nodeQueue, edgeQueue }), []);
+  return (0, import_jsx_runtime5.jsx)(BatchContext.Provider, { value: value2, children: children2 });
 }
 function useBatchContext() {
-  const batchContext = (0, import_react3.useContext)(BatchContext);
+  const batchContext = (0, import_react4.useContext)(BatchContext);
   if (!batchContext) {
     throw new Error("useBatchContext must be used within a BatchProvider");
   }
@@ -8608,7 +8643,7 @@ function useReactFlow() {
   const store = useStoreApi();
   const batchContext = useBatchContext();
   const viewportInitialized = useStore(selector$j);
-  const generalHelper = (0, import_react3.useMemo)(() => {
+  const generalHelper = (0, import_react4.useMemo)(() => {
     const getInternalNode = (id2) => store.getState().nodeLookup.get(id2);
     const setNodes = (payload) => {
       batchContext.nodeQueue.push(payload);
@@ -8766,7 +8801,7 @@ function useReactFlow() {
       }
     };
   }, []);
-  return (0, import_react3.useMemo)(() => {
+  return (0, import_react4.useMemo)(() => {
     return {
       ...generalHelper,
       ...viewportHelper,
@@ -8781,20 +8816,20 @@ function useGlobalKeyHandler({ deleteKeyCode, multiSelectionKeyCode }) {
   const { deleteElements } = useReactFlow();
   const deleteKeyPressed = useKeyPress(deleteKeyCode, { actInsideInputWithModifier: false });
   const multiSelectionKeyPressed = useKeyPress(multiSelectionKeyCode, { target: win$1 });
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (deleteKeyPressed) {
       const { edges, nodes } = store.getState();
       deleteElements({ nodes: nodes.filter(selected), edges: edges.filter(selected) });
       store.setState({ nodesSelectionActive: false });
     }
   }, [deleteKeyPressed]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     store.setState({ multiSelectionActive: multiSelectionKeyPressed });
   }, [multiSelectionKeyPressed]);
 }
 function useResizeHandler(domNode) {
   const store = useStoreApi();
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const updateDimensions = () => {
       if (!domNode.current || !(domNode.current.checkVisibility?.() ?? true)) {
         return false;
@@ -8831,18 +8866,18 @@ var selector$i = (s) => ({
 });
 function ZoomPane({ onPaneContextMenu, zoomOnScroll = true, zoomOnPinch = true, panOnScroll = false, panActivationKeyPressed, panOnScrollSpeed = 0.5, panOnScrollMode = PanOnScrollMode.Free, zoomOnDoubleClick = true, panOnDrag = true, defaultViewport: defaultViewport2, translateExtent, minZoom, maxZoom, zoomActivationKeyCode, preventScrolling = true, children: children2, noWheelClassName, noPanClassName, onViewportChange, isControlledViewport, paneClickDistance, selectionOnDrag }) {
   const store = useStoreApi();
-  const zoomPane = (0, import_react3.useRef)(null);
+  const zoomPane = (0, import_react4.useRef)(null);
   const { userSelectionActive, lib, connectionInProgress } = useStore(selector$i, shallow$1);
   const zoomActivationKeyPressed = useKeyPress(zoomActivationKeyCode);
-  const panZoom = (0, import_react3.useRef)();
+  const panZoom = (0, import_react4.useRef)();
   useResizeHandler(zoomPane);
-  const onTransformChange = (0, import_react3.useCallback)((transform2) => {
+  const onTransformChange = (0, import_react4.useCallback)((transform2) => {
     onViewportChange?.({ x: transform2[0], y: transform2[1], zoom: transform2[2] });
     if (!isControlledViewport) {
       store.setState({ transform: transform2 });
     }
   }, [onViewportChange, isControlledViewport]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (zoomPane.current) {
       panZoom.current = XYPanZoom({
         domNode: zoomPane.current,
@@ -8878,7 +8913,7 @@ function ZoomPane({ onPaneContextMenu, zoomOnScroll = true, zoomOnPinch = true, 
       };
     }
   }, []);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     panZoom.current?.update({
       onPaneContextMenu,
       zoomOnScroll,
@@ -8921,7 +8956,7 @@ function ZoomPane({ onPaneContextMenu, zoomOnScroll = true, zoomOnPinch = true, 
     selectionOnDrag,
     paneClickDistance
   ]);
-  return (0, import_jsx_runtime4.jsx)("div", { className: "react-flow__renderer", ref: zoomPane, style: containerStyle, children: children2 });
+  return (0, import_jsx_runtime5.jsx)("div", { className: "react-flow__renderer", ref: zoomPane, style: containerStyle, children: children2 });
 }
 var selector$h = (s) => ({
   userSelectionActive: s.userSelectionActive,
@@ -8933,7 +8968,7 @@ function UserSelection() {
   if (!isActive) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)("div", { className: "react-flow__selection react-flow__container", style: {
+  return (0, import_jsx_runtime5.jsx)("div", { className: "react-flow__selection react-flow__container", style: {
     width: userSelectionRect.width,
     height: userSelectionRect.height,
     transform: `translate(${userSelectionRect.x}px, ${userSelectionRect.y}px)`
@@ -8955,18 +8990,18 @@ var selector$g = (s) => ({
   autoPanSpeed: s.autoPanSpeed
 });
 function Pane({ isSelecting, selectionKeyPressed, selectionMode = SelectionMode.Full, panOnDrag, autoPanOnSelection, paneClickDistance, selectionOnDrag, onSelectionStart, onSelectionEnd, onPaneClick, onPaneContextMenu, onPaneScroll, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, children: children2 }) {
-  const autoPanId = (0, import_react3.useRef)(0);
+  const autoPanId = (0, import_react4.useRef)(0);
   const store = useStoreApi();
   const { userSelectionActive, elementsSelectable, dragging, panBy: panBy2, autoPanSpeed } = useStore(selector$g, shallow$1);
   const isSelectionEnabled = elementsSelectable && (isSelecting || userSelectionActive);
-  const container = (0, import_react3.useRef)(null);
-  const containerBounds = (0, import_react3.useRef)();
-  const selectedNodeIds = (0, import_react3.useRef)(/* @__PURE__ */ new Set());
-  const selectedEdgeIds = (0, import_react3.useRef)(/* @__PURE__ */ new Set());
-  const connectionEndedOnPane = (0, import_react3.useRef)(false);
-  const selectionInProgress = (0, import_react3.useRef)(false);
-  const position = (0, import_react3.useRef)({ x: 0, y: 0 });
-  const autoPanStarted = (0, import_react3.useRef)(false);
+  const container = (0, import_react4.useRef)(null);
+  const containerBounds = (0, import_react4.useRef)();
+  const selectedNodeIds = (0, import_react4.useRef)(/* @__PURE__ */ new Set());
+  const selectedEdgeIds = (0, import_react4.useRef)(/* @__PURE__ */ new Set());
+  const connectionEndedOnPane = (0, import_react4.useRef)(false);
+  const selectionInProgress = (0, import_react4.useRef)(false);
+  const position = (0, import_react4.useRef)({ x: 0, y: 0 });
+  const autoPanStarted = (0, import_react4.useRef)(false);
   const onClick = (event) => {
     if (selectionInProgress.current || connectionEndedOnPane.current || store.getState().connection.inProgress) {
       selectionInProgress.current = false;
@@ -9098,7 +9133,7 @@ function Pane({ isSelecting, selectionKeyPressed, selectionMode = SelectionMode.
     autoPanId.current = 0;
     autoPanStarted.current = false;
   };
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     return () => cleanupAutoPan();
   }, []);
   const onPointerMove = (event) => {
@@ -9156,7 +9191,7 @@ function Pane({ isSelecting, selectionKeyPressed, selectionMode = SelectionMode.
     cleanupAutoPan();
   };
   const draggable = panOnDrag === true || Array.isArray(panOnDrag) && panOnDrag.includes(0);
-  return (0, import_jsx_runtime4.jsxs)("div", { className: cc(["react-flow__pane", { draggable, dragging, selection: isSelecting }]), onClick: isSelectionEnabled ? void 0 : wrapHandler(onClick, container), onContextMenu: wrapHandler(onContextMenu, container), onWheel: wrapHandler(onWheel, container), onPointerEnter: isSelectionEnabled ? void 0 : onPaneMouseEnter, onPointerMove: isSelectionEnabled ? onPointerMove : onPaneMouseMove, onPointerUp, onPointerCancel: isSelectionEnabled ? onPointerCancel : void 0, onPointerDownCapture: isSelectionEnabled ? onPointerDownCapture : void 0, onClickCapture: isSelectionEnabled ? onClickCapture : void 0, onPointerLeave: onPaneMouseLeave, ref: container, style: containerStyle, children: [children2, (0, import_jsx_runtime4.jsx)(UserSelection, {})] });
+  return (0, import_jsx_runtime5.jsxs)("div", { className: cc(["react-flow__pane", { draggable, dragging, selection: isSelecting }]), onClick: isSelectionEnabled ? void 0 : wrapHandler(onClick, container), onContextMenu: wrapHandler(onContextMenu, container), onWheel: wrapHandler(onWheel, container), onPointerEnter: isSelectionEnabled ? void 0 : onPaneMouseEnter, onPointerMove: isSelectionEnabled ? onPointerMove : onPaneMouseMove, onPointerUp, onPointerCancel: isSelectionEnabled ? onPointerCancel : void 0, onPointerDownCapture: isSelectionEnabled ? onPointerDownCapture : void 0, onClickCapture: isSelectionEnabled ? onClickCapture : void 0, onPointerLeave: onPaneMouseLeave, ref: container, style: containerStyle, children: [children2, (0, import_jsx_runtime5.jsx)(UserSelection, {})] });
 }
 function handleNodeClick({ id: id2, store, unselect = false, nodeRef }) {
   const { addSelectedNodes, unselectNodesAndEdges, multiSelectionActive, nodeLookup, onError } = store.getState();
@@ -9175,9 +9210,9 @@ function handleNodeClick({ id: id2, store, unselect = false, nodeRef }) {
 }
 function useDrag({ nodeRef, disabled = false, noDragClassName, handleSelector, nodeId, isSelectable, nodeClickDistance }) {
   const store = useStoreApi();
-  const [dragging, setDragging] = (0, import_react3.useState)(false);
-  const xyDrag = (0, import_react3.useRef)();
-  (0, import_react3.useEffect)(() => {
+  const [dragging, setDragging] = (0, import_react4.useState)(false);
+  const xyDrag = (0, import_react4.useRef)();
+  (0, import_react4.useEffect)(() => {
     if (disabled) {
       return;
     }
@@ -9202,7 +9237,7 @@ function useDrag({ nodeRef, disabled = false, noDragClassName, handleSelector, n
       xyDrag.current = void 0;
     };
   }, [disabled, store, nodeRef]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (disabled || !nodeRef.current || !xyDrag.current) {
       return;
     }
@@ -9220,7 +9255,7 @@ function useDrag({ nodeRef, disabled = false, noDragClassName, handleSelector, n
 var selectedAndDraggable = (nodesDraggable) => (n) => n.selected && (n.draggable || nodesDraggable && typeof n.draggable === "undefined");
 function useMoveSelectedNodes() {
   const store = useStoreApi();
-  const moveSelectedNodes = (0, import_react3.useCallback)((params) => {
+  const moveSelectedNodes = (0, import_react4.useCallback)((params) => {
     const { nodeExtent, snapToGrid, snapGrid, nodesDraggable, onError, updateNodePositions, nodeLookup, nodeOrigin } = store.getState();
     const nodeUpdates = /* @__PURE__ */ new Map();
     const isSelected = selectedAndDraggable(nodesDraggable);
@@ -9255,11 +9290,11 @@ function useMoveSelectedNodes() {
   }, []);
   return moveSelectedNodes;
 }
-var NodeIdContext = (0, import_react3.createContext)(null);
+var NodeIdContext = (0, import_react4.createContext)(null);
 var Provider = NodeIdContext.Provider;
 NodeIdContext.Consumer;
 var useNodeId = () => {
-  const nodeId = (0, import_react3.useContext)(NodeIdContext);
+  const nodeId = (0, import_react4.useContext)(NodeIdContext);
   return nodeId;
 };
 var selector$f = (s) => ({
@@ -9267,13 +9302,13 @@ var selector$f = (s) => ({
   noPanClassName: s.noPanClassName,
   rfId: s.rfId
 });
-var HandleConfigContext = (0, import_react3.createContext)(null);
+var HandleConfigContext = (0, import_react4.createContext)(null);
 function HandleConfigProvider({ children: children2 }) {
   const config = useStore(selector$f, shallow$1);
-  return (0, import_jsx_runtime4.jsx)(HandleConfigContext.Provider, { value: config, children: children2 });
+  return (0, import_jsx_runtime5.jsx)(HandleConfigContext.Provider, { value: config, children: children2 });
 }
 function useHandleConfig() {
-  const config = (0, import_react3.useContext)(HandleConfigContext);
+  const config = (0, import_react4.useContext)(HandleConfigContext);
   if (!config) {
     throw new Error("useHandleConfig must be used within a HandleConfigProvider");
   }
@@ -9403,7 +9438,7 @@ function HandleComponent({ type = "source", position = Position.Top, isValidConn
     onClickConnectEnd?.(event, connectionClone);
     store.setState({ connectionClickStartHandle: null });
   };
-  return (0, import_jsx_runtime4.jsx)("div", { "data-handleid": handleId, "data-nodeid": nodeId, "data-handlepos": position, "data-id": `${rfId}-${nodeId}-${handleId}-${type}`, className: cc([
+  return (0, import_jsx_runtime5.jsx)("div", { "data-handleid": handleId, "data-nodeid": nodeId, "data-handlepos": position, "data-id": `${rfId}-${nodeId}-${handleId}-${type}`, className: cc([
     "react-flow__handle",
     `react-flow__handle-${position}`,
     "nodrag",
@@ -9427,18 +9462,18 @@ function HandleComponent({ type = "source", position = Position.Top, isValidConn
     }
   ]), onMouseDown: onPointerDown2, onTouchStart: onPointerDown2, onClick: connectOnClick ? onClick : void 0, ref, ...rest, children: children2 });
 }
-var Handle = (0, import_react3.memo)(fixedForwardRef(HandleComponent));
+var Handle = (0, import_react4.memo)(fixedForwardRef(HandleComponent));
 function InputNode({ data, isConnectable, sourcePosition = Position.Bottom }) {
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [data?.label, (0, import_jsx_runtime4.jsx)(Handle, { type: "source", position: sourcePosition, isConnectable })] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [data?.label, (0, import_jsx_runtime5.jsx)(Handle, { type: "source", position: sourcePosition, isConnectable })] });
 }
 function DefaultNode({ data, isConnectable, targetPosition = Position.Top, sourcePosition = Position.Bottom }) {
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(0, import_jsx_runtime4.jsx)(Handle, { type: "target", position: targetPosition, isConnectable }), data?.label, (0, import_jsx_runtime4.jsx)(Handle, { type: "source", position: sourcePosition, isConnectable })] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(0, import_jsx_runtime5.jsx)(Handle, { type: "target", position: targetPosition, isConnectable }), data?.label, (0, import_jsx_runtime5.jsx)(Handle, { type: "source", position: sourcePosition, isConnectable })] });
 }
 function GroupNode() {
   return null;
 }
 function OutputNode({ data, isConnectable, targetPosition = Position.Top }) {
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(0, import_jsx_runtime4.jsx)(Handle, { type: "target", position: targetPosition, isConnectable }), data?.label] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(0, import_jsx_runtime5.jsx)(Handle, { type: "target", position: targetPosition, isConnectable }), data?.label] });
 }
 var arrowKeyDiffs = {
   ArrowUp: { x: 0, y: -1 },
@@ -9479,8 +9514,8 @@ function NodesSelection({ onSelectionContextMenu, noPanClassName, disableKeyboar
   const store = useStoreApi();
   const { width, height, transformString, userSelectionActive } = useStore(selector$e, shallow$1);
   const moveSelectedNodes = useMoveSelectedNodes();
-  const nodeRef = (0, import_react3.useRef)(null);
-  (0, import_react3.useEffect)(() => {
+  const nodeRef = (0, import_react4.useRef)(null);
+  (0, import_react4.useEffect)(() => {
     if (!disableKeyboardA11y) {
       nodeRef.current?.focus({
         preventScroll: true
@@ -9508,9 +9543,9 @@ function NodesSelection({ onSelectionContextMenu, noPanClassName, disableKeyboar
       });
     }
   };
-  return (0, import_jsx_runtime4.jsx)("div", { className: cc(["react-flow__nodesselection", "react-flow__container", noPanClassName]), style: {
+  return (0, import_jsx_runtime5.jsx)("div", { className: cc(["react-flow__nodesselection", "react-flow__container", noPanClassName]), style: {
     transform: transformString
-  }, children: (0, import_jsx_runtime4.jsx)("div", { ref: nodeRef, className: "react-flow__nodesselection-rect", onContextMenu, tabIndex: disableKeyboardA11y ? void 0 : -1, onKeyDown: disableKeyboardA11y ? void 0 : onKeyDown, style: {
+  }, children: (0, import_jsx_runtime5.jsx)("div", { ref: nodeRef, className: "react-flow__nodesselection-rect", onContextMenu, tabIndex: disableKeyboardA11y ? void 0 : -1, onKeyDown: disableKeyboardA11y ? void 0 : onKeyDown, style: {
     width,
     height
   } }) });
@@ -9528,21 +9563,21 @@ function FlowRendererComponent({ children: children2, onPaneClick, onPaneMouseEn
   const _selectionOnDrag = selectionOnDrag && panOnDrag !== true;
   const isSelecting = selectionKeyPressed || userSelectionActive || _selectionOnDrag;
   useGlobalKeyHandler({ deleteKeyCode, multiSelectionKeyCode });
-  return (0, import_jsx_runtime4.jsx)(ZoomPane, { onPaneContextMenu, elementsSelectable, zoomOnScroll, zoomOnPinch, panOnScroll, panActivationKeyPressed, panOnScrollSpeed, panOnScrollMode, zoomOnDoubleClick, panOnDrag: !selectionKeyPressed && panOnDrag, defaultViewport: defaultViewport2, translateExtent, minZoom, maxZoom, zoomActivationKeyCode, preventScrolling, noWheelClassName, noPanClassName, onViewportChange, isControlledViewport, paneClickDistance, selectionOnDrag: _selectionOnDrag, children: (0, import_jsx_runtime4.jsxs)(Pane, { onSelectionStart, onSelectionEnd, onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneContextMenu, onPaneScroll, panOnDrag, autoPanOnSelection, isSelecting: !!isSelecting, selectionMode, selectionKeyPressed, paneClickDistance, selectionOnDrag: _selectionOnDrag, children: [children2, nodesSelectionActive && (0, import_jsx_runtime4.jsx)(NodesSelection, { onSelectionContextMenu, noPanClassName, disableKeyboardA11y })] }) });
+  return (0, import_jsx_runtime5.jsx)(ZoomPane, { onPaneContextMenu, elementsSelectable, zoomOnScroll, zoomOnPinch, panOnScroll, panActivationKeyPressed, panOnScrollSpeed, panOnScrollMode, zoomOnDoubleClick, panOnDrag: !selectionKeyPressed && panOnDrag, defaultViewport: defaultViewport2, translateExtent, minZoom, maxZoom, zoomActivationKeyCode, preventScrolling, noWheelClassName, noPanClassName, onViewportChange, isControlledViewport, paneClickDistance, selectionOnDrag: _selectionOnDrag, children: (0, import_jsx_runtime5.jsxs)(Pane, { onSelectionStart, onSelectionEnd, onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneContextMenu, onPaneScroll, panOnDrag, autoPanOnSelection, isSelecting: !!isSelecting, selectionMode, selectionKeyPressed, paneClickDistance, selectionOnDrag: _selectionOnDrag, children: [children2, nodesSelectionActive && (0, import_jsx_runtime5.jsx)(NodesSelection, { onSelectionContextMenu, noPanClassName, disableKeyboardA11y })] }) });
 }
 FlowRendererComponent.displayName = "FlowRenderer";
-var FlowRenderer = (0, import_react3.memo)(FlowRendererComponent);
+var FlowRenderer = (0, import_react4.memo)(FlowRendererComponent);
 var selector$c = (onlyRenderVisible) => (s) => {
   return onlyRenderVisible ? getNodesInside(s.nodeLookup, { x: 0, y: 0, width: s.width, height: s.height }, s.transform, true).map((node) => node.id) : Array.from(s.nodeLookup.keys());
 };
 function useVisibleNodeIds(onlyRenderVisible) {
-  const nodeIds = useStore((0, import_react3.useCallback)(selector$c(onlyRenderVisible), [onlyRenderVisible]), shallow$1);
+  const nodeIds = useStore((0, import_react4.useCallback)(selector$c(onlyRenderVisible), [onlyRenderVisible]), shallow$1);
   return nodeIds;
 }
 var selector$b = (s) => s.updateNodeInternals;
 function useResizeObserver() {
   const updateNodeInternals2 = useStore(selector$b);
-  const [resizeObserver] = (0, import_react3.useState)(() => {
+  const [resizeObserver] = (0, import_react4.useState)(() => {
     if (typeof ResizeObserver === "undefined") {
       return null;
     }
@@ -9559,7 +9594,7 @@ function useResizeObserver() {
       updateNodeInternals2(updates);
     });
   });
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     return () => {
       resizeObserver?.disconnect();
     };
@@ -9568,13 +9603,13 @@ function useResizeObserver() {
 }
 function useNodeObserver({ node, nodeType, hasDimensions, resizeObserver }) {
   const store = useStoreApi();
-  const nodeRef = (0, import_react3.useRef)(null);
-  const observedNode = (0, import_react3.useRef)(null);
-  const prevSourcePosition = (0, import_react3.useRef)(node.sourcePosition);
-  const prevTargetPosition = (0, import_react3.useRef)(node.targetPosition);
-  const prevType = (0, import_react3.useRef)(nodeType);
+  const nodeRef = (0, import_react4.useRef)(null);
+  const observedNode = (0, import_react4.useRef)(null);
+  const prevSourcePosition = (0, import_react4.useRef)(node.sourcePosition);
+  const prevTargetPosition = (0, import_react4.useRef)(node.targetPosition);
+  const prevType = (0, import_react4.useRef)(nodeType);
   const isInitialized = hasDimensions && !!node.internals.handleBounds;
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (nodeRef.current && !node.hidden && (!isInitialized || observedNode.current !== nodeRef.current)) {
       if (observedNode.current) {
         resizeObserver?.unobserve(observedNode.current);
@@ -9583,7 +9618,7 @@ function useNodeObserver({ node, nodeType, hasDimensions, resizeObserver }) {
       observedNode.current = nodeRef.current;
     }
   }, [isInitialized, node.hidden]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     return () => {
       if (observedNode.current) {
         resizeObserver?.unobserve(observedNode.current);
@@ -9591,7 +9626,7 @@ function useNodeObserver({ node, nodeType, hasDimensions, resizeObserver }) {
       }
     };
   }, []);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (nodeRef.current) {
       const typeChanged = prevType.current !== nodeType;
       const sourcePosChanged = prevSourcePosition.current !== node.sourcePosition;
@@ -9707,7 +9742,7 @@ function NodeWrapper({ id: id2, onClick, onMouseEnter, onMouseMove, onMouseLeave
       });
     }
   };
-  return (0, import_jsx_runtime4.jsx)("div", { className: cc([
+  return (0, import_jsx_runtime5.jsx)("div", { className: cc([
     "react-flow__node",
     `react-flow__node-${nodeType}`,
     {
@@ -9729,9 +9764,9 @@ function NodeWrapper({ id: id2, onClick, onMouseEnter, onMouseMove, onMouseLeave
     visibility: hasDimensions ? "visible" : "hidden",
     ...node.style,
     ...inlineDimensions
-  }, "data-id": id2, "data-testid": `rf__node-${id2}`, onMouseEnter: onMouseEnterHandler, onMouseMove: onMouseMoveHandler, onMouseLeave: onMouseLeaveHandler, onContextMenu: onContextMenuHandler, onClick: onSelectNodeHandler, onDoubleClick: onDoubleClickHandler, onKeyDown: isFocusable ? onKeyDown : void 0, tabIndex: isFocusable ? 0 : void 0, onFocus: isFocusable ? onFocus : void 0, role: node.ariaRole ?? (isFocusable ? "group" : void 0), "aria-roledescription": "node", "aria-describedby": disableKeyboardA11y ? void 0 : `${ARIA_NODE_DESC_KEY}-${rfId}`, "aria-label": node.ariaLabel, ...node.domAttributes, children: (0, import_jsx_runtime4.jsx)(Provider, { value: id2, children: (0, import_jsx_runtime4.jsx)(NodeComponent, { id: id2, data: node.data, type: nodeType, positionAbsoluteX: internals.positionAbsolute.x, positionAbsoluteY: internals.positionAbsolute.y, selected: node.selected ?? false, selectable: isSelectable, draggable: isDraggable, deletable: node.deletable ?? true, isConnectable, sourcePosition: node.sourcePosition, targetPosition: node.targetPosition, dragging, dragHandle: node.dragHandle, zIndex: internals.z, parentId: node.parentId, ...nodeDimensions }) }) });
+  }, "data-id": id2, "data-testid": `rf__node-${id2}`, onMouseEnter: onMouseEnterHandler, onMouseMove: onMouseMoveHandler, onMouseLeave: onMouseLeaveHandler, onContextMenu: onContextMenuHandler, onClick: onSelectNodeHandler, onDoubleClick: onDoubleClickHandler, onKeyDown: isFocusable ? onKeyDown : void 0, tabIndex: isFocusable ? 0 : void 0, onFocus: isFocusable ? onFocus : void 0, role: node.ariaRole ?? (isFocusable ? "group" : void 0), "aria-roledescription": "node", "aria-describedby": disableKeyboardA11y ? void 0 : `${ARIA_NODE_DESC_KEY}-${rfId}`, "aria-label": node.ariaLabel, ...node.domAttributes, children: (0, import_jsx_runtime5.jsx)(Provider, { value: id2, children: (0, import_jsx_runtime5.jsx)(NodeComponent, { id: id2, data: node.data, type: nodeType, positionAbsoluteX: internals.positionAbsolute.x, positionAbsoluteY: internals.positionAbsolute.y, selected: node.selected ?? false, selectable: isSelectable, draggable: isDraggable, deletable: node.deletable ?? true, isConnectable, sourcePosition: node.sourcePosition, targetPosition: node.targetPosition, dragging, dragHandle: node.dragHandle, zIndex: internals.z, parentId: node.parentId, ...nodeDimensions }) }) });
 }
-var NodeWrapper$1 = (0, import_react3.memo)(NodeWrapper);
+var NodeWrapper$1 = (0, import_react4.memo)(NodeWrapper);
 var selector$a = (s) => ({
   nodesConnectable: s.nodesConnectable,
   nodesFocusable: s.nodesFocusable,
@@ -9742,7 +9777,7 @@ function NodeRendererComponent(props) {
   const { nodesConnectable, nodesFocusable, elementsSelectable, onError } = useStore(selector$a, shallow$1);
   const nodeIds = useVisibleNodeIds(props.onlyRenderVisibleElements);
   const resizeObserver = useResizeObserver();
-  return (0, import_jsx_runtime4.jsx)("div", { className: "react-flow__nodes", style: containerStyle, children: nodeIds.map((nodeId) => {
+  return (0, import_jsx_runtime5.jsx)("div", { className: "react-flow__nodes", style: containerStyle, children: nodeIds.map((nodeId) => {
     return (
       /*
        * The split of responsibilities between NodeRenderer and
@@ -9769,14 +9804,14 @@ function NodeRendererComponent(props) {
        *   memorized – so if `NodeRenderer` *has* to rerender, it only
        *   needs to regenerate the list of nodes, nothing else.
        */
-      (0, import_jsx_runtime4.jsx)(NodeWrapper$1, { id: nodeId, nodeTypes: props.nodeTypes, nodeExtent: props.nodeExtent, onClick: props.onNodeClick, onMouseEnter: props.onNodeMouseEnter, onMouseMove: props.onNodeMouseMove, onMouseLeave: props.onNodeMouseLeave, onContextMenu: props.onNodeContextMenu, onDoubleClick: props.onNodeDoubleClick, noDragClassName: props.noDragClassName, noPanClassName: props.noPanClassName, rfId: props.rfId, disableKeyboardA11y: props.disableKeyboardA11y, resizeObserver, nodesDraggable: props.nodesDraggable ?? true, nodesConnectable, nodesFocusable, elementsSelectable, nodeClickDistance: props.nodeClickDistance, onError }, nodeId)
+      (0, import_jsx_runtime5.jsx)(NodeWrapper$1, { id: nodeId, nodeTypes: props.nodeTypes, nodeExtent: props.nodeExtent, onClick: props.onNodeClick, onMouseEnter: props.onNodeMouseEnter, onMouseMove: props.onNodeMouseMove, onMouseLeave: props.onNodeMouseLeave, onContextMenu: props.onNodeContextMenu, onDoubleClick: props.onNodeDoubleClick, noDragClassName: props.noDragClassName, noPanClassName: props.noPanClassName, rfId: props.rfId, disableKeyboardA11y: props.disableKeyboardA11y, resizeObserver, nodesDraggable: props.nodesDraggable ?? true, nodesConnectable, nodesFocusable, elementsSelectable, nodeClickDistance: props.nodeClickDistance, onError }, nodeId)
     );
   }) });
 }
 NodeRendererComponent.displayName = "NodeRenderer";
-var NodeRenderer = (0, import_react3.memo)(NodeRendererComponent);
+var NodeRenderer = (0, import_react4.memo)(NodeRendererComponent);
 function useVisibleEdgeIds(onlyRenderVisible) {
-  const edgeIds = useStore((0, import_react3.useCallback)((s) => {
+  const edgeIds = useStore((0, import_react4.useCallback)((s) => {
     if (!onlyRenderVisible) {
       return s.edges.map((edge) => edge.id);
     }
@@ -9805,14 +9840,14 @@ var ArrowSymbol = ({ color: color2 = "none", strokeWidth = 1 }) => {
     strokeWidth,
     ...color2 && { stroke: color2 }
   };
-  return (0, import_jsx_runtime4.jsx)("polyline", { className: "arrow", style: style2, strokeLinecap: "round", fill: "none", strokeLinejoin: "round", points: "-5,-4 0,0 -5,4" });
+  return (0, import_jsx_runtime5.jsx)("polyline", { className: "arrow", style: style2, strokeLinecap: "round", fill: "none", strokeLinejoin: "round", points: "-5,-4 0,0 -5,4" });
 };
 var ArrowClosedSymbol = ({ color: color2 = "none", strokeWidth = 1 }) => {
   const style2 = {
     strokeWidth,
     ...color2 && { stroke: color2, fill: color2 }
   };
-  return (0, import_jsx_runtime4.jsx)("polyline", { className: "arrowclosed", style: style2, strokeLinecap: "round", strokeLinejoin: "round", points: "-5,-4 0,0 -5,4 -5,-4" });
+  return (0, import_jsx_runtime5.jsx)("polyline", { className: "arrowclosed", style: style2, strokeLinecap: "round", strokeLinejoin: "round", points: "-5,-4 0,0 -5,4 -5,-4" });
 };
 var MarkerSymbols = {
   [MarkerType.Arrow]: ArrowSymbol,
@@ -9820,7 +9855,7 @@ var MarkerSymbols = {
 };
 function useMarkerSymbol(type) {
   const store = useStoreApi();
-  const symbol = (0, import_react3.useMemo)(() => {
+  const symbol = (0, import_react4.useMemo)(() => {
     const symbolExists = Object.prototype.hasOwnProperty.call(MarkerSymbols, type);
     if (!symbolExists) {
       store.getState().onError?.("009", errorMessages["error009"](type));
@@ -9835,12 +9870,12 @@ var Marker = ({ id: id2, type, color: color2, width = 12.5, height = 12.5, marke
   if (!Symbol2) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)("marker", { className: "react-flow__arrowhead", id: id2, markerWidth: `${width}`, markerHeight: `${height}`, viewBox: "-10 -10 20 20", markerUnits, orient, refX: "0", refY: "0", children: (0, import_jsx_runtime4.jsx)(Symbol2, { color: color2, strokeWidth }) });
+  return (0, import_jsx_runtime5.jsx)("marker", { className: "react-flow__arrowhead", id: id2, markerWidth: `${width}`, markerHeight: `${height}`, viewBox: "-10 -10 20 20", markerUnits, orient, refX: "0", refY: "0", children: (0, import_jsx_runtime5.jsx)(Symbol2, { color: color2, strokeWidth }) });
 };
 var MarkerDefinitions = ({ defaultColor, rfId }) => {
   const edges = useStore((s) => s.edges);
   const defaultEdgeOptions = useStore((s) => s.defaultEdgeOptions);
-  const markers = (0, import_react3.useMemo)(() => {
+  const markers = (0, import_react4.useMemo)(() => {
     const markers2 = createMarkerIds(edges, {
       id: rfId,
       defaultColor,
@@ -9852,15 +9887,15 @@ var MarkerDefinitions = ({ defaultColor, rfId }) => {
   if (!markers.length) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)("svg", { className: "react-flow__marker", "aria-hidden": "true", children: (0, import_jsx_runtime4.jsx)("defs", { children: markers.map((marker) => (0, import_jsx_runtime4.jsx)(Marker, { id: marker.id, type: marker.type, color: marker.color, width: marker.width, height: marker.height, markerUnits: marker.markerUnits, strokeWidth: marker.strokeWidth, orient: marker.orient }, marker.id)) }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { className: "react-flow__marker", "aria-hidden": "true", children: (0, import_jsx_runtime5.jsx)("defs", { children: markers.map((marker) => (0, import_jsx_runtime5.jsx)(Marker, { id: marker.id, type: marker.type, color: marker.color, width: marker.width, height: marker.height, markerUnits: marker.markerUnits, strokeWidth: marker.strokeWidth, orient: marker.orient }, marker.id)) }) });
 };
 MarkerDefinitions.displayName = "MarkerDefinitions";
-var MarkerDefinitions$1 = (0, import_react3.memo)(MarkerDefinitions);
+var MarkerDefinitions$1 = (0, import_react4.memo)(MarkerDefinitions);
 function EdgeTextComponent({ x, y, label, labelStyle, labelShowBg = true, labelBgStyle, labelBgPadding = [2, 4], labelBgBorderRadius = 2, children: children2, className, ...rest }) {
-  const [edgeTextBbox, setEdgeTextBbox] = (0, import_react3.useState)({ x: 1, y: 0, width: 0, height: 0 });
+  const [edgeTextBbox, setEdgeTextBbox] = (0, import_react4.useState)({ x: 1, y: 0, width: 0, height: 0 });
   const edgeTextClasses = cc(["react-flow__edge-textwrapper", className]);
-  const edgeTextRef = (0, import_react3.useRef)(null);
-  (0, import_react3.useEffect)(() => {
+  const edgeTextRef = (0, import_react4.useRef)(null);
+  (0, import_react4.useEffect)(() => {
     if (edgeTextRef.current) {
       const textBbox = edgeTextRef.current.getBBox();
       setEdgeTextBbox({
@@ -9874,12 +9909,12 @@ function EdgeTextComponent({ x, y, label, labelStyle, labelShowBg = true, labelB
   if (!label) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsxs)("g", { transform: `translate(${x - edgeTextBbox.width / 2} ${y - edgeTextBbox.height / 2})`, className: edgeTextClasses, visibility: edgeTextBbox.width ? "visible" : "hidden", ...rest, children: [labelShowBg && (0, import_jsx_runtime4.jsx)("rect", { width: edgeTextBbox.width + 2 * labelBgPadding[0], x: -labelBgPadding[0], y: -labelBgPadding[1], height: edgeTextBbox.height + 2 * labelBgPadding[1], className: "react-flow__edge-textbg", style: labelBgStyle, rx: labelBgBorderRadius, ry: labelBgBorderRadius }), (0, import_jsx_runtime4.jsx)("text", { className: "react-flow__edge-text", y: edgeTextBbox.height / 2, dy: "0.3em", ref: edgeTextRef, style: labelStyle, children: label }), children2] });
+  return (0, import_jsx_runtime5.jsxs)("g", { transform: `translate(${x - edgeTextBbox.width / 2} ${y - edgeTextBbox.height / 2})`, className: edgeTextClasses, visibility: edgeTextBbox.width ? "visible" : "hidden", ...rest, children: [labelShowBg && (0, import_jsx_runtime5.jsx)("rect", { width: edgeTextBbox.width + 2 * labelBgPadding[0], x: -labelBgPadding[0], y: -labelBgPadding[1], height: edgeTextBbox.height + 2 * labelBgPadding[1], className: "react-flow__edge-textbg", style: labelBgStyle, rx: labelBgBorderRadius, ry: labelBgBorderRadius }), (0, import_jsx_runtime5.jsx)("text", { className: "react-flow__edge-text", y: edgeTextBbox.height / 2, dy: "0.3em", ref: edgeTextRef, style: labelStyle, children: label }), children2] });
 }
 EdgeTextComponent.displayName = "EdgeText";
-var EdgeText = (0, import_react3.memo)(EdgeTextComponent);
+var EdgeText = (0, import_react4.memo)(EdgeTextComponent);
 function BaseEdge({ path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, interactionWidth = 20, ...props }) {
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(0, import_jsx_runtime4.jsx)("path", { ...props, d: path, fill: "none", className: cc(["react-flow__edge-path", props.className]) }), interactionWidth ? (0, import_jsx_runtime4.jsx)("path", { d: path, fill: "none", strokeOpacity: 0, strokeWidth: interactionWidth, className: "react-flow__edge-interaction" }) : null, label && isNumeric(labelX) && isNumeric(labelY) ? (0, import_jsx_runtime4.jsx)(EdgeText, { x: labelX, y: labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius }) : null] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(0, import_jsx_runtime5.jsx)("path", { ...props, d: path, fill: "none", className: cc(["react-flow__edge-path", props.className]) }), interactionWidth ? (0, import_jsx_runtime5.jsx)("path", { d: path, fill: "none", strokeOpacity: 0, strokeWidth: interactionWidth, className: "react-flow__edge-interaction" }) : null, label && isNumeric(labelX) && isNumeric(labelY) ? (0, import_jsx_runtime5.jsx)(EdgeText, { x: labelX, y: labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius }) : null] });
 }
 function getControl({ pos, x1, y1, x2, y2 }) {
   if (pos === Position.Left || pos === Position.Right) {
@@ -9921,7 +9956,7 @@ function getSimpleBezierPath({ sourceX, sourceY, sourcePosition = Position.Botto
   ];
 }
 function createSimpleBezierEdge(params) {
-  return (0, import_react3.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth }) => {
+  return (0, import_react4.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth }) => {
     const [path, labelX, labelY] = getSimpleBezierPath({
       sourceX,
       sourceY,
@@ -9931,7 +9966,7 @@ function createSimpleBezierEdge(params) {
       targetPosition
     });
     const _id = params.isInternal ? void 0 : id2;
-    return (0, import_jsx_runtime4.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
+    return (0, import_jsx_runtime5.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
   });
 }
 var SimpleBezierEdge = createSimpleBezierEdge({ isInternal: false });
@@ -9939,7 +9974,7 @@ var SimpleBezierEdgeInternal = createSimpleBezierEdge({ isInternal: true });
 SimpleBezierEdge.displayName = "SimpleBezierEdge";
 SimpleBezierEdgeInternal.displayName = "SimpleBezierEdgeInternal";
 function createSmoothStepEdge(params) {
-  return (0, import_react3.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, sourcePosition = Position.Bottom, targetPosition = Position.Top, markerEnd, markerStart, pathOptions, interactionWidth }) => {
+  return (0, import_react4.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, sourcePosition = Position.Bottom, targetPosition = Position.Top, markerEnd, markerStart, pathOptions, interactionWidth }) => {
     const [path, labelX, labelY] = getSmoothStepPath({
       sourceX,
       sourceY,
@@ -9952,7 +9987,7 @@ function createSmoothStepEdge(params) {
       stepPosition: pathOptions?.stepPosition
     });
     const _id = params.isInternal ? void 0 : id2;
-    return (0, import_jsx_runtime4.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
+    return (0, import_jsx_runtime5.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
   });
 }
 var SmoothStepEdge = createSmoothStepEdge({ isInternal: false });
@@ -9960,9 +9995,9 @@ var SmoothStepEdgeInternal = createSmoothStepEdge({ isInternal: true });
 SmoothStepEdge.displayName = "SmoothStepEdge";
 SmoothStepEdgeInternal.displayName = "SmoothStepEdgeInternal";
 function createStepEdge(params) {
-  return (0, import_react3.memo)(({ id: id2, ...props }) => {
+  return (0, import_react4.memo)(({ id: id2, ...props }) => {
     const _id = params.isInternal ? void 0 : id2;
-    return (0, import_jsx_runtime4.jsx)(SmoothStepEdge, { ...props, id: _id, pathOptions: (0, import_react3.useMemo)(() => ({ borderRadius: 0, offset: props.pathOptions?.offset }), [props.pathOptions?.offset]) });
+    return (0, import_jsx_runtime5.jsx)(SmoothStepEdge, { ...props, id: _id, pathOptions: (0, import_react4.useMemo)(() => ({ borderRadius: 0, offset: props.pathOptions?.offset }), [props.pathOptions?.offset]) });
   });
 }
 var StepEdge = createStepEdge({ isInternal: false });
@@ -9970,10 +10005,10 @@ var StepEdgeInternal = createStepEdge({ isInternal: true });
 StepEdge.displayName = "StepEdge";
 StepEdgeInternal.displayName = "StepEdgeInternal";
 function createStraightEdge(params) {
-  return (0, import_react3.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth }) => {
+  return (0, import_react4.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth }) => {
     const [path, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY });
     const _id = params.isInternal ? void 0 : id2;
-    return (0, import_jsx_runtime4.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
+    return (0, import_jsx_runtime5.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
   });
 }
 var StraightEdge = createStraightEdge({ isInternal: false });
@@ -9981,7 +10016,7 @@ var StraightEdgeInternal = createStraightEdge({ isInternal: true });
 StraightEdge.displayName = "StraightEdge";
 StraightEdgeInternal.displayName = "StraightEdgeInternal";
 function createBezierEdge(params) {
-  return (0, import_react3.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, sourcePosition = Position.Bottom, targetPosition = Position.Top, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, pathOptions, interactionWidth }) => {
+  return (0, import_react4.memo)(({ id: id2, sourceX, sourceY, targetX, targetY, sourcePosition = Position.Bottom, targetPosition = Position.Top, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, pathOptions, interactionWidth }) => {
     const [path, labelX, labelY] = getBezierPath({
       sourceX,
       sourceY,
@@ -9992,7 +10027,7 @@ function createBezierEdge(params) {
       curvature: pathOptions?.curvature
     });
     const _id = params.isInternal ? void 0 : id2;
-    return (0, import_jsx_runtime4.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
+    return (0, import_jsx_runtime5.jsx)(BaseEdge, { id: _id, path, labelX, labelY, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, style: style2, markerEnd, markerStart, interactionWidth });
   });
 }
 var BezierEdge = createBezierEdge({ isInternal: false });
@@ -10031,7 +10066,7 @@ var shiftY = (y, shift, position) => {
 };
 var EdgeUpdaterClassName = "react-flow__edgeupdater";
 function EdgeAnchor({ position, centerX, centerY, radius = 10, onMouseDown, onMouseEnter, onMouseOut, type }) {
-  return (0, import_jsx_runtime4.jsx)("circle", { onMouseDown, onMouseEnter, onMouseOut, className: cc([EdgeUpdaterClassName, `${EdgeUpdaterClassName}-${type}`]), cx: shiftX(centerX, radius, position), cy: shiftY(centerY, radius, position), r: radius, stroke: "transparent", fill: "transparent" });
+  return (0, import_jsx_runtime5.jsx)("circle", { onMouseDown, onMouseEnter, onMouseOut, className: cc([EdgeUpdaterClassName, `${EdgeUpdaterClassName}-${type}`]), cx: shiftX(centerX, radius, position), cy: shiftY(centerY, radius, position), r: radius, stroke: "transparent", fill: "transparent" });
 }
 function EdgeUpdateAnchors({ isReconnectable, reconnectRadius, edge, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, onReconnect, onReconnectStart, onReconnectEnd, setReconnecting, setUpdateHover }) {
   const store = useStoreApi();
@@ -10081,7 +10116,7 @@ function EdgeUpdateAnchors({ isReconnectable, reconnectRadius, edge, sourceX, so
   const onReconnectTargetMouseDown = (event) => handleEdgeUpdater(event, { nodeId: edge.source, id: edge.sourceHandle ?? null, type: "source" });
   const onReconnectMouseEnter = () => setUpdateHover(true);
   const onReconnectMouseOut = () => setUpdateHover(false);
-  return (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(isReconnectable === true || isReconnectable === "source") && (0, import_jsx_runtime4.jsx)(EdgeAnchor, { position: sourcePosition, centerX: sourceX, centerY: sourceY, radius: reconnectRadius, onMouseDown: onReconnectSourceMouseDown, onMouseEnter: onReconnectMouseEnter, onMouseOut: onReconnectMouseOut, type: "source" }), (isReconnectable === true || isReconnectable === "target") && (0, import_jsx_runtime4.jsx)(EdgeAnchor, { position: targetPosition, centerX: targetX, centerY: targetY, radius: reconnectRadius, onMouseDown: onReconnectTargetMouseDown, onMouseEnter: onReconnectMouseEnter, onMouseOut: onReconnectMouseOut, type: "target" })] });
+  return (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(isReconnectable === true || isReconnectable === "source") && (0, import_jsx_runtime5.jsx)(EdgeAnchor, { position: sourcePosition, centerX: sourceX, centerY: sourceY, radius: reconnectRadius, onMouseDown: onReconnectSourceMouseDown, onMouseEnter: onReconnectMouseEnter, onMouseOut: onReconnectMouseOut, type: "source" }), (isReconnectable === true || isReconnectable === "target") && (0, import_jsx_runtime5.jsx)(EdgeAnchor, { position: targetPosition, centerX: targetX, centerY: targetY, radius: reconnectRadius, onMouseDown: onReconnectTargetMouseDown, onMouseEnter: onReconnectMouseEnter, onMouseOut: onReconnectMouseOut, type: "target" })] });
 }
 function EdgeWrapper({ id: id2, edgesFocusable, edgesReconnectable, elementsSelectable, onClick, onDoubleClick, onContextMenu, onMouseEnter, onMouseMove, onMouseLeave, reconnectRadius, onReconnect, onReconnectStart, onReconnectEnd, rfId, edgeTypes: edgeTypes2, noPanClassName, onError, disableKeyboardA11y }) {
   let edge = useStore((s) => s.edgeLookup.get(id2));
@@ -10097,11 +10132,11 @@ function EdgeWrapper({ id: id2, edgesFocusable, edgesReconnectable, elementsSele
   const isFocusable = !!(edge.focusable || edgesFocusable && typeof edge.focusable === "undefined");
   const isReconnectable = typeof onReconnect !== "undefined" && (edge.reconnectable || edgesReconnectable && typeof edge.reconnectable === "undefined");
   const isSelectable = !!(edge.selectable || elementsSelectable && typeof edge.selectable === "undefined");
-  const edgeRef = (0, import_react3.useRef)(null);
-  const [updateHover, setUpdateHover] = (0, import_react3.useState)(false);
-  const [reconnecting, setReconnecting] = (0, import_react3.useState)(false);
+  const edgeRef = (0, import_react4.useRef)(null);
+  const [updateHover, setUpdateHover] = (0, import_react4.useState)(false);
+  const [reconnecting, setReconnecting] = (0, import_react4.useState)(false);
   const store = useStoreApi();
-  const { zIndex = edge.zIndex, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition } = useStore((0, import_react3.useCallback)((store2) => {
+  const { zIndex = edge.zIndex, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition } = useStore((0, import_react4.useCallback)((store2) => {
     const sourceNode = store2.nodeLookup.get(edge.source);
     const targetNode = store2.nodeLookup.get(edge.target);
     if (!sourceNode || !targetNode) {
@@ -10129,8 +10164,8 @@ function EdgeWrapper({ id: id2, edgesFocusable, edgesReconnectable, elementsSele
       zIndex: zIndex2
     };
   }, [edge.source, edge.target, edge.sourceHandle, edge.targetHandle, edge.selected, edge.zIndex, onError]), shallow$1);
-  const markerStartUrl = (0, import_react3.useMemo)(() => edge.markerStart ? `url('#${getMarkerId(edge.markerStart, rfId)}')` : void 0, [edge.markerStart, rfId]);
-  const markerEndUrl = (0, import_react3.useMemo)(() => edge.markerEnd ? `url('#${getMarkerId(edge.markerEnd, rfId)}')` : void 0, [edge.markerEnd, rfId]);
+  const markerStartUrl = (0, import_react4.useMemo)(() => edge.markerStart ? `url('#${getMarkerId(edge.markerStart, rfId)}')` : void 0, [edge.markerStart, rfId]);
+  const markerEndUrl = (0, import_react4.useMemo)(() => edge.markerEnd ? `url('#${getMarkerId(edge.markerEnd, rfId)}')` : void 0, [edge.markerEnd, rfId]);
   if (edge.hidden || sourceX === null || sourceY === null || targetX === null || targetY === null) {
     return null;
   }
@@ -10176,7 +10211,7 @@ function EdgeWrapper({ id: id2, edgesFocusable, edgesReconnectable, elementsSele
       }
     }
   };
-  return (0, import_jsx_runtime4.jsx)("svg", { style: { zIndex }, children: (0, import_jsx_runtime4.jsxs)("g", { className: cc([
+  return (0, import_jsx_runtime5.jsx)("svg", { style: { zIndex }, children: (0, import_jsx_runtime5.jsxs)("g", { className: cc([
     "react-flow__edge",
     `react-flow__edge-${edgeType}`,
     edge.className,
@@ -10188,9 +10223,9 @@ function EdgeWrapper({ id: id2, edgesFocusable, edgesReconnectable, elementsSele
       updating: updateHover,
       selectable: isSelectable
     }
-  ]), onClick: onEdgeClick, onDoubleClick: onEdgeDoubleClick, onContextMenu: onEdgeContextMenu, onMouseEnter: onEdgeMouseEnter, onMouseMove: onEdgeMouseMove, onMouseLeave: onEdgeMouseLeave, onKeyDown: isFocusable ? onKeyDown : void 0, tabIndex: isFocusable ? 0 : void 0, role: edge.ariaRole ?? (isFocusable ? "group" : "img"), "aria-roledescription": "edge", "data-id": id2, "data-testid": `rf__edge-${id2}`, "aria-label": edge.ariaLabel === null ? void 0 : edge.ariaLabel || `Edge from ${edge.source} to ${edge.target}`, "aria-describedby": isFocusable ? `${ARIA_EDGE_DESC_KEY}-${rfId}` : void 0, ref: edgeRef, ...edge.domAttributes, children: [!reconnecting && (0, import_jsx_runtime4.jsx)(EdgeComponent, { id: id2, source: edge.source, target: edge.target, type: edge.type, selected: edge.selected, animated: edge.animated, selectable: isSelectable, deletable: edge.deletable ?? true, label: edge.label, labelStyle: edge.labelStyle, labelShowBg: edge.labelShowBg, labelBgStyle: edge.labelBgStyle, labelBgPadding: edge.labelBgPadding, labelBgBorderRadius: edge.labelBgBorderRadius, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data: edge.data, style: edge.style, sourceHandleId: edge.sourceHandle, targetHandleId: edge.targetHandle, markerStart: markerStartUrl, markerEnd: markerEndUrl, pathOptions: "pathOptions" in edge ? edge.pathOptions : void 0, interactionWidth: edge.interactionWidth }), isReconnectable && (0, import_jsx_runtime4.jsx)(EdgeUpdateAnchors, { edge, isReconnectable, reconnectRadius, onReconnect, onReconnectStart, onReconnectEnd, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, setUpdateHover, setReconnecting })] }) });
+  ]), onClick: onEdgeClick, onDoubleClick: onEdgeDoubleClick, onContextMenu: onEdgeContextMenu, onMouseEnter: onEdgeMouseEnter, onMouseMove: onEdgeMouseMove, onMouseLeave: onEdgeMouseLeave, onKeyDown: isFocusable ? onKeyDown : void 0, tabIndex: isFocusable ? 0 : void 0, role: edge.ariaRole ?? (isFocusable ? "group" : "img"), "aria-roledescription": "edge", "data-id": id2, "data-testid": `rf__edge-${id2}`, "aria-label": edge.ariaLabel === null ? void 0 : edge.ariaLabel || `Edge from ${edge.source} to ${edge.target}`, "aria-describedby": isFocusable ? `${ARIA_EDGE_DESC_KEY}-${rfId}` : void 0, ref: edgeRef, ...edge.domAttributes, children: [!reconnecting && (0, import_jsx_runtime5.jsx)(EdgeComponent, { id: id2, source: edge.source, target: edge.target, type: edge.type, selected: edge.selected, animated: edge.animated, selectable: isSelectable, deletable: edge.deletable ?? true, label: edge.label, labelStyle: edge.labelStyle, labelShowBg: edge.labelShowBg, labelBgStyle: edge.labelBgStyle, labelBgPadding: edge.labelBgPadding, labelBgBorderRadius: edge.labelBgBorderRadius, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data: edge.data, style: edge.style, sourceHandleId: edge.sourceHandle, targetHandleId: edge.targetHandle, markerStart: markerStartUrl, markerEnd: markerEndUrl, pathOptions: "pathOptions" in edge ? edge.pathOptions : void 0, interactionWidth: edge.interactionWidth }), isReconnectable && (0, import_jsx_runtime5.jsx)(EdgeUpdateAnchors, { edge, isReconnectable, reconnectRadius, onReconnect, onReconnectStart, onReconnectEnd, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, setUpdateHover, setReconnecting })] }) });
 }
-var EdgeWrapper$1 = (0, import_react3.memo)(EdgeWrapper);
+var EdgeWrapper$1 = (0, import_react4.memo)(EdgeWrapper);
 var selector$9 = (s) => ({
   edgesFocusable: s.edgesFocusable,
   edgesReconnectable: s.edgesReconnectable,
@@ -10201,17 +10236,17 @@ var selector$9 = (s) => ({
 function EdgeRendererComponent({ defaultMarkerColor, onlyRenderVisibleElements, rfId, edgeTypes: edgeTypes2, noPanClassName, onReconnect, onEdgeContextMenu, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, onEdgeClick, reconnectRadius, onEdgeDoubleClick, onReconnectStart, onReconnectEnd, disableKeyboardA11y }) {
   const { edgesFocusable, edgesReconnectable, elementsSelectable, onError } = useStore(selector$9, shallow$1);
   const edgeIds = useVisibleEdgeIds(onlyRenderVisibleElements);
-  return (0, import_jsx_runtime4.jsxs)("div", { className: "react-flow__edges", children: [(0, import_jsx_runtime4.jsx)(MarkerDefinitions$1, { defaultColor: defaultMarkerColor, rfId }), edgeIds.map((id2) => {
-    return (0, import_jsx_runtime4.jsx)(EdgeWrapper$1, { id: id2, edgesFocusable, edgesReconnectable, elementsSelectable, noPanClassName, onReconnect, onContextMenu: onEdgeContextMenu, onMouseEnter: onEdgeMouseEnter, onMouseMove: onEdgeMouseMove, onMouseLeave: onEdgeMouseLeave, onClick: onEdgeClick, reconnectRadius, onDoubleClick: onEdgeDoubleClick, onReconnectStart, onReconnectEnd, rfId, onError, edgeTypes: edgeTypes2, disableKeyboardA11y }, id2);
+  return (0, import_jsx_runtime5.jsxs)("div", { className: "react-flow__edges", children: [(0, import_jsx_runtime5.jsx)(MarkerDefinitions$1, { defaultColor: defaultMarkerColor, rfId }), edgeIds.map((id2) => {
+    return (0, import_jsx_runtime5.jsx)(EdgeWrapper$1, { id: id2, edgesFocusable, edgesReconnectable, elementsSelectable, noPanClassName, onReconnect, onContextMenu: onEdgeContextMenu, onMouseEnter: onEdgeMouseEnter, onMouseMove: onEdgeMouseMove, onMouseLeave: onEdgeMouseLeave, onClick: onEdgeClick, reconnectRadius, onDoubleClick: onEdgeDoubleClick, onReconnectStart, onReconnectEnd, rfId, onError, edgeTypes: edgeTypes2, disableKeyboardA11y }, id2);
   })] });
 }
 EdgeRendererComponent.displayName = "EdgeRenderer";
-var EdgeRenderer = (0, import_react3.memo)(EdgeRendererComponent);
+var EdgeRenderer = (0, import_react4.memo)(EdgeRendererComponent);
 var toTransformString = (transform2) => `translate(${transform2[0]}px,${transform2[1]}px) scale(${transform2[2]})`;
 function Viewport({ children: children2 }) {
   const store = useStoreApi();
-  const viewportRef = (0, import_react3.useRef)(null);
-  const [initialTransform] = (0, import_react3.useState)(() => store.getState().transform);
+  const viewportRef = (0, import_react4.useRef)(null);
+  const [initialTransform] = (0, import_react4.useState)(() => store.getState().transform);
   useIsomorphicLayoutEffect(() => {
     let prevTransform = null;
     const applyTransform = () => {
@@ -10227,12 +10262,12 @@ function Viewport({ children: children2 }) {
     applyTransform();
     return store.subscribe(applyTransform);
   }, [store]);
-  return (0, import_jsx_runtime4.jsx)("div", { ref: viewportRef, className: "react-flow__viewport xyflow__viewport react-flow__container", style: { transform: toTransformString(initialTransform) }, children: children2 });
+  return (0, import_jsx_runtime5.jsx)("div", { ref: viewportRef, className: "react-flow__viewport xyflow__viewport react-flow__container", style: { transform: toTransformString(initialTransform) }, children: children2 });
 }
 function useOnInitHandler(onInit) {
   const rfInstance = useReactFlow();
-  const isInitialized = (0, import_react3.useRef)(false);
-  (0, import_react3.useEffect)(() => {
+  const isInitialized = (0, import_react4.useRef)(false);
+  (0, import_react4.useEffect)(() => {
     if (!isInitialized.current && rfInstance.viewportInitialized && onInit) {
       setTimeout(() => onInit(rfInstance), 1);
       isInitialized.current = true;
@@ -10243,7 +10278,7 @@ var selector$8 = (state3) => state3.panZoom?.syncViewport;
 function useViewportSync(viewport) {
   const syncViewport = useStore(selector$8);
   const store = useStoreApi();
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (viewport) {
       syncViewport?.(viewport);
       store.setState({ transform: [viewport.x, viewport.y, viewport.zoom] });
@@ -10281,7 +10316,7 @@ function ConnectionLineWrapper({ containerStyle: containerStyle2, style: style2,
   if (!renderConnection) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)("svg", { style: containerStyle2, width, height, className: "react-flow__connectionline react-flow__container", children: (0, import_jsx_runtime4.jsx)("g", { className: cc(["react-flow__connection", getConnectionStatus(isValid)]), children: (0, import_jsx_runtime4.jsx)(ConnectionLine, { style: style2, type, CustomComponent: component, isValid }) }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { style: containerStyle2, width, height, className: "react-flow__connectionline react-flow__container", children: (0, import_jsx_runtime5.jsx)("g", { className: cc(["react-flow__connection", getConnectionStatus(isValid)]), children: (0, import_jsx_runtime5.jsx)(ConnectionLine, { style: style2, type, CustomComponent: component, isValid }) }) });
 }
 var ConnectionLine = ({ style: style2, type = ConnectionLineType.Bezier, CustomComponent, isValid }) => {
   const { inProgress, from, fromNode, fromHandle, fromPosition, to, toNode, toHandle, toPosition, pointer: pointer2 } = useConnection();
@@ -10289,7 +10324,7 @@ var ConnectionLine = ({ style: style2, type = ConnectionLineType.Bezier, CustomC
     return;
   }
   if (CustomComponent) {
-    return (0, import_jsx_runtime4.jsx)(CustomComponent, { connectionLineType: type, connectionLineStyle: style2, fromNode, fromHandle, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, fromPosition, toPosition, connectionStatus: getConnectionStatus(isValid), toNode, toHandle, pointer: pointer2 });
+    return (0, import_jsx_runtime5.jsx)(CustomComponent, { connectionLineType: type, connectionLineStyle: style2, fromNode, fromHandle, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, fromPosition, toPosition, connectionStatus: getConnectionStatus(isValid), toNode, toHandle, pointer: pointer2 });
   }
   let path = "";
   const pathParams = {
@@ -10319,14 +10354,14 @@ var ConnectionLine = ({ style: style2, type = ConnectionLineType.Bezier, CustomC
     default:
       [path] = getStraightPath(pathParams);
   }
-  return (0, import_jsx_runtime4.jsx)("path", { d: path, fill: "none", className: "react-flow__connection-path", style: style2 });
+  return (0, import_jsx_runtime5.jsx)("path", { d: path, fill: "none", className: "react-flow__connection-path", style: style2 });
 };
 ConnectionLine.displayName = "ConnectionLine";
 var emptyTypes = {};
 function useNodeOrEdgeTypesWarning(nodeOrEdgeTypes = emptyTypes) {
-  const typesRef = (0, import_react3.useRef)(nodeOrEdgeTypes);
+  const typesRef = (0, import_react4.useRef)(nodeOrEdgeTypes);
   const store = useStoreApi();
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (false) {
       const usedKeys = /* @__PURE__ */ new Set([...Object.keys(typesRef.current), ...Object.keys(nodeOrEdgeTypes)]);
       for (const key of usedKeys) {
@@ -10341,8 +10376,8 @@ function useNodeOrEdgeTypesWarning(nodeOrEdgeTypes = emptyTypes) {
 }
 function useStylesLoadedWarning() {
   const store = useStoreApi();
-  const checked = (0, import_react3.useRef)(false);
-  (0, import_react3.useEffect)(() => {
+  const checked = (0, import_react4.useRef)(false);
+  (0, import_react4.useEffect)(() => {
     if (false) {
       if (!checked.current) {
         const pane = document.querySelector(".react-flow__pane");
@@ -10360,10 +10395,10 @@ function GraphViewComponent({ nodeTypes: nodeTypes2, edgeTypes: edgeTypes2, onIn
   useStylesLoadedWarning();
   useOnInitHandler(onInit);
   useViewportSync(viewport);
-  return (0, import_jsx_runtime4.jsx)(FlowRenderer, { onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneContextMenu, onPaneScroll, paneClickDistance, deleteKeyCode, selectionKeyCode, selectionOnDrag, selectionMode, onSelectionStart, onSelectionEnd, multiSelectionKeyCode, panActivationKeyCode, zoomActivationKeyCode, elementsSelectable, zoomOnScroll, zoomOnPinch, zoomOnDoubleClick, panOnScroll, panOnScrollSpeed, panOnScrollMode, panOnDrag, autoPanOnSelection, defaultViewport: defaultViewport2, translateExtent, minZoom, maxZoom, onSelectionContextMenu, preventScrolling, noDragClassName, noWheelClassName, noPanClassName, disableKeyboardA11y, onViewportChange, isControlledViewport: !!viewport, children: (0, import_jsx_runtime4.jsxs)(Viewport, { children: [(0, import_jsx_runtime4.jsx)(EdgeRenderer, { edgeTypes: edgeTypes2, onEdgeClick, onEdgeDoubleClick, onReconnect, onReconnectStart, onReconnectEnd, onlyRenderVisibleElements, onEdgeContextMenu, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, reconnectRadius, defaultMarkerColor, noPanClassName, disableKeyboardA11y, rfId }), (0, import_jsx_runtime4.jsx)(ConnectionLineWrapper, { style: connectionLineStyle, type: connectionLineType, component: connectionLineComponent, containerStyle: connectionLineContainerStyle }), (0, import_jsx_runtime4.jsx)("div", { className: "react-flow__edgelabel-renderer" }), (0, import_jsx_runtime4.jsx)(NodeRenderer, { nodeTypes: nodeTypes2, onNodeClick, onNodeDoubleClick, onNodeMouseEnter, onNodeMouseMove, onNodeMouseLeave, onNodeContextMenu, nodeClickDistance, onlyRenderVisibleElements, noPanClassName, noDragClassName, disableKeyboardA11y, nodeExtent, rfId, nodesDraggable }), (0, import_jsx_runtime4.jsx)("div", { className: "react-flow__viewport-portal" })] }) });
+  return (0, import_jsx_runtime5.jsx)(FlowRenderer, { onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneContextMenu, onPaneScroll, paneClickDistance, deleteKeyCode, selectionKeyCode, selectionOnDrag, selectionMode, onSelectionStart, onSelectionEnd, multiSelectionKeyCode, panActivationKeyCode, zoomActivationKeyCode, elementsSelectable, zoomOnScroll, zoomOnPinch, zoomOnDoubleClick, panOnScroll, panOnScrollSpeed, panOnScrollMode, panOnDrag, autoPanOnSelection, defaultViewport: defaultViewport2, translateExtent, minZoom, maxZoom, onSelectionContextMenu, preventScrolling, noDragClassName, noWheelClassName, noPanClassName, disableKeyboardA11y, onViewportChange, isControlledViewport: !!viewport, children: (0, import_jsx_runtime5.jsxs)(Viewport, { children: [(0, import_jsx_runtime5.jsx)(EdgeRenderer, { edgeTypes: edgeTypes2, onEdgeClick, onEdgeDoubleClick, onReconnect, onReconnectStart, onReconnectEnd, onlyRenderVisibleElements, onEdgeContextMenu, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, reconnectRadius, defaultMarkerColor, noPanClassName, disableKeyboardA11y, rfId }), (0, import_jsx_runtime5.jsx)(ConnectionLineWrapper, { style: connectionLineStyle, type: connectionLineType, component: connectionLineComponent, containerStyle: connectionLineContainerStyle }), (0, import_jsx_runtime5.jsx)("div", { className: "react-flow__edgelabel-renderer" }), (0, import_jsx_runtime5.jsx)(NodeRenderer, { nodeTypes: nodeTypes2, onNodeClick, onNodeDoubleClick, onNodeMouseEnter, onNodeMouseMove, onNodeMouseLeave, onNodeContextMenu, nodeClickDistance, onlyRenderVisibleElements, noPanClassName, noDragClassName, disableKeyboardA11y, nodeExtent, rfId, nodesDraggable }), (0, import_jsx_runtime5.jsx)("div", { className: "react-flow__viewport-portal" })] }) });
 }
 GraphViewComponent.displayName = "GraphView";
-var GraphView = (0, import_react3.memo)(GraphViewComponent);
+var GraphView = (0, import_react4.memo)(GraphViewComponent);
 var devWarn = createDevWarn("React Flow", "https://reactflow.dev/");
 var getInitialState = ({ nodes, edges, defaultNodes, defaultEdges, width, height, fitView, fitViewOptions, minZoom = 0.5, maxZoom = 2, nodeOrigin, nodeExtent, zIndexMode = "basic" } = {}) => {
   const nodeLookup = /* @__PURE__ */ new Map();
@@ -10751,7 +10786,7 @@ var createStore2 = ({ nodes, edges, defaultNodes, defaultEdges, width, height, f
   };
 }, Object.is);
 function ReactFlowProvider({ initialNodes: nodes, initialEdges: edges, defaultNodes, defaultEdges, initialWidth: width, initialHeight: height, initialMinZoom: minZoom, initialMaxZoom: maxZoom, initialFitViewOptions: fitViewOptions, fitView, nodeOrigin, nodeExtent, zIndexMode, children: children2 }) {
-  const [store] = (0, import_react3.useState)(() => createStore2({
+  const [store] = (0, import_react4.useState)(() => createStore2({
     nodes,
     edges,
     defaultNodes,
@@ -10766,14 +10801,14 @@ function ReactFlowProvider({ initialNodes: nodes, initialEdges: edges, defaultNo
     nodeExtent,
     zIndexMode
   }));
-  return (0, import_jsx_runtime4.jsx)(Provider$1, { value: store, children: (0, import_jsx_runtime4.jsx)(BatchProvider, { children: (0, import_jsx_runtime4.jsx)(HandleConfigProvider, { children: children2 }) }) });
+  return (0, import_jsx_runtime5.jsx)(Provider$1, { value: store, children: (0, import_jsx_runtime5.jsx)(BatchProvider, { children: (0, import_jsx_runtime5.jsx)(HandleConfigProvider, { children: children2 }) }) });
 }
 function Wrapper({ children: children2, nodes, edges, defaultNodes, defaultEdges, width, height, fitView, fitViewOptions, minZoom, maxZoom, nodeOrigin, nodeExtent, zIndexMode }) {
-  const isWrapped = (0, import_react3.useContext)(StoreContext);
+  const isWrapped = (0, import_react4.useContext)(StoreContext);
   if (isWrapped) {
-    return (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: children2 });
+    return (0, import_jsx_runtime5.jsx)(import_jsx_runtime5.Fragment, { children: children2 });
   }
-  return (0, import_jsx_runtime4.jsx)(ReactFlowProvider, { initialNodes: nodes, initialEdges: edges, defaultNodes, defaultEdges, initialWidth: width, initialHeight: height, fitView, initialFitViewOptions: fitViewOptions, initialMinZoom: minZoom, initialMaxZoom: maxZoom, nodeOrigin, nodeExtent, zIndexMode, children: children2 });
+  return (0, import_jsx_runtime5.jsx)(ReactFlowProvider, { initialNodes: nodes, initialEdges: edges, defaultNodes, defaultEdges, initialWidth: width, initialHeight: height, fitView, initialFitViewOptions: fitViewOptions, initialMinZoom: minZoom, initialMaxZoom: maxZoom, nodeOrigin, nodeExtent, zIndexMode, children: children2 });
 }
 var wrapperStyle = {
   width: "100%",
@@ -10785,19 +10820,19 @@ var wrapperStyle = {
 function ReactFlow({ nodes, edges, defaultNodes, defaultEdges, className, nodeTypes: nodeTypes2, edgeTypes: edgeTypes2, onNodeClick, onEdgeClick, onInit, onMove, onMoveStart, onMoveEnd, onConnect, onConnectStart, onConnectEnd, onClickConnectStart, onClickConnectEnd, onNodeMouseEnter, onNodeMouseMove, onNodeMouseLeave, onNodeContextMenu, onNodeDoubleClick, onNodeDragStart, onNodeDrag, onNodeDragStop, onNodesDelete, onEdgesDelete, onDelete, onSelectionChange, onSelectionDragStart, onSelectionDrag, onSelectionDragStop, onSelectionContextMenu, onSelectionStart, onSelectionEnd, onBeforeDelete, connectionMode, connectionLineType = ConnectionLineType.Bezier, connectionLineStyle, connectionLineComponent, connectionLineContainerStyle, deleteKeyCode = "Backspace", selectionKeyCode = "Shift", selectionOnDrag = false, selectionMode = SelectionMode.Full, panActivationKeyCode = "Space", multiSelectionKeyCode = isMacOs() ? "Meta" : "Control", zoomActivationKeyCode = isMacOs() ? "Meta" : "Control", snapToGrid, snapGrid, onlyRenderVisibleElements = false, selectNodesOnDrag, nodesDraggable, autoPanOnNodeFocus, nodesConnectable, nodesFocusable, nodeOrigin = defaultNodeOrigin, edgesFocusable, edgesReconnectable, elementsSelectable = true, defaultViewport: defaultViewport$1 = defaultViewport, minZoom = 0.5, maxZoom = 2, translateExtent = infiniteExtent, preventScrolling = true, nodeExtent, defaultMarkerColor = "#b1b1b7", zoomOnScroll = true, zoomOnPinch = true, panOnScroll = false, panOnScrollSpeed = 0.5, panOnScrollMode = PanOnScrollMode.Free, zoomOnDoubleClick = true, panOnDrag = true, onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneScroll, onPaneContextMenu, paneClickDistance = 1, nodeClickDistance = 0, children: children2, onReconnect, onReconnectStart, onReconnectEnd, onEdgeContextMenu, onEdgeDoubleClick, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, reconnectRadius = 10, onNodesChange, onEdgesChange, noDragClassName = "nodrag", noWheelClassName = "nowheel", noPanClassName = "nopan", fitView, fitViewOptions, connectOnClick, attributionPosition, proOptions, defaultEdgeOptions, elevateNodesOnSelect = true, elevateEdgesOnSelect = false, disableKeyboardA11y = false, autoPanOnConnect, autoPanOnNodeDrag, autoPanOnSelection = true, autoPanSpeed, connectionRadius, isValidConnection, onError, style: style2, id: id2, nodeDragThreshold, connectionDragThreshold, viewport, onViewportChange, width, height, colorMode = "light", debug, onScroll, ariaLabelConfig, zIndexMode = "basic", ...rest }, ref) {
   const rfId = id2 || "1";
   const colorModeClassName = useColorModeClass(colorMode);
-  const wrapperOnScroll = (0, import_react3.useCallback)((e) => {
+  const wrapperOnScroll = (0, import_react4.useCallback)((e) => {
     e.currentTarget.scrollTo({ top: 0, left: 0, behavior: "instant" });
     onScroll?.(e);
   }, [onScroll]);
-  return (0, import_jsx_runtime4.jsx)("div", { "data-testid": "rf__wrapper", ...rest, onScroll: wrapperOnScroll, style: { ...style2, ...wrapperStyle }, ref, className: cc(["react-flow", className, colorModeClassName]), id: id2, role: "application", children: (0, import_jsx_runtime4.jsxs)(Wrapper, { nodes, edges, width, height, fitView, fitViewOptions, minZoom, maxZoom, nodeOrigin, nodeExtent, zIndexMode, children: [(0, import_jsx_runtime4.jsx)(StoreUpdater, { nodes, edges, defaultNodes, defaultEdges, onConnect, onConnectStart, onConnectEnd, onClickConnectStart, onClickConnectEnd, nodesDraggable, autoPanOnNodeFocus, nodesConnectable, nodesFocusable, edgesFocusable, edgesReconnectable, elementsSelectable, elevateNodesOnSelect, elevateEdgesOnSelect, minZoom, maxZoom, nodeExtent, onNodesChange, onEdgesChange, snapToGrid, snapGrid, connectionMode, translateExtent, connectOnClick, defaultEdgeOptions, fitView, fitViewOptions, onNodesDelete, onEdgesDelete, onDelete, onNodeDragStart, onNodeDrag, onNodeDragStop, onSelectionDrag, onSelectionDragStart, onSelectionDragStop, onMove, onMoveStart, onMoveEnd, noPanClassName, nodeOrigin, rfId, autoPanOnConnect, autoPanOnNodeDrag, autoPanSpeed, onError, connectionRadius, isValidConnection, selectNodesOnDrag, nodeDragThreshold, connectionDragThreshold, onBeforeDelete, debug, ariaLabelConfig, zIndexMode }), (0, import_jsx_runtime4.jsx)(GraphView, { onInit, onNodeClick, onEdgeClick, onNodeMouseEnter, onNodeMouseMove, onNodeMouseLeave, onNodeContextMenu, onNodeDoubleClick, nodeTypes: nodeTypes2, edgeTypes: edgeTypes2, connectionLineType, connectionLineStyle, connectionLineComponent, connectionLineContainerStyle, selectionKeyCode, selectionOnDrag, selectionMode, deleteKeyCode, multiSelectionKeyCode, panActivationKeyCode, zoomActivationKeyCode, onlyRenderVisibleElements, defaultViewport: defaultViewport$1, translateExtent, minZoom, maxZoom, preventScrolling, zoomOnScroll, zoomOnPinch, zoomOnDoubleClick, panOnScroll, panOnScrollSpeed, panOnScrollMode, panOnDrag, autoPanOnSelection, onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneScroll, onPaneContextMenu, paneClickDistance, nodeClickDistance, onSelectionContextMenu, onSelectionStart, onSelectionEnd, onReconnect, onReconnectStart, onReconnectEnd, onEdgeContextMenu, onEdgeDoubleClick, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, reconnectRadius, defaultMarkerColor, noDragClassName, noWheelClassName, noPanClassName, rfId, disableKeyboardA11y, nodeExtent, viewport, onViewportChange, nodesDraggable }), (0, import_jsx_runtime4.jsx)(SelectionListener, { onSelectionChange }), children2, (0, import_jsx_runtime4.jsx)(Attribution, { proOptions, position: attributionPosition }), (0, import_jsx_runtime4.jsx)(A11yDescriptions, { rfId, disableKeyboardA11y })] }) });
+  return (0, import_jsx_runtime5.jsx)("div", { "data-testid": "rf__wrapper", ...rest, onScroll: wrapperOnScroll, style: { ...style2, ...wrapperStyle }, ref, className: cc(["react-flow", className, colorModeClassName]), id: id2, role: "application", children: (0, import_jsx_runtime5.jsxs)(Wrapper, { nodes, edges, width, height, fitView, fitViewOptions, minZoom, maxZoom, nodeOrigin, nodeExtent, zIndexMode, children: [(0, import_jsx_runtime5.jsx)(StoreUpdater, { nodes, edges, defaultNodes, defaultEdges, onConnect, onConnectStart, onConnectEnd, onClickConnectStart, onClickConnectEnd, nodesDraggable, autoPanOnNodeFocus, nodesConnectable, nodesFocusable, edgesFocusable, edgesReconnectable, elementsSelectable, elevateNodesOnSelect, elevateEdgesOnSelect, minZoom, maxZoom, nodeExtent, onNodesChange, onEdgesChange, snapToGrid, snapGrid, connectionMode, translateExtent, connectOnClick, defaultEdgeOptions, fitView, fitViewOptions, onNodesDelete, onEdgesDelete, onDelete, onNodeDragStart, onNodeDrag, onNodeDragStop, onSelectionDrag, onSelectionDragStart, onSelectionDragStop, onMove, onMoveStart, onMoveEnd, noPanClassName, nodeOrigin, rfId, autoPanOnConnect, autoPanOnNodeDrag, autoPanSpeed, onError, connectionRadius, isValidConnection, selectNodesOnDrag, nodeDragThreshold, connectionDragThreshold, onBeforeDelete, debug, ariaLabelConfig, zIndexMode }), (0, import_jsx_runtime5.jsx)(GraphView, { onInit, onNodeClick, onEdgeClick, onNodeMouseEnter, onNodeMouseMove, onNodeMouseLeave, onNodeContextMenu, onNodeDoubleClick, nodeTypes: nodeTypes2, edgeTypes: edgeTypes2, connectionLineType, connectionLineStyle, connectionLineComponent, connectionLineContainerStyle, selectionKeyCode, selectionOnDrag, selectionMode, deleteKeyCode, multiSelectionKeyCode, panActivationKeyCode, zoomActivationKeyCode, onlyRenderVisibleElements, defaultViewport: defaultViewport$1, translateExtent, minZoom, maxZoom, preventScrolling, zoomOnScroll, zoomOnPinch, zoomOnDoubleClick, panOnScroll, panOnScrollSpeed, panOnScrollMode, panOnDrag, autoPanOnSelection, onPaneClick, onPaneMouseEnter, onPaneMouseMove, onPaneMouseLeave, onPaneScroll, onPaneContextMenu, paneClickDistance, nodeClickDistance, onSelectionContextMenu, onSelectionStart, onSelectionEnd, onReconnect, onReconnectStart, onReconnectEnd, onEdgeContextMenu, onEdgeDoubleClick, onEdgeMouseEnter, onEdgeMouseMove, onEdgeMouseLeave, reconnectRadius, defaultMarkerColor, noDragClassName, noWheelClassName, noPanClassName, rfId, disableKeyboardA11y, nodeExtent, viewport, onViewportChange, nodesDraggable }), (0, import_jsx_runtime5.jsx)(SelectionListener, { onSelectionChange }), children2, (0, import_jsx_runtime5.jsx)(Attribution, { proOptions, position: attributionPosition }), (0, import_jsx_runtime5.jsx)(A11yDescriptions, { rfId, disableKeyboardA11y })] }) });
 }
 var index = fixedForwardRef(ReactFlow);
 var error014 = errorMessages["error014"]();
 function LinePattern({ dimensions, lineWidth, variant, className }) {
-  return (0, import_jsx_runtime4.jsx)("path", { strokeWidth: lineWidth, d: `M${dimensions[0] / 2} 0 V${dimensions[1]} M0 ${dimensions[1] / 2} H${dimensions[0]}`, className: cc(["react-flow__background-pattern", variant, className]) });
+  return (0, import_jsx_runtime5.jsx)("path", { strokeWidth: lineWidth, d: `M${dimensions[0] / 2} 0 V${dimensions[1]} M0 ${dimensions[1] / 2} H${dimensions[0]}`, className: cc(["react-flow__background-pattern", variant, className]) });
 }
 function DotPattern({ radius, className }) {
-  return (0, import_jsx_runtime4.jsx)("circle", { cx: radius, cy: radius, r: radius, className: cc(["react-flow__background-pattern", "dots", className]) });
+  return (0, import_jsx_runtime5.jsx)("circle", { cx: radius, cy: radius, r: radius, className: cc(["react-flow__background-pattern", "dots", className]) });
 }
 var BackgroundVariant;
 (function(BackgroundVariant2) {
@@ -10826,7 +10861,7 @@ function BackgroundComponent({
   className,
   patternClassName
 }) {
-  const ref = (0, import_react3.useRef)(null);
+  const ref = (0, import_react4.useRef)(null);
   const { transform: transform2, patternId } = useStore(selector$3, shallow$1);
   const patternSize = size || defaultSize[variant];
   const isDots = variant === BackgroundVariant.Dots;
@@ -10841,32 +10876,32 @@ function BackgroundComponent({
     offsetXY[1] * transform2[2] + patternDimensions[1] / 2
   ];
   const _patternId = `${patternId}${id2 ? id2 : ""}`;
-  return (0, import_jsx_runtime4.jsxs)("svg", { className: cc(["react-flow__background", className]), style: {
+  return (0, import_jsx_runtime5.jsxs)("svg", { className: cc(["react-flow__background", className]), style: {
     ...style2,
     ...containerStyle,
     "--xy-background-color-props": bgColor,
     "--xy-background-pattern-color-props": color2
-  }, ref, "data-testid": "rf__background", children: [(0, import_jsx_runtime4.jsx)("pattern", { id: _patternId, x: transform2[0] % scaledGap[0], y: transform2[1] % scaledGap[1], width: scaledGap[0], height: scaledGap[1], patternUnits: "userSpaceOnUse", patternTransform: `translate(-${scaledOffset[0]},-${scaledOffset[1]})`, children: isDots ? (0, import_jsx_runtime4.jsx)(DotPattern, { radius: scaledSize / 2, className: patternClassName }) : (0, import_jsx_runtime4.jsx)(LinePattern, { dimensions: patternDimensions, lineWidth, variant, className: patternClassName }) }), (0, import_jsx_runtime4.jsx)("rect", { x: "0", y: "0", width: "100%", height: "100%", fill: `url(#${_patternId})` })] });
+  }, ref, "data-testid": "rf__background", children: [(0, import_jsx_runtime5.jsx)("pattern", { id: _patternId, x: transform2[0] % scaledGap[0], y: transform2[1] % scaledGap[1], width: scaledGap[0], height: scaledGap[1], patternUnits: "userSpaceOnUse", patternTransform: `translate(-${scaledOffset[0]},-${scaledOffset[1]})`, children: isDots ? (0, import_jsx_runtime5.jsx)(DotPattern, { radius: scaledSize / 2, className: patternClassName }) : (0, import_jsx_runtime5.jsx)(LinePattern, { dimensions: patternDimensions, lineWidth, variant, className: patternClassName }) }), (0, import_jsx_runtime5.jsx)("rect", { x: "0", y: "0", width: "100%", height: "100%", fill: `url(#${_patternId})` })] });
 }
 BackgroundComponent.displayName = "Background";
-var Background = (0, import_react3.memo)(BackgroundComponent);
+var Background = (0, import_react4.memo)(BackgroundComponent);
 function PlusIcon() {
-  return (0, import_jsx_runtime4.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 32", children: (0, import_jsx_runtime4.jsx)("path", { d: "M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z" }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 32", children: (0, import_jsx_runtime5.jsx)("path", { d: "M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z" }) });
 }
 function MinusIcon() {
-  return (0, import_jsx_runtime4.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 5", children: (0, import_jsx_runtime4.jsx)("path", { d: "M0 0h32v4.2H0z" }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 5", children: (0, import_jsx_runtime5.jsx)("path", { d: "M0 0h32v4.2H0z" }) });
 }
 function FitViewIcon() {
-  return (0, import_jsx_runtime4.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 30", children: (0, import_jsx_runtime4.jsx)("path", { d: "M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z" }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 32 30", children: (0, import_jsx_runtime5.jsx)("path", { d: "M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z" }) });
 }
 function LockIcon() {
-  return (0, import_jsx_runtime4.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 25 32", children: (0, import_jsx_runtime4.jsx)("path", { d: "M21.333 10.667H19.81V7.619C19.81 3.429 16.38 0 12.19 0 8 0 4.571 3.429 4.571 7.619v3.048H3.048A3.056 3.056 0 000 13.714v15.238A3.056 3.056 0 003.048 32h18.285a3.056 3.056 0 003.048-3.048V13.714a3.056 3.056 0 00-3.048-3.047zM12.19 24.533a3.056 3.056 0 01-3.047-3.047 3.056 3.056 0 013.047-3.048 3.056 3.056 0 013.048 3.048 3.056 3.056 0 01-3.048 3.047zm4.724-13.866H7.467V7.619c0-2.59 2.133-4.724 4.723-4.724 2.591 0 4.724 2.133 4.724 4.724v3.048z" }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 25 32", children: (0, import_jsx_runtime5.jsx)("path", { d: "M21.333 10.667H19.81V7.619C19.81 3.429 16.38 0 12.19 0 8 0 4.571 3.429 4.571 7.619v3.048H3.048A3.056 3.056 0 000 13.714v15.238A3.056 3.056 0 003.048 32h18.285a3.056 3.056 0 003.048-3.048V13.714a3.056 3.056 0 00-3.048-3.047zM12.19 24.533a3.056 3.056 0 01-3.047-3.047 3.056 3.056 0 013.047-3.048 3.056 3.056 0 013.048 3.048 3.056 3.056 0 01-3.048 3.047zm4.724-13.866H7.467V7.619c0-2.59 2.133-4.724 4.723-4.724 2.591 0 4.724 2.133 4.724 4.724v3.048z" }) });
 }
 function UnlockIcon() {
-  return (0, import_jsx_runtime4.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 25 32", children: (0, import_jsx_runtime4.jsx)("path", { d: "M21.333 10.667H19.81V7.619C19.81 3.429 16.38 0 12.19 0c-4.114 1.828-1.37 2.133.305 2.438 1.676.305 4.42 2.59 4.42 5.181v3.048H3.047A3.056 3.056 0 000 13.714v15.238A3.056 3.056 0 003.048 32h18.285a3.056 3.056 0 003.048-3.048V13.714a3.056 3.056 0 00-3.048-3.047zM12.19 24.533a3.056 3.056 0 01-3.047-3.047 3.056 3.056 0 013.047-3.048 3.056 3.056 0 013.048 3.048 3.056 3.056 0 01-3.048 3.047z" }) });
+  return (0, import_jsx_runtime5.jsx)("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 25 32", children: (0, import_jsx_runtime5.jsx)("path", { d: "M21.333 10.667H19.81V7.619C19.81 3.429 16.38 0 12.19 0c-4.114 1.828-1.37 2.133.305 2.438 1.676.305 4.42 2.59 4.42 5.181v3.048H3.047A3.056 3.056 0 000 13.714v15.238A3.056 3.056 0 003.048 32h18.285a3.056 3.056 0 003.048-3.048V13.714a3.056 3.056 0 00-3.048-3.047zM12.19 24.533a3.056 3.056 0 01-3.047-3.047 3.056 3.056 0 013.047-3.048 3.056 3.056 0 013.048 3.048 3.056 3.056 0 01-3.048 3.047z" }) });
 }
 function ControlButton({ children: children2, className, ...rest }) {
-  return (0, import_jsx_runtime4.jsx)("button", { type: "button", className: cc(["react-flow__controls-button", className]), ...rest, children: children2 });
+  return (0, import_jsx_runtime5.jsx)("button", { type: "button", className: cc(["react-flow__controls-button", className]), ...rest, children: children2 });
 }
 var selector$2 = (s) => ({
   isInteractive: s.nodesDraggable || s.nodesConnectable || s.elementsSelectable,
@@ -10899,20 +10934,20 @@ function ControlsComponent({ style: style2, showZoom = true, showFitView = true,
     onInteractiveChange?.(!isInteractive);
   };
   const orientationClass = orientation === "horizontal" ? "horizontal" : "vertical";
-  return (0, import_jsx_runtime4.jsxs)(Panel, { className: cc(["react-flow__controls", orientationClass, className]), position, style: style2, "data-testid": "rf__controls", "aria-label": ariaLabel ?? ariaLabelConfig["controls.ariaLabel"], children: [showZoom && (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [(0, import_jsx_runtime4.jsx)(ControlButton, { onClick: onZoomInHandler, className: "react-flow__controls-zoomin", title: ariaLabelConfig["controls.zoomIn.ariaLabel"], "aria-label": ariaLabelConfig["controls.zoomIn.ariaLabel"], disabled: maxZoomReached, children: (0, import_jsx_runtime4.jsx)(PlusIcon, {}) }), (0, import_jsx_runtime4.jsx)(ControlButton, { onClick: onZoomOutHandler, className: "react-flow__controls-zoomout", title: ariaLabelConfig["controls.zoomOut.ariaLabel"], "aria-label": ariaLabelConfig["controls.zoomOut.ariaLabel"], disabled: minZoomReached, children: (0, import_jsx_runtime4.jsx)(MinusIcon, {}) })] }), showFitView && (0, import_jsx_runtime4.jsx)(ControlButton, { className: "react-flow__controls-fitview", onClick: onFitViewHandler, title: ariaLabelConfig["controls.fitView.ariaLabel"], "aria-label": ariaLabelConfig["controls.fitView.ariaLabel"], children: (0, import_jsx_runtime4.jsx)(FitViewIcon, {}) }), showInteractive && (0, import_jsx_runtime4.jsx)(ControlButton, { className: "react-flow__controls-interactive", onClick: onToggleInteractivity, title: ariaLabelConfig["controls.interactive.ariaLabel"], "aria-label": ariaLabelConfig["controls.interactive.ariaLabel"], children: isInteractive ? (0, import_jsx_runtime4.jsx)(UnlockIcon, {}) : (0, import_jsx_runtime4.jsx)(LockIcon, {}) }), children2] });
+  return (0, import_jsx_runtime5.jsxs)(Panel, { className: cc(["react-flow__controls", orientationClass, className]), position, style: style2, "data-testid": "rf__controls", "aria-label": ariaLabel ?? ariaLabelConfig["controls.ariaLabel"], children: [showZoom && (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [(0, import_jsx_runtime5.jsx)(ControlButton, { onClick: onZoomInHandler, className: "react-flow__controls-zoomin", title: ariaLabelConfig["controls.zoomIn.ariaLabel"], "aria-label": ariaLabelConfig["controls.zoomIn.ariaLabel"], disabled: maxZoomReached, children: (0, import_jsx_runtime5.jsx)(PlusIcon, {}) }), (0, import_jsx_runtime5.jsx)(ControlButton, { onClick: onZoomOutHandler, className: "react-flow__controls-zoomout", title: ariaLabelConfig["controls.zoomOut.ariaLabel"], "aria-label": ariaLabelConfig["controls.zoomOut.ariaLabel"], disabled: minZoomReached, children: (0, import_jsx_runtime5.jsx)(MinusIcon, {}) })] }), showFitView && (0, import_jsx_runtime5.jsx)(ControlButton, { className: "react-flow__controls-fitview", onClick: onFitViewHandler, title: ariaLabelConfig["controls.fitView.ariaLabel"], "aria-label": ariaLabelConfig["controls.fitView.ariaLabel"], children: (0, import_jsx_runtime5.jsx)(FitViewIcon, {}) }), showInteractive && (0, import_jsx_runtime5.jsx)(ControlButton, { className: "react-flow__controls-interactive", onClick: onToggleInteractivity, title: ariaLabelConfig["controls.interactive.ariaLabel"], "aria-label": ariaLabelConfig["controls.interactive.ariaLabel"], children: isInteractive ? (0, import_jsx_runtime5.jsx)(UnlockIcon, {}) : (0, import_jsx_runtime5.jsx)(LockIcon, {}) }), children2] });
 }
 ControlsComponent.displayName = "Controls";
-var Controls = (0, import_react3.memo)(ControlsComponent);
+var Controls = (0, import_react4.memo)(ControlsComponent);
 function MiniMapNodeComponent({ id: id2, x, y, width, height, style: style2, color: color2, strokeColor, strokeWidth, className, borderRadius, shapeRendering, selected: selected2, onClick }) {
   const { background, backgroundColor } = style2 || {};
   const fill = color2 || background || backgroundColor;
-  return (0, import_jsx_runtime4.jsx)("rect", { className: cc(["react-flow__minimap-node", { selected: selected2 }, className]), x, y, rx: borderRadius, ry: borderRadius, width, height, style: {
+  return (0, import_jsx_runtime5.jsx)("rect", { className: cc(["react-flow__minimap-node", { selected: selected2 }, className]), x, y, rx: borderRadius, ry: borderRadius, width, height, style: {
     fill,
     stroke: strokeColor,
     strokeWidth
   }, shapeRendering, onClick: onClick ? (event) => onClick(event, id2) : void 0 });
 }
-var MiniMapNode = (0, import_react3.memo)(MiniMapNodeComponent);
+var MiniMapNode = (0, import_react4.memo)(MiniMapNodeComponent);
 var selectorNodeIds = (s) => s.nodes.map((node) => node.id);
 var getAttrFunction = (func) => func instanceof Function ? func : () => func;
 function MiniMapNodes({
@@ -10933,7 +10968,7 @@ function MiniMapNodes({
   const nodeStrokeColorFunc = getAttrFunction(nodeStrokeColor);
   const nodeClassNameFunc = getAttrFunction(nodeClassName);
   const shapeRendering = typeof window === "undefined" || !!window.chrome ? "crispEdges" : "geometricPrecision";
-  return (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: nodeIds.map((nodeId) => (
+  return (0, import_jsx_runtime5.jsx)(import_jsx_runtime5.Fragment, { children: nodeIds.map((nodeId) => (
     /*
      * The split of responsibilities between MiniMapNodes and
      * NodeComponentWrapper may appear weird. However, it’s designed to
@@ -10941,7 +10976,7 @@ function MiniMapNodes({
      *
      * For more details, see a similar commit in `NodeRenderer/index.tsx`.
      */
-    (0, import_jsx_runtime4.jsx)(NodeComponentWrapper, { id: nodeId, nodeColorFunc, nodeStrokeColorFunc, nodeClassNameFunc, nodeBorderRadius, nodeStrokeWidth, NodeComponent, onClick, shapeRendering }, nodeId)
+    (0, import_jsx_runtime5.jsx)(NodeComponentWrapper, { id: nodeId, nodeColorFunc, nodeStrokeColorFunc, nodeClassNameFunc, nodeBorderRadius, nodeStrokeWidth, NodeComponent, onClick, shapeRendering }, nodeId)
   )) });
 }
 function NodeComponentWrapperInner({ id: id2, nodeColorFunc, nodeStrokeColorFunc, nodeClassNameFunc, nodeBorderRadius, nodeStrokeWidth, shapeRendering, NodeComponent, onClick }) {
@@ -10964,10 +10999,10 @@ function NodeComponentWrapperInner({ id: id2, nodeColorFunc, nodeStrokeColorFunc
   if (!node || node.hidden || !nodeHasDimensions(node)) {
     return null;
   }
-  return (0, import_jsx_runtime4.jsx)(NodeComponent, { x, y, width, height, style: node.style, selected: !!node.selected, className: nodeClassNameFunc(node), color: nodeColorFunc(node), borderRadius: nodeBorderRadius, strokeColor: nodeStrokeColorFunc(node), strokeWidth: nodeStrokeWidth, shapeRendering, onClick, id: node.id });
+  return (0, import_jsx_runtime5.jsx)(NodeComponent, { x, y, width, height, style: node.style, selected: !!node.selected, className: nodeClassNameFunc(node), color: nodeColorFunc(node), borderRadius: nodeBorderRadius, strokeColor: nodeStrokeColorFunc(node), strokeWidth: nodeStrokeWidth, shapeRendering, onClick, id: node.id });
 }
-var NodeComponentWrapper = (0, import_react3.memo)(NodeComponentWrapperInner);
-var MiniMapNodes$1 = (0, import_react3.memo)(MiniMapNodes);
+var NodeComponentWrapper = (0, import_react4.memo)(NodeComponentWrapperInner);
+var MiniMapNodes$1 = (0, import_react4.memo)(MiniMapNodes);
 var defaultWidth = 200;
 var defaultHeight = 150;
 var filterHidden = (node) => !node.hidden;
@@ -11027,7 +11062,7 @@ function MiniMapComponent({
   offsetScale = 5
 }) {
   const store = useStoreApi();
-  const svg = (0, import_react3.useRef)(null);
+  const svg = (0, import_react4.useRef)(null);
   const { boundingRect, panZoom, viewBB, rfId, translateExtent, flowWidth, flowHeight, ariaLabelConfig } = useStore(selector$1, areEqual);
   const elementWidth = style2?.width ?? defaultWidth;
   const elementHeight = style2?.height ?? defaultHeight;
@@ -11042,10 +11077,10 @@ function MiniMapComponent({
   const width = viewWidth + offset * 2;
   const height = viewHeight + offset * 2;
   const labelledBy = `${ARIA_LABEL_KEY}-${rfId}`;
-  const viewScaleRef = (0, import_react3.useRef)(0);
-  const minimapInstance = (0, import_react3.useRef)();
+  const viewScaleRef = (0, import_react4.useRef)(0);
+  const minimapInstance = (0, import_react4.useRef)();
   viewScaleRef.current = viewScale;
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const currentPanZoom = store.getState().panZoom;
     if (svg.current && currentPanZoom) {
       minimapInstance.current = XYMinimap({
@@ -11059,7 +11094,7 @@ function MiniMapComponent({
       };
     }
   }, [panZoom]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     minimapInstance.current?.update({
       translateExtent,
       width: flowWidth,
@@ -11074,13 +11109,13 @@ function MiniMapComponent({
     const [x2, y2] = minimapInstance.current?.pointer(event) || [0, 0];
     onClick(event, { x: x2, y: y2 });
   } : void 0;
-  const nodeClickHandler = (0, import_react3.useCallback)((event, nodeId) => {
+  const nodeClickHandler = (0, import_react4.useCallback)((event, nodeId) => {
     const node = store.getState().nodeLookup.get(nodeId).internals.userNode;
     onNodeClick?.(event, node);
   }, [onNodeClick]);
   const onSvgNodeClick = onNodeClick ? nodeClickHandler : void 0;
   const _ariaLabel = ariaLabel ?? ariaLabelConfig["minimap.ariaLabel"];
-  return (0, import_jsx_runtime4.jsx)(Panel, { position, style: {
+  return (0, import_jsx_runtime5.jsx)(Panel, { position, style: {
     ...style2,
     "--xy-minimap-background-color-props": typeof bgColor === "string" ? bgColor : void 0,
     "--xy-minimap-mask-background-color-props": typeof maskColor === "string" ? maskColor : void 0,
@@ -11089,11 +11124,11 @@ function MiniMapComponent({
     "--xy-minimap-node-background-color-props": typeof nodeColor === "string" ? nodeColor : void 0,
     "--xy-minimap-node-stroke-color-props": typeof nodeStrokeColor === "string" ? nodeStrokeColor : void 0,
     "--xy-minimap-node-stroke-width-props": typeof nodeStrokeWidth === "number" ? nodeStrokeWidth : void 0
-  }, className: cc(["react-flow__minimap", className]), "data-testid": "rf__minimap", children: (0, import_jsx_runtime4.jsxs)("svg", { width: elementWidth, height: elementHeight, viewBox: `${x} ${y} ${width} ${height}`, className: "react-flow__minimap-svg", role: "img", "aria-labelledby": labelledBy, ref: svg, onClick: onSvgClick, children: [_ariaLabel && (0, import_jsx_runtime4.jsx)("title", { id: labelledBy, children: _ariaLabel }), (0, import_jsx_runtime4.jsx)(MiniMapNodes$1, { onClick: onSvgNodeClick, nodeColor, nodeStrokeColor, nodeBorderRadius, nodeClassName, nodeStrokeWidth, nodeComponent }), (0, import_jsx_runtime4.jsx)("path", { className: "react-flow__minimap-mask", d: `M${x - offset},${y - offset}h${width + offset * 2}v${height + offset * 2}h${-width - offset * 2}z
+  }, className: cc(["react-flow__minimap", className]), "data-testid": "rf__minimap", children: (0, import_jsx_runtime5.jsxs)("svg", { width: elementWidth, height: elementHeight, viewBox: `${x} ${y} ${width} ${height}`, className: "react-flow__minimap-svg", role: "img", "aria-labelledby": labelledBy, ref: svg, onClick: onSvgClick, children: [_ariaLabel && (0, import_jsx_runtime5.jsx)("title", { id: labelledBy, children: _ariaLabel }), (0, import_jsx_runtime5.jsx)(MiniMapNodes$1, { onClick: onSvgNodeClick, nodeColor, nodeStrokeColor, nodeBorderRadius, nodeClassName, nodeStrokeWidth, nodeComponent }), (0, import_jsx_runtime5.jsx)("path", { className: "react-flow__minimap-mask", d: `M${x - offset},${y - offset}h${width + offset * 2}v${height + offset * 2}h${-width - offset * 2}z
         M${viewBB.x},${viewBB.y}h${viewBB.width}v${viewBB.height}h${-viewBB.width}z`, fillRule: "evenodd", pointerEvents: "none" })] }) });
 }
 MiniMapComponent.displayName = "MiniMap";
-var MiniMap = (0, import_react3.memo)(MiniMapComponent);
+var MiniMap = (0, import_react4.memo)(MiniMapComponent);
 var scaleSelector = (calculateScale) => (store) => calculateScale ? `${Math.max(1 / store.transform[2], 1)}` : void 0;
 var defaultPositions = {
   [ResizeControlVariant.Line]: "right",
@@ -11103,12 +11138,12 @@ function ResizeControl({ nodeId, position, variant = ResizeControlVariant.Handle
   const contextNodeId = useNodeId();
   const id2 = typeof nodeId === "string" ? nodeId : contextNodeId;
   const store = useStoreApi();
-  const resizeControlRef = (0, import_react3.useRef)(null);
+  const resizeControlRef = (0, import_react4.useRef)(null);
   const isHandleControl = variant === ResizeControlVariant.Handle;
-  const scale = useStore((0, import_react3.useCallback)(scaleSelector(isHandleControl && autoScale), [isHandleControl, autoScale]), shallow$1);
-  const resizer = (0, import_react3.useRef)(null);
+  const scale = useStore((0, import_react4.useCallback)(scaleSelector(isHandleControl && autoScale), [isHandleControl, autoScale]), shallow$1);
+  const resizer = (0, import_react4.useRef)(null);
   const controlPosition = position ?? defaultPositions[variant];
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (!resizeControlRef.current || !id2) {
       return;
     }
@@ -11229,13 +11264,13 @@ function ResizeControl({ nodeId, position, variant = ResizeControlVariant.Handle
     shouldResize
   ]);
   const positionClassNames = controlPosition.split("-");
-  return (0, import_jsx_runtime4.jsx)("div", { className: cc(["react-flow__resize-control", "nodrag", ...positionClassNames, variant, className]), ref: resizeControlRef, style: {
+  return (0, import_jsx_runtime5.jsx)("div", { className: cc(["react-flow__resize-control", "nodrag", ...positionClassNames, variant, className]), ref: resizeControlRef, style: {
     ...style2,
     scale,
     ...color2 && { [isHandleControl ? "backgroundColor" : "borderColor"]: color2 }
   }, children: children2 });
 }
-var NodeResizeControl = (0, import_react3.memo)(ResizeControl);
+var NodeResizeControl = (0, import_react4.memo)(ResizeControl);
 
 // dsh-css: dsh-css:node_modules/.pnpm/@xyflow+react@12.12.1_@type_abdc265b2efc92c7484aab978dac0c93/node_modules/@xyflow/react/dist/style.css
 var __tagId2 = "dsh-talk-map/style.css";
@@ -11379,13 +11414,13 @@ function lastPushFor(fromCardId, toCardId) {
 }
 
 // src/client/DigestDialog.tsx
-var import_react4 = require("react");
-var import_jsx_runtime5 = require("react/jsx-runtime");
+var import_react5 = require("react");
+var import_jsx_runtime6 = require("react/jsx-runtime");
 function DigestDialog(props) {
-  const textRef = (0, import_react4.useRef)(null);
-  const onCloseRef = (0, import_react4.useRef)(props.onClose);
+  const textRef = (0, import_react5.useRef)(null);
+  const onCloseRef = (0, import_react5.useRef)(props.onClose);
   onCloseRef.current = props.onClose;
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const release = mapUi.claimEscape("digest-dialog");
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
@@ -11401,7 +11436,7 @@ function DigestDialog(props) {
   const empty2 = digestIsEmpty2(props.digest);
   const pushText = empty2 ? "" : buildPushText(props.title, props.digest);
   const injectText = empty2 ? "" : buildInjectionText(props.title, props.digest);
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     "div",
     {
       className: talk_map_default["dialogBackdrop"],
@@ -11409,16 +11444,16 @@ function DigestDialog(props) {
       onMouseDown: (event) => {
         if (event.target === event.currentTarget) props.onClose();
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: talk_map_default["digestDialog"], onMouseDown: (event) => {
+      children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: talk_map_default["digestDialog"], onMouseDown: (event) => {
         event.stopPropagation();
       }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: talk_map_default["digestDialogHead"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: talk_map_default["digestDialogTitle"], children: t("digest.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: talk_map_default["digestDialogFrom"], children: props.title })
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: talk_map_default["digestDialogHead"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: talk_map_default["digestDialogTitle"], children: t("digest.title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: talk_map_default["digestDialogFrom"], children: props.title })
         ] }),
-        empty2 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: talk_map_default["digestEmpty"], children: t("digest.empty") }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: talk_map_default["digestLabel"], children: t("digest.pushLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        empty2 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: talk_map_default["digestEmpty"], children: t("digest.empty") }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: talk_map_default["digestLabel"], children: t("digest.pushLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
             "textarea",
             {
               ref: textRef,
@@ -11431,8 +11466,8 @@ function DigestDialog(props) {
               }
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: talk_map_default["digestLabel"], children: t("digest.injectLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: talk_map_default["digestLabel"], children: t("digest.injectLabel") }),
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
             "textarea",
             {
               className: talk_map_default["digestText"],
@@ -11445,8 +11480,8 @@ function DigestDialog(props) {
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: talk_map_default["digestActions"], children: [
-          empty2 ? null : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: talk_map_default["digestActions"], children: [
+          empty2 ? null : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
             "button",
             {
               type: "button",
@@ -11459,7 +11494,7 @@ function DigestDialog(props) {
               children: t("digest.copy")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: talk_map_default["spawnBtnGhost"], onClick: props.onClose, children: t("digest.close") })
+          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: talk_map_default["spawnBtnGhost"], onClick: props.onClose, children: t("digest.close") })
         ] })
       ] })
     }
@@ -12354,63 +12389,63 @@ function putPreview(sessionId, text, stamp) {
 }
 
 // src/client/ContextMenu.tsx
-var import_react5 = require("react");
+var import_react6 = require("react");
 
 // src/client/MenuIcons.tsx
-var import_jsx_runtime6 = require("react/jsx-runtime");
+var import_jsx_runtime7 = require("react/jsx-runtime");
 var PATHS = {
-  copy: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M6 5.5h9.2c.7 0 1.3.6 1.3 1.3v9.2c0 .7-.6 1.3-1.3 1.3H6c-.7 0-1.3-.6-1.3-1.3V6.8c0-.7.6-1.3 1.3-1.3z", opacity: "0.35" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M5.2 11V4.4c0-.7.6-1.3 1.3-1.3H13" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M8.2 8.2h8.6c.7 0 1.3.6 1.3 1.3v8.6c0 .7-.6 1.3-1.3 1.3H8.2c-.7 0-1.3-.6-1.3-1.3V9.5c0-.7.6-1.3 1.3-1.3z" })
+  copy: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "currentColor", d: "M6 5.5h9.2c.7 0 1.3.6 1.3 1.3v9.2c0 .7-.6 1.3-1.3 1.3H6c-.7 0-1.3-.6-1.3-1.3V6.8c0-.7.6-1.3 1.3-1.3z", opacity: "0.35" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M5.2 11V4.4c0-.7.6-1.3 1.3-1.3H13" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinejoin: "round", d: "M8.2 8.2h8.6c.7 0 1.3.6 1.3 1.3v8.6c0 .7-.6 1.3-1.3 1.3H8.2c-.7 0-1.3-.6-1.3-1.3V9.5c0-.7.6-1.3 1.3-1.3z" })
   ] }),
-  digest: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_jsx_runtime6.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M5 2h10l4 4v16H5V2zm9 1.5V7h3.5L14 3.5zM7 11h10v1.6H7V11zm0 3.4h10v1.6H7v-1.6zm0 3.4h6.5V19H7v-1.2z" }) }),
-  pin: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }),
-  unpin: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", opacity: "0.4", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "currentColor", d: "M3.6 2.4 2.4 3.6l18 18 1.2-1.2z" })
+  digest: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_jsx_runtime7.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "currentColor", d: "M5 2h10l4 4v16H5V2zm9 1.5V7h3.5L14 3.5zM7 11h10v1.6H7V11zm0 3.4h10v1.6H7v-1.6zm0 3.4h6.5V19H7v-1.2z" }) }),
+  pin: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "currentColor", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }),
+  unpin: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "currentColor", opacity: "0.4", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "currentColor", d: "M3.6 2.4 2.4 3.6l18 18 1.2-1.2z" })
   ] }),
-  rename: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M14.9 3.5a2 2 0 0 1 2.9 2.9L7.4 16.8 3.4 18l1.2-4z" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M13.2 5.2 16.6 8.6" })
+  rename: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M14.9 3.5a2 2 0 0 1 2.9 2.9L7.4 16.8 3.4 18l1.2-4z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M13.2 5.2 16.6 8.6" })
   ] }),
-  unread: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("circle", { cx: "12", cy: "12", r: "8.3", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("circle", { cx: "12", cy: "12", r: "3.2", fill: "currentColor" })
+  unread: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "12", cy: "12", r: "8.3", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "12", cy: "12", r: "3.2", fill: "currentColor" })
   ] }),
-  archive: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "3.2", y: "4", width: "17.6", height: "4.6", rx: "1.3", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M5.2 8.6v9.1c0 .8.6 1.4 1.4 1.4h10.8c.8 0 1.4-.6 1.4-1.4V8.6M10 12.6h4" })
+  archive: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "3.2", y: "4", width: "17.6", height: "4.6", rx: "1.3", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M5.2 8.6v9.1c0 .8.6 1.4 1.4 1.4h10.8c.8 0 1.4-.6 1.4-1.4V8.6M10 12.6h4" })
   ] }),
-  delete: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M4 6.3h16M9.5 6.3V4.1h5v2.2" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M6.3 6.3 7.5 20h9l1.2-13.7M10.3 9.9v6.4M13.7 9.9v6.4" })
+  delete: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M4 6.3h16M9.5 6.3V4.1h5v2.2" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M6.3 6.3 7.5 20h9l1.2-13.7M10.3 9.9v6.4M13.7 9.9v6.4" })
   ] }),
-  batch: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "3.6", y: "3.6", width: "8.2", height: "8.2", rx: "1.6", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "10.6", y: "10.6", width: "9.8", height: "9.8", rx: "1.8", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeDasharray: "3 2" })
+  batch: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "3.6", y: "3.6", width: "8.2", height: "8.2", rx: "1.6", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "10.6", y: "10.6", width: "9.8", height: "9.8", rx: "1.8", fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeDasharray: "3 2" })
   ] }),
-  open: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M13.6 4.6h5.8v5.8M19.4 4.6 11.2 12.8" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M18 14.5v4c0 .8-.6 1.4-1.4 1.4H5.4c-.8 0-1.4-.6-1.4-1.4V7.3c0-.8.6-1.4 1.4-1.4h4" })
+  open: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", strokeLinejoin: "round", d: "M13.6 4.6h5.8v5.8M19.4 4.6 11.2 12.8" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M18 14.5v4c0 .8-.6 1.4-1.4 1.4H5.4c-.8 0-1.4-.6-1.4-1.4V7.3c0-.8.6-1.4 1.4-1.4h4" })
   ] }),
-  group: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "3.4", y: "4", width: "17.2", height: "16", rx: "2.4", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M3.4 9.2h17.2" })
+  group: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "3.4", y: "4", width: "17.2", height: "16", rx: "2.4", fill: "none", stroke: "currentColor", strokeWidth: "1.9" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { fill: "none", stroke: "currentColor", strokeWidth: "1.9", strokeLinecap: "round", d: "M3.4 9.2h17.2" })
   ] })
 };
 function MenuIcon(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("svg", { className: talk_map_default["menuIcon"], viewBox: "0 0 24 24", width: "14", height: "14", "aria-hidden": "true", children: PATHS[props.name] });
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("svg", { className: talk_map_default["menuIcon"], viewBox: "0 0 24 24", width: "14", height: "14", "aria-hidden": "true", children: PATHS[props.name] });
 }
 
 // src/client/ContextMenu.tsx
-var import_jsx_runtime7 = require("react/jsx-runtime");
+var import_jsx_runtime8 = require("react/jsx-runtime");
 function ContextMenu(props) {
   const { menu } = props;
-  const [query, setQuery] = (0, import_react5.useState)("");
-  const [busy, setBusy] = (0, import_react5.useState)(false);
-  const [error, setError] = (0, import_react5.useState)(void 0);
-  const inputRef = (0, import_react5.useRef)(null);
+  const [query, setQuery] = (0, import_react6.useState)("");
+  const [busy, setBusy] = (0, import_react6.useState)(false);
+  const [error, setError] = (0, import_react6.useState)(void 0);
+  const inputRef = (0, import_react6.useRef)(null);
   const submitPrompt = async () => {
     const prompt = menu.prompt;
     if (prompt === void 0 || busy || query.trim() === "") return;
@@ -12423,7 +12458,7 @@ function ContextMenu(props) {
       setBusy(false);
     }
   };
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     const release = mapUi.claimEscape("context-menu");
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -12437,12 +12472,12 @@ function ContextMenu(props) {
       release();
     };
   }, []);
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     if (menu.searchable === true || menu.prompt !== void 0) inputRef.current?.focus();
   }, [menu.searchable, menu.prompt]);
   const normalized = query.trim().toLowerCase();
   const visible = normalized === "" ? menu.items : menu.items.filter((item) => item.label.toLowerCase().includes(normalized));
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
     "div",
     {
       className: talk_map_default["menu"],
@@ -12458,9 +12493,9 @@ function ContextMenu(props) {
         event.preventDefault();
       },
       children: [
-        menu.title !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: talk_map_default["menuTitle"], children: menu.title }) : null,
-        menu.prompt !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        menu.title !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: talk_map_default["menuTitle"], children: menu.title }) : null,
+        menu.prompt !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
             "input",
             {
               ref: inputRef,
@@ -12478,9 +12513,9 @@ function ContextMenu(props) {
               }
             }
           ),
-          menu.prompt.preview !== void 0 && query.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: talk_map_default["menuPreview"], children: menu.prompt.preview(query.trim()) }) : null,
-          error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+          menu.prompt.preview !== void 0 && query.trim() !== "" ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: talk_map_default["menuPreview"], children: menu.prompt.preview(query.trim()) }) : null,
+          error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
             "button",
             {
               type: "button",
@@ -12493,7 +12528,7 @@ function ContextMenu(props) {
             }
           )
         ] }) : null,
-        menu.searchable === true ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        menu.searchable === true ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
           "input",
           {
             ref: inputRef,
@@ -12505,7 +12540,7 @@ function ContextMenu(props) {
             }
           }
         ) : null,
-        menu.prompt !== void 0 ? null : visible.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: talk_map_default["menuEmpty"], children: t("menu.empty") }) : visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+        menu.prompt !== void 0 ? null : visible.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: talk_map_default["menuEmpty"], children: t("menu.empty") }) : visible.map((item) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
           "button",
           {
             type: "button",
@@ -12516,9 +12551,9 @@ function ContextMenu(props) {
               item.onPick();
             },
             children: [
-              item.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MenuIcon, { name: item.icon }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: talk_map_default["menuIcon"] }),
+              item.icon !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MenuIcon, { name: item.icon }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: talk_map_default["menuIcon"] }),
               item.label,
-              item.hint !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: talk_map_default["menuHint"], children: [
+              item.hint !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { className: talk_map_default["menuHint"], children: [
                 " ",
                 item.hint
               ] }) : null
@@ -13040,7 +13075,7 @@ function routeBetween(ends, from, to, obstacles, options = {}) {
 }
 
 // src/client/TalkMapEdge.tsx
-var import_jsx_runtime8 = require("react/jsx-runtime");
+var import_jsx_runtime9 = require("react/jsx-runtime");
 var boardCache = { at: 0, boxes: [] };
 function boardBoxes() {
   if (typeof document === "undefined") return [];
@@ -13199,8 +13234,8 @@ function TalkMapEdge(props) {
     if (position === "bottom") return -90;
     return 0;
   })();
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_jsx_runtime9.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       BaseEdge,
       {
         id: props.id,
@@ -13216,7 +13251,7 @@ function TalkMapEdge(props) {
         }
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       "path",
       {
         d: "M0 0 L-11 -5 L-11 5 Z",
@@ -13231,16 +13266,16 @@ function TalkMapEdge(props) {
 var edgeTypes = { talkMap: TalkMapEdge };
 
 // src/client/RenameDialog.tsx
-var import_react7 = require("react");
-var import_jsx_runtime9 = require("react/jsx-runtime");
+var import_react8 = require("react");
+var import_jsx_runtime10 = require("react/jsx-runtime");
 function RenameDialog(props) {
-  const [value2, setValue] = (0, import_react7.useState)(props.target.title);
-  const [busy, setBusy] = (0, import_react7.useState)(false);
-  const [error, setError] = (0, import_react7.useState)(null);
-  const inputRef = (0, import_react7.useRef)(null);
-  const onDoneRef = (0, import_react7.useRef)(props.onDone);
+  const [value2, setValue] = (0, import_react8.useState)(props.target.title);
+  const [busy, setBusy] = (0, import_react8.useState)(false);
+  const [error, setError] = (0, import_react8.useState)(null);
+  const inputRef = (0, import_react8.useRef)(null);
+  const onDoneRef = (0, import_react8.useRef)(props.onDone);
   onDoneRef.current = props.onDone;
-  (0, import_react7.useEffect)(() => {
+  (0, import_react8.useEffect)(() => {
     const release = mapUi.claimEscape("rename-dialog");
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
@@ -13288,9 +13323,9 @@ function RenameDialog(props) {
       setBusy(false);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: talk_map_default["renameBackdrop"], onClick: () => {
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: talk_map_default["renameBackdrop"], onClick: () => {
     props.onDone(null);
-  }, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+  }, children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
     "div",
     {
       className: talk_map_default["renameDialog"],
@@ -13300,8 +13335,8 @@ function RenameDialog(props) {
       role: "dialog",
       "aria-label": t("rename.title"),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
           "input",
           {
             ref: inputRef,
@@ -13319,12 +13354,12 @@ function RenameDialog(props) {
             }
           }
         ),
-        error !== null ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { className: talk_map_default["renameError"], children: error }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { className: talk_map_default["renameActions"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("button", { type: "button", className: talk_map_default["renameButton"], onClick: () => {
+        error !== null ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: talk_map_default["renameError"], children: error }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: talk_map_default["renameActions"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", className: talk_map_default["renameButton"], onClick: () => {
             props.onDone(null);
           }, children: t("rename.cancel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
             "button",
             {
               type: "button",
@@ -13343,9 +13378,9 @@ function RenameDialog(props) {
 }
 
 // src/client/PinMark.tsx
-var import_jsx_runtime10 = require("react/jsx-runtime");
+var import_jsx_runtime11 = require("react/jsx-runtime");
 function PinMark() {
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: talk_map_default["cardPin"], title: t("card.pinned"), "aria-label": t("card.pinned"), "data-talkmap-pin": "1", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { viewBox: "0 0 24 24", width: "13", height: "13", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: talk_map_default["cardPin"], title: t("card.pinned"), "aria-label": t("card.pinned"), "data-talkmap-pin": "1", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("svg", { viewBox: "0 0 24 24", width: "13", height: "13", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
     "path",
     {
       fill: "currentColor",
@@ -13355,7 +13390,7 @@ function PinMark() {
 }
 
 // src/client/SessionCard.tsx
-var import_jsx_runtime11 = require("react/jsx-runtime");
+var import_jsx_runtime12 = require("react/jsx-runtime");
 var LAMP_CLASS = {
   running: "cardLampRunning",
   done: "cardLampDone",
@@ -13371,13 +13406,13 @@ var LAMP_CHIP = {
 function statusChip(glow, running) {
   const spec = glow !== void 0 ? LAMP_CHIP[glow] : running ? LAMP_CHIP.running : void 0;
   if (spec === void 0) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
     "span",
     {
       className: `${talk_map_default["cardChip"]} ${talk_map_default[spec.className]}`,
       "data-talkmap-chip": glow ?? "running",
       children: [
-        spec.dot ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+        spec.dot ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
         t(spec.key)
       ]
     }
@@ -13402,7 +13437,7 @@ function SessionCardNode(props) {
   if (data.glow !== void 0) classNames.push(talk_map_default[LAMP_CLASS[data.glow]] ?? "");
   const quiet = data.current !== true && data.pinned !== true && data.glow === void 0 && data.pendingDraft !== true && data.interrupted !== true;
   if (quiet) classNames.push(talk_map_default["cardQuiet"] ?? "");
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
     "div",
     {
       className: classNames.filter(Boolean).join(" "),
@@ -13414,16 +13449,16 @@ function SessionCardNode(props) {
       style: data.onPick !== void 0 ? { cursor: "pointer" } : void 0,
       "data-talkmap-session": data.sessionId,
       children: [
-        data.current === true ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("i", {})
+        data.current === true ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("i", {})
         ] }) : null,
         "      ",
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Handle, { id: "t", type: "source", position: Position.Top, className: talk_map_default["cardHandle"] ?? "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Handle, { id: "l", type: "source", position: Position.Left, className: talk_map_default["cardHandle"] ?? "" }),
-        data.onPick !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Handle, { id: "t", type: "source", position: Position.Top, className: talk_map_default["cardHandle"] ?? "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Handle, { id: "l", type: "source", position: Position.Left, className: talk_map_default["cardHandle"] ?? "" }),
+        data.onPick !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "span",
           {
             className: `${talk_map_default["pickBox"]}${selected2 === true ? ` ${talk_map_default["pickBoxChecked"]}` : ""}`,
@@ -13433,11 +13468,11 @@ function SessionCardNode(props) {
             children: selected2 === true ? "✓" : ""
           }
         ) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: talk_map_default["cardTop"], children: [
-          data.pinned === true ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PinMark, {}) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: talk_map_default["cardTitle"], children: data.ghost ? t("card.ghostTitle") : data.title })
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: talk_map_default["cardTop"], children: [
+          data.pinned === true ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PinMark, {}) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: talk_map_default["cardTitle"], children: data.ghost ? t("card.ghostTitle") : data.title })
         ] }),
-        data.ghost ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        data.ghost ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
           "button",
           {
             type: "button",
@@ -13447,10 +13482,10 @@ function SessionCardNode(props) {
             },
             children: t("card.remove")
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_jsx_runtime11.Fragment, { children: data.preview !== void 0 && data.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("div", { className: talk_map_default["cardSummary"], children: data.preview }) : null }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(data.updatedAt) }),
-          data.pendingDraft === true ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_jsx_runtime12.Fragment, { children: data.preview !== void 0 && data.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["cardSummary"], children: data.preview }) : null }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(data.updatedAt) }),
+          data.pendingDraft === true ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
             "span",
             {
               className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`,
@@ -13459,7 +13494,7 @@ function SessionCardNode(props) {
               children: t("card.draft")
             }
           ) : null,
-          data.interrupted === true ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          data.interrupted === true ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
             "span",
             {
               className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipInterrupted"]}`,
@@ -13470,29 +13505,29 @@ function SessionCardNode(props) {
           ) : null,
           statusChip(data.glow, data.running === true)
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Handle, { id: "r", type: "source", position: Position.Right, className: talk_map_default["cardHandle"] ?? "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Handle, { id: "b", type: "source", position: Position.Bottom, className: talk_map_default["cardHandle"] ?? "" })
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Handle, { id: "r", type: "source", position: Position.Right, className: talk_map_default["cardHandle"] ?? "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Handle, { id: "b", type: "source", position: Position.Bottom, className: talk_map_default["cardHandle"] ?? "" })
       ]
     }
   );
 }
 
 // src/client/SpawnPreview.tsx
-var import_react9 = require("react");
-var import_jsx_runtime12 = require("react/jsx-runtime");
+var import_react10 = require("react");
+var import_jsx_runtime13 = require("react/jsx-runtime");
 function SpawnPreview(props) {
   const { pending } = props;
   const digest = canvas.get().digests[pending.parent.sessionId];
-  const [mode, setMode] = (0, import_react9.useState)("full");
-  const [text, setText] = (0, import_react9.useState)(() => buildInjectionText(pending.parent.title, digest));
-  const [firstMessage, setFirstMessage] = (0, import_react9.useState)("");
-  const [contextBusy, setContextBusy] = (0, import_react9.useState)(false);
-  const [contextNote, setContextNote] = (0, import_react9.useState)(void 0);
-  const [contextBudget, setContextBudget] = (0, import_react9.useState)(0);
-  const [contextStats, setContextStats] = (0, import_react9.useState)(void 0);
-  const [busy, setBusy] = (0, import_react9.useState)(false);
-  const [error, setError] = (0, import_react9.useState)(void 0);
-  (0, import_react9.useEffect)(() => {
+  const [mode, setMode] = (0, import_react10.useState)("full");
+  const [text, setText] = (0, import_react10.useState)(() => buildInjectionText(pending.parent.title, digest));
+  const [firstMessage, setFirstMessage] = (0, import_react10.useState)("");
+  const [contextBusy, setContextBusy] = (0, import_react10.useState)(false);
+  const [contextNote, setContextNote] = (0, import_react10.useState)(void 0);
+  const [contextBudget, setContextBudget] = (0, import_react10.useState)(0);
+  const [contextStats, setContextStats] = (0, import_react10.useState)(void 0);
+  const [busy, setBusy] = (0, import_react10.useState)(false);
+  const [error, setError] = (0, import_react10.useState)(void 0);
+  (0, import_react10.useEffect)(() => {
     const release = mapUi.claimEscape("spawn-preview");
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -13506,7 +13541,7 @@ function SpawnPreview(props) {
       release();
     };
   }, []);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (mode !== "context") return;
     let alive = true;
     setContextBusy(true);
@@ -13626,15 +13661,15 @@ ${t("inject.contextNote")}`);
     { id: "context", label: t("spawn.mode.context") },
     { id: "full", label: t("spawn.mode.full") }
   ];
-  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: talk_map_default["spawnPanel"], role: "dialog", "aria-label": t("spawn.heading"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHeading"], children: t("spawn.heading") }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: talk_map_default["spawnFrom"], children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: talk_map_default["spawnPanel"], role: "dialog", "aria-label": t("spawn.heading"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHeading"], children: t("spawn.heading") }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: talk_map_default["spawnFrom"], children: [
       t("spawn.from"),
       "「",
       pending.parent.title,
       "」"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnModes"], children: modes.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnModes"], children: modes.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       "button",
       {
         type: "button",
@@ -13646,9 +13681,9 @@ ${t("inject.contextNote")}`);
       },
       entry.id
     )) }),
-    mode === "digest" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.hint") }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    mode === "digest" ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.hint") }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "textarea",
         {
           className: `${talk_map_default["spawnTextarea"]} nodrag nowheel`,
@@ -13659,15 +13694,15 @@ ${t("inject.contextNote")}`);
           }
         }
       )
-    ] }) : mode === "context" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.contextHint") }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnModes"], role: "group", "aria-label": t("spawn.contextBudget"), children: [
+    ] }) : mode === "context" ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.contextHint") }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnModes"], role: "group", "aria-label": t("spawn.contextBudget"), children: [
         { chars: 0, label: t("spawn.budget.all") },
         { chars: 4e4, label: t("spawn.budget.40k") },
         { chars: 1e5, label: t("spawn.budget.100k") },
         { chars: 3e5, label: t("spawn.budget.300k") },
         { chars: 6e5, label: t("spawn.budget.600k") }
-      ].map((option) => /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      ].map((option) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "button",
         {
           type: "button",
@@ -13679,9 +13714,9 @@ ${t("inject.contextNote")}`);
         },
         option.chars
       )) }),
-      contextNote !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: contextNote }) : null,
-      contextStats !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.contextAvailable", { a: String(contextStats.available), t: String(contextStats.tokens) }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      contextNote !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: contextNote }) : null,
+      contextStats !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.contextAvailable", { a: String(contextStats.available), t: String(contextStats.tokens) }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "textarea",
         {
           className: `${talk_map_default["spawnTextarea"]} nodrag nowheel`,
@@ -13693,9 +13728,9 @@ ${t("inject.contextNote")}`);
           }
         }
       )
-    ] }) : mode === "none" ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_jsx_runtime12.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.noneHint") }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    ] }) : mode === "none" ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_jsx_runtime13.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.noneHint") }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "textarea",
         {
           className: `${talk_map_default["spawnTextarea"]} nodrag nowheel`,
@@ -13713,10 +13748,10 @@ ${t("inject.contextNote")}`);
           }
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.fullHint") }),
-    error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("div", { className: talk_map_default["spawnError"], children: error }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)("div", { className: talk_map_default["spawnActions"], children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnHint"], children: t("spawn.fullHint") }),
+    error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["spawnError"], children: error }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: talk_map_default["spawnActions"], children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "button",
         {
           type: "button",
@@ -13726,7 +13761,7 @@ ${t("inject.contextNote")}`);
           children: t("spawn.cancel")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "button",
         {
           type: "button",
@@ -13759,7 +13794,7 @@ function colorOf(tagId) {
 }
 
 // src/client/WsFrame.tsx
-var import_jsx_runtime13 = require("react/jsx-runtime");
+var import_jsx_runtime14 = require("react/jsx-runtime");
 var EDGE = 10;
 var CORNER = 26;
 var EDGE_HANDLES = [
@@ -13782,7 +13817,7 @@ function WsFrameNode(props) {
     event.stopPropagation();
     data.onResizeStart?.(axis, event);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
     "div",
     {
       className: `${talk_map_default["wsFrame"]}${selected2 === true ? ` ${talk_map_default["wsFrameSelected"]}` : ""}${data.blocked === true ? ` ${talk_map_default["wsFrameBlocked"]}` : ""}`,
@@ -13796,22 +13831,22 @@ function WsFrameNode(props) {
       "data-talkmap-frame": "",
       "data-talkmap-workspace": data.workspaceId,
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
           "div",
           {
             className: talk_map_default["wsFrameLabel"],
             style: color2 !== void 0 ? { borderColor: color2.border, backgroundImage: `linear-gradient(${color2.fill}, ${color2.fill})` } : {},
             children: [
               data.title,
-              /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("span", { className: talk_map_default["wsFrameCount"], children: data.count })
+              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["wsFrameCount"], children: data.count })
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, left: 0, right: 0, height: EDGE } }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { bottom: 0, left: 0, right: 0, height: EDGE } }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, bottom: 0, left: 0, width: EDGE } }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, bottom: 0, right: 0, width: EDGE } }),
-        [...EDGE_HANDLES, ...CORNER_HANDLES].map((handle) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, left: 0, right: 0, height: EDGE } }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { bottom: 0, left: 0, right: 0, height: EDGE } }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, bottom: 0, left: 0, width: EDGE } }),
+        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["wsFrameEdge"], style: { top: 0, bottom: 0, right: 0, width: EDGE } }),
+        [...EDGE_HANDLES, ...CORNER_HANDLES].map((handle) => /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
           "div",
           {
             className: `${talk_map_default["wsFrameResize"]} ${talk_map_default[handle.className] ?? ""}`,
@@ -13890,8 +13925,8 @@ function clamp2(value2, min, max) {
 }
 
 // src/client/StackDrawer.tsx
-var import_react10 = require("react");
-var import_jsx_runtime14 = require("react/jsx-runtime");
+var import_react11 = require("react");
+var import_jsx_runtime15 = require("react/jsx-runtime");
 var LAMP_CLASS2 = {
   running: "cardLampRunning",
   done: "cardLampDone",
@@ -13902,16 +13937,16 @@ function isIndexDisabled(message) {
   return message.includes("search is disabled") || message.includes("SESSION_QUERY_SEARCH_DISABLED");
 }
 function StackDrawer(props) {
-  const scrollerRef = (0, import_react10.useRef)(null);
-  const [wires, setWires] = (0, import_react10.useState)([]);
-  const [wireSize, setWireSize] = (0, import_react10.useState)({ width: 0, height: 0 });
+  const scrollerRef = (0, import_react11.useRef)(null);
+  const [wires, setWires] = (0, import_react11.useState)([]);
+  const [wireSize, setWireSize] = (0, import_react11.useState)({ width: 0, height: 0 });
   const remembered = loadSearch("drawer:" + props.groupId);
-  const [query, setQuery] = (0, import_react10.useState)(remembered?.query ?? "");
-  const [hits, setHits] = (0, import_react10.useState)(remembered?.hits ?? []);
-  const [searching, setSearching] = (0, import_react10.useState)(false);
-  const [dragId, setDragId] = (0, import_react10.useState)(null);
-  const [dropIndex, setDropIndex] = (0, import_react10.useState)(null);
-  const [searchError, setSearchError] = (0, import_react10.useState)(null);
+  const [query, setQuery] = (0, import_react11.useState)(remembered?.query ?? "");
+  const [hits, setHits] = (0, import_react11.useState)(remembered?.hits ?? []);
+  const [searching, setSearching] = (0, import_react11.useState)(false);
+  const [dragId, setDragId] = (0, import_react11.useState)(null);
+  const [dropIndex, setDropIndex] = (0, import_react11.useState)(null);
+  const [searchError, setSearchError] = (0, import_react11.useState)(null);
   const runSearch = async () => {
     const trimmed = query.trim();
     if (trimmed.length < 2 || props.onSearchContent === void 0) {
@@ -13935,7 +13970,7 @@ function StackDrawer(props) {
   };
   const needle = query.trim().toLowerCase();
   const visibleItems = needle === "" ? props.items : props.items.filter((item) => item.title.toLowerCase().includes(needle));
-  (0, import_react10.useLayoutEffect)(() => {
+  (0, import_react11.useLayoutEffect)(() => {
     const scroller = scrollerRef.current;
     const links = (props.links ?? []).filter((link2) => link2.visible);
     if (scroller === null || links.length === 0) {
@@ -14214,12 +14249,12 @@ function StackDrawer(props) {
       window.cancelAnimationFrame(raf);
     };
   }, [props.links, props.items, query, visibleItems.length]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     const scroller = scrollerRef.current;
     if (scroller === null) return;
     scroller.scrollTop = drawerState.readScroll();
   }, []);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     const release = mapUi.claimEscape("stack-drawer");
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
@@ -14232,9 +14267,9 @@ function StackDrawer(props) {
       release();
     };
   }, []);
-  const lastScrollAt = (0, import_react10.useRef)(0);
-  const [leaving, setLeaving] = (0, import_react10.useState)(false);
-  const leaveTimer = (0, import_react10.useRef)(null);
+  const lastScrollAt = (0, import_react11.useRef)(0);
+  const [leaving, setLeaving] = (0, import_react11.useState)(false);
+  const leaveTimer = (0, import_react11.useRef)(null);
   const requestClose = () => {
     if (leaving) return;
     setLeaving(true);
@@ -14243,10 +14278,10 @@ function StackDrawer(props) {
       props.onClose();
     }, 130);
   };
-  (0, import_react10.useEffect)(() => () => {
+  (0, import_react11.useEffect)(() => () => {
     if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
   }, []);
-  const scrollSaveTimer = (0, import_react10.useRef)(null);
+  const scrollSaveTimer = (0, import_react11.useRef)(null);
   const slotUnder = (clientX, clientY) => {
     const scroller = scrollerRef.current;
     if (scroller === null) return null;
@@ -14270,7 +14305,7 @@ function StackDrawer(props) {
     setDragId(null);
     setDropIndex(null);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
     "div",
     {
       className: `${talk_map_default["drawerBackdrop"]}${leaving ? ` ${talk_map_default["drawerBackdropOut"]}` : ""}`,
@@ -14280,19 +14315,19 @@ function StackDrawer(props) {
       onClick: (event) => {
         if (event.target === event.currentTarget) requestClose();
       },
-      children: /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+      children: /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
         "div",
         {
           className: `${talk_map_default["drawer"]}${leaving ? ` ${talk_map_default["drawerOut"]}` : ""}`,
           role: "dialog",
           "aria-label": props.workspaceTitle,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: talk_map_default["drawerHead"], children: [
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerTitle"], children: props.workspaceTitle }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerCount"], children: t("stack.total", { n: String(props.items.length) }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerSpace"] }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerHint"], children: t("stack.hint") }),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: talk_map_default["drawerHead"], children: [
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerTitle"], children: props.workspaceTitle }),
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerCount"], children: t("stack.total", { n: String(props.items.length) }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerSpace"] }),
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerHint"], children: t("stack.hint") }),
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                 "button",
                 {
                   type: "button",
@@ -14304,8 +14339,8 @@ function StackDrawer(props) {
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: talk_map_default["drawerSearchRow"], children: [
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: talk_map_default["drawerSearchRow"], children: [
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                 "input",
                 {
                   className: talk_map_default["drawerSearch"],
@@ -14331,7 +14366,7 @@ function StackDrawer(props) {
                   }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                 "button",
                 {
                   type: "button",
@@ -14343,10 +14378,10 @@ function StackDrawer(props) {
                   children: t("global.searchRun")
                 }
               ),
-              searching ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerSearchState"], children: t("stack.searching") }) : null,
-              searchError !== null ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["drawerSearchError"], title: searchError, children: isIndexDisabled(searchError) ? t("stack.searchDisabled") : t("stack.searchFailed") + "：" + (searchError.length > 70 ? searchError.slice(0, 70) + "…" : searchError) }) : null
+              searching ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerSearchState"], children: t("stack.searching") }) : null,
+              searchError !== null ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["drawerSearchError"], title: searchError, children: isIndexDisabled(searchError) ? t("stack.searchDisabled") : t("stack.searchFailed") + "：" + (searchError.length > 70 ? searchError.slice(0, 70) + "…" : searchError) }) : null
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+            /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
               "div",
               {
                 className: talk_map_default["drawerScroll"],
@@ -14361,15 +14396,15 @@ function StackDrawer(props) {
                   }, 200);
                 },
                 children: [
-                  wires.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                  wires.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                     "svg",
                     {
                       className: talk_map_default["drawerWires"],
                       width: Math.max(1, wireSize.width),
                       height: Math.max(1, wireSize.height),
                       "aria-hidden": "true",
-                      children: wires.map((wire, index2) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("g", { children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                      children: wires.map((wire, index2) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("g", { children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                           "path",
                           {
                             d: wire.d,
@@ -14382,7 +14417,7 @@ function StackDrawer(props) {
                             strokeDasharray: "6 5"
                           }
                         ),
-                        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                           "path",
                           {
                             d: "M0 0 L-9 -4 L-9 4 Z",
@@ -14399,7 +14434,7 @@ function StackDrawer(props) {
                     const quiet = item.glow === void 0 && item.pendingDraft !== true && item.interrupted !== true && item.pinned !== true;
                     if (quiet) classNames.push(talk_map_default["cardQuiet"] ?? "");
                     if (item.selected === true) classNames.push(talk_map_default["cardSelected"] ?? "");
-                    return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+                    return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
                       "button",
                       {
                         type: "button",
@@ -14439,18 +14474,18 @@ function StackDrawer(props) {
                           props.onCardMenu?.(item.cardId, event);
                         },
                         children: [
-                          item.current === true ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("span", { className: talk_map_default["cardReticle"], children: [
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("i", {}),
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("i", {}),
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("i", {}),
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("i", {})
+                          item.current === true ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: talk_map_default["cardReticle"], children: [
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("i", {}),
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("i", {}),
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("i", {}),
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("i", {})
                           ] }) : null,
-                          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: talk_map_default["cardTop"], children: [
-                            item.pinned === true ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["cardPin"], title: t("card.pinned"), "data-talkmap-pin": "1", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("svg", { viewBox: "0 0 24 24", width: "13", height: "13", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("path", { fill: "currentColor", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }) }) }) : null,
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["cardTitle"], children: item.title })
+                          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: talk_map_default["cardTop"], children: [
+                            item.pinned === true ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["cardPin"], title: t("card.pinned"), "data-talkmap-pin": "1", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("svg", { viewBox: "0 0 24 24", width: "13", height: "13", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("path", { fill: "currentColor", d: "M16 8.6V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v4.6c0 1.66-1.34 3-3 3v2h5.1v7.9l.9 1 .9-1V13.6H19v-2c-1.66 0-3-1.34-3-3z" }) }) }) : null,
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["cardTitle"], children: item.title })
                           ] }),
-                          item.preview !== void 0 && item.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["cardSummary"], children: item.preview }) : null,
-                          item.links !== void 0 && item.links.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["cardLinks"], "data-talkmap-card-links": item.links.length, children: item.links.slice(0, 3).map((link2) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+                          item.preview !== void 0 && item.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: talk_map_default["cardSummary"], children: item.preview }) : null,
+                          item.links !== void 0 && item.links.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: talk_map_default["cardLinks"], "data-talkmap-card-links": item.links.length, children: item.links.slice(0, 3).map((link2) => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
                             "span",
                             {
                               className: talk_map_default["cardLinkChip"],
@@ -14463,9 +14498,9 @@ function StackDrawer(props) {
                             },
                             (link2.outgoing ? "out-" : "in-") + link2.toCardId
                           )) }) : null,
-                          /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-                            /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(item.updatedAt) }),
-                            item.pendingDraft === true ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+                            /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(item.updatedAt) }),
+                            item.pendingDraft === true ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                               "span",
                               {
                                 className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`,
@@ -14474,7 +14509,7 @@ function StackDrawer(props) {
                                 children: t("card.draft")
                               }
                             ) : null,
-                            item.interrupted === true ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                            item.interrupted === true ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                               "span",
                               {
                                 className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipInterrupted"]}`,
@@ -14483,13 +14518,13 @@ function StackDrawer(props) {
                                 children: t("card.interrupted")
                               }
                             ) : null,
-                            item.glow === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+                            item.glow === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
                               "span",
                               {
                                 className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[item.glow].className]}`,
                                 "data-talkmap-chip": item.glow,
                                 children: [
-                                  item.glow === "running" ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+                                  item.glow === "running" ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
                                   t(LAMP_CHIP[item.glow].key)
                                 ]
                               }
@@ -14500,7 +14535,7 @@ function StackDrawer(props) {
                       item.cardId
                     );
                   }),
-                  hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+                  hits.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
                     SearchResults,
                     {
                       query,
@@ -14511,7 +14546,7 @@ function StackDrawer(props) {
                       }
                     }
                   ) : null,
-                  needle !== "" && visibleItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("div", { className: talk_map_default["drawerEmpty"], children: t("stack.noTitleMatch") }) : null
+                  needle !== "" && visibleItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("div", { className: talk_map_default["drawerEmpty"], children: t("stack.noTitleMatch") }) : null
                 ]
               }
             )
@@ -14523,13 +14558,13 @@ function StackDrawer(props) {
 }
 
 // src/client/StackNode.tsx
-var import_jsx_runtime15 = require("react/jsx-runtime");
+var import_jsx_runtime16 = require("react/jsx-runtime");
 function StackNode(props) {
   const { data } = props;
   const open = () => {
     data.onOpen();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
     "div",
     {
       className: [talk_map_default["stackCell"], talk_map_default["cardQuiet"] ?? ""].filter(Boolean).join(" "),
@@ -14547,11 +14582,11 @@ function StackNode(props) {
         open();
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["stackSheetBack"] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["stackSheetMid"] }),
-        /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: talk_map_default["stackFace"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("span", { className: talk_map_default["stackFaceTitle"], children: data.topTitle ?? t("frame.unknown") }),
-          /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("span", { className: [talk_map_default["stackBadge"], data.busy === true ? talk_map_default["stackBadgeBusy"] ?? "" : ""].filter(Boolean).join(" "), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: talk_map_default["stackSheetBack"] }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: talk_map_default["stackSheetMid"] }),
+        /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: talk_map_default["stackFace"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { className: talk_map_default["stackFaceTitle"], children: data.topTitle ?? t("frame.unknown") }),
+          /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { className: [talk_map_default["stackBadge"], data.busy === true ? talk_map_default["stackBadgeBusy"] ?? "" : ""].filter(Boolean).join(" "), children: [
             "+",
             data.count
           ] })
@@ -14562,7 +14597,7 @@ function StackNode(props) {
 }
 
 // src/client/StatusRail.tsx
-var import_react13 = require("react");
+var import_react14 = require("react");
 
 // src/client/pins.ts
 var STORAGE_KEY6 = "dsh.talk-map.pins.v1";
@@ -14628,31 +14663,31 @@ function isPinnedSession(hostPins, sessionId) {
 }
 
 // src/client/reorder.ts
-var import_react11 = require("react");
+var import_react12 = require("react");
 var SESSION_DRAG_TYPE = "application/x-dsh-session";
 var CLICK_GUARD_MS = 350;
 var FLIP_MIN_DELTA = 24;
 function useReorder(ids, apply2, options = {}) {
-  const slots = (0, import_react11.useRef)(/* @__PURE__ */ new Map());
-  const idsRef = (0, import_react11.useRef)(ids);
+  const slots = (0, import_react12.useRef)(/* @__PURE__ */ new Map());
+  const idsRef = (0, import_react12.useRef)(ids);
   idsRef.current = ids;
-  const bucketRef = (0, import_react11.useRef)(options.bucketOf);
+  const bucketRef = (0, import_react12.useRef)(options.bucketOf);
   bucketRef.current = options.bucketOf;
-  const [drag2, setDrag] = (0, import_react11.useState)(null);
-  const [hover, setHover] = (0, import_react11.useState)(-1);
-  const [flip, setFlip] = (0, import_react11.useState)({});
-  const [offsetY, setOffsetY] = (0, import_react11.useState)(0);
-  const [flipPhase, setFlipPhase] = (0, import_react11.useState)(2);
-  const dragEndAt = (0, import_react11.useRef)(0);
-  const committed = (0, import_react11.useRef)(false);
-  const dragRef = (0, import_react11.useRef)(null);
-  const hoverRef = (0, import_react11.useRef)(-1);
+  const [drag2, setDrag] = (0, import_react12.useState)(null);
+  const [hover, setHover] = (0, import_react12.useState)(-1);
+  const [flip, setFlip] = (0, import_react12.useState)({});
+  const [offsetY, setOffsetY] = (0, import_react12.useState)(0);
+  const [flipPhase, setFlipPhase] = (0, import_react12.useState)(2);
+  const dragEndAt = (0, import_react12.useRef)(0);
+  const committed = (0, import_react12.useRef)(false);
+  const dragRef = (0, import_react12.useRef)(null);
+  const hoverRef = (0, import_react12.useRef)(-1);
   hoverRef.current = hover;
-  const register = (0, import_react11.useCallback)((id2, element) => {
+  const register = (0, import_react12.useCallback)((id2, element) => {
     if (element === null) slots.current.delete(id2);
     else slots.current.set(id2, element);
   }, []);
-  const startAt = (0, import_react11.useCallback)((id2, clientY, source) => {
+  const startAt = (0, import_react12.useCallback)((id2, clientY, source) => {
     const list = idsRef.current;
     const index2 = list.indexOf(id2);
     if (index2 < 0) return null;
@@ -14677,7 +14712,7 @@ function useReorder(ids, apply2, options = {}) {
     setHover(index2);
     return state3;
   }, []);
-  const targetAt = (0, import_react11.useCallback)((clientY) => {
+  const targetAt = (0, import_react12.useCallback)((clientY) => {
     const current = dragRef.current;
     if (current === null) return -1;
     const bucketOf = bucketRef.current;
@@ -14697,7 +14732,7 @@ function useReorder(ids, apply2, options = {}) {
     });
     return target;
   }, []);
-  const finish = (0, import_react11.useCallback)((target) => {
+  const finish = (0, import_react12.useCallback)((target) => {
     const current = dragRef.current;
     if (current === null) return;
     const list = idsRef.current;
@@ -14756,7 +14791,7 @@ function useReorder(ids, apply2, options = {}) {
       });
     });
   }, [apply2]);
-  const shiftOf = (0, import_react11.useCallback)((id2) => {
+  const shiftOf = (0, import_react12.useCallback)((id2) => {
     if (drag2 === null || id2 === drag2.id || hover < 0) return 0;
     const list = idsRef.current;
     const from = list.indexOf(id2);
@@ -14772,9 +14807,9 @@ function useReorder(ids, apply2, options = {}) {
     if (Number.isNaN(fromTop) || Number.isNaN(toTop)) return 0;
     return toTop - fromTop;
   }, [drag2, hover]);
-  const flipOf = (0, import_react11.useCallback)((id2) => flip[id2] ?? 0, [flip]);
-  const shouldIgnoreClick = (0, import_react11.useCallback)(() => Date.now() - dragEndAt.current < CLICK_GUARD_MS, []);
-  const begin = (0, import_react11.useCallback)((event, id2) => {
+  const flipOf = (0, import_react12.useCallback)((id2) => flip[id2] ?? 0, [flip]);
+  const shouldIgnoreClick = (0, import_react12.useCallback)(() => Date.now() - dragEndAt.current < CLICK_GUARD_MS, []);
+  const begin = (0, import_react12.useCallback)((event, id2) => {
     if (event.button !== 0) return;
     if (event.target.closest("button") !== null) return;
     const state3 = startAt(id2, event.clientY, "pointer");
@@ -14782,7 +14817,7 @@ function useReorder(ids, apply2, options = {}) {
     setOffsetY(0);
     event.preventDefault();
   }, [startAt]);
-  const beginHtml = (0, import_react11.useCallback)((event, id2) => {
+  const beginHtml = (0, import_react12.useCallback)((event, id2) => {
     const dataTransfer = event.dataTransfer;
     if (dataTransfer !== null) {
       try {
@@ -14809,7 +14844,7 @@ function useReorder(ids, apply2, options = {}) {
     }
     startAt(id2, event.clientY, "html");
   }, [startAt]);
-  const overHtml = (0, import_react11.useCallback)((event) => {
+  const overHtml = (0, import_react12.useCallback)((event) => {
     if (dragRef.current === null) return;
     event.preventDefault();
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "move";
@@ -14818,13 +14853,13 @@ function useReorder(ids, apply2, options = {}) {
     const target = targetAt(event.clientY);
     if (target >= 0) setHover(target);
   }, [targetAt]);
-  const dropHtml = (0, import_react11.useCallback)((event) => {
+  const dropHtml = (0, import_react12.useCallback)((event) => {
     if (dragRef.current === null) return;
     event.preventDefault();
     const target = targetAt(event.clientY);
     finish(target >= 0 ? target : hoverRef.current);
   }, [finish, targetAt]);
-  const endHtml = (0, import_react11.useCallback)((event) => {
+  const endHtml = (0, import_react12.useCallback)((event) => {
     if (dragRef.current === null) return;
     if (committed.current) {
       setDrag(null);
@@ -14841,7 +14876,7 @@ function useReorder(ids, apply2, options = {}) {
     }
     finish(hoverRef.current);
   }, [finish]);
-  (0, import_react11.useEffect)(() => {
+  (0, import_react12.useEffect)(() => {
     if (drag2 === null || drag2.source !== "pointer") return;
     const onMove = (event) => {
       setOffsetY(event.clientY - drag2.startY);
@@ -14877,26 +14912,26 @@ function useReorder(ids, apply2, options = {}) {
 }
 
 // src/client/rail-menu.tsx
-var import_react12 = require("react");
+var import_react13 = require("react");
 var import_react_dom2 = require("react-dom");
-var import_jsx_runtime16 = require("react/jsx-runtime");
+var import_jsx_runtime17 = require("react/jsx-runtime");
 function RailCardMenu(props) {
-  const [rename, setRename] = (0, import_react12.useState)(false);
-  const [renameValue, setRenameValue] = (0, import_react12.useState)(props.target.title);
-  const [busy, setBusy] = (0, import_react12.useState)(false);
+  const [rename, setRename] = (0, import_react13.useState)(false);
+  const [renameValue, setRenameValue] = (0, import_react13.useState)(props.target.title);
+  const [busy, setBusy] = (0, import_react13.useState)(false);
   const unreadNow = props.target.unread === true;
-  const [error, setError] = (0, import_react12.useState)(null);
-  const [notice, setNotice] = (0, import_react12.useState)(null);
+  const [error, setError] = (0, import_react13.useState)(null);
+  const [notice, setNotice] = (0, import_react13.useState)(null);
   const flash = (text) => {
     setNotice(text);
     window.setTimeout(() => {
       setNotice(null);
     }, 4e3);
   };
-  const [digest, setDigest] = (0, import_react12.useState)(null);
-  const inputRef = (0, import_react12.useRef)(null);
-  const menuRef = (0, import_react12.useRef)(null);
-  (0, import_react12.useEffect)(() => {
+  const [digest, setDigest] = (0, import_react13.useState)(null);
+  const inputRef = (0, import_react13.useRef)(null);
+  const menuRef = (0, import_react13.useRef)(null);
+  (0, import_react13.useEffect)(() => {
     const onDown = (event) => {
       if (menuRef.current !== null && menuRef.current.contains(event.target)) return;
       props.onClose();
@@ -14911,7 +14946,7 @@ function RailCardMenu(props) {
       window.removeEventListener("keydown", onKey);
     };
   }, [props]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (rename) inputRef.current?.focus();
   }, [rename]);
   const run = (work) => {
@@ -14967,7 +15002,7 @@ function RailCardMenu(props) {
   };
   if (digest !== null) {
     return (0, import_react_dom2.createPortal)(
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(DigestDialog, { title: digest.title, digest: digest.digest, onClose: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(DigestDialog, { title: digest.title, digest: digest.digest, onClose: () => {
         setDigest(null);
       } }),
       document.body
@@ -14975,9 +15010,9 @@ function RailCardMenu(props) {
   }
   if (rename) {
     return (0, import_react_dom2.createPortal)(
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["renameBackdrop"], onPointerDown: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["renameBackdrop"], onPointerDown: () => {
         props.onClose();
-      }, children: /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+      }, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
         "div",
         {
           className: talk_map_default["renameDialog"],
@@ -14987,8 +15022,8 @@ function RailCardMenu(props) {
           role: "dialog",
           "aria-label": t("rename.title"),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
-            /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["renameHeading"], children: t("rename.title") }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
               "input",
               {
                 ref: inputRef,
@@ -15005,11 +15040,11 @@ function RailCardMenu(props) {
                 }
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("div", { className: talk_map_default["renameActions"], children: [
-              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: talk_map_default["renameCancel"], onClick: () => {
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["renameActions"], children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: talk_map_default["renameCancel"], onClick: () => {
                 props.onClose();
               }, children: t("rename.cancel") }),
-              /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("button", { type: "button", className: talk_map_default["renameConfirm"], disabled: busy, onClick: submitRename, children: t("rename.confirm") })
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("button", { type: "button", className: talk_map_default["renameConfirm"], disabled: busy, onClick: submitRename, children: t("rename.confirm") })
             ] })
           ]
         }
@@ -15097,15 +15132,15 @@ function RailCardMenu(props) {
     }
   ];
   const toast = notice === null ? null : (0, import_react_dom2.createPortal)(
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["railMenuToast"], children: notice }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["railMenuToast"], children: notice }),
     document.body
   );
   const left = Math.min(props.target.x, window.innerWidth - 200);
   const top = Math.min(props.target.y, window.innerHeight - 40 - items.length * 30);
   return (0, import_react_dom2.createPortal)(
-    /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_jsx_runtime16.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
       toast,
-      /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
         "div",
         {
           ref: menuRef,
@@ -15113,8 +15148,8 @@ function RailCardMenu(props) {
           style: { left, top, position: "fixed", zIndex: 9999, pointerEvents: "auto" },
           role: "menu",
           children: [
-            error !== null ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
-            items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+            error !== null ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["menuError"], children: error }) : null,
+            items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
               "button",
               {
                 type: "button",
@@ -15123,7 +15158,7 @@ function RailCardMenu(props) {
                 disabled: busy,
                 onClick: item.onPick,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(MenuIcon, { name: item.icon }),
+                  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(MenuIcon, { name: item.icon }),
                   item.label
                 ]
               },
@@ -15159,7 +15194,7 @@ function sortQueueRows(rows) {
 }
 
 // src/client/StatusRail.tsx
-var import_jsx_runtime17 = require("react/jsx-runtime");
+var import_jsx_runtime18 = require("react/jsx-runtime");
 var MAX_RECENT_TASKS = 30;
 var RECENT_PAGE_SIZE = 5;
 var OPEN_KEY = "dsh.talk-map.status-rail.open.v1";
@@ -15203,10 +15238,10 @@ function setOpenState(next) {
   for (const listener of openListeners) listener();
 }
 function StatusRail(props) {
-  const open = (0, import_react13.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
-  const sharedOrderIds = (0, import_react13.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
-  const allEntries = (0, import_react13.useMemo)(() => [...props.entries, ...props.recent ?? []], [props.entries, props.recent]);
-  const order2 = (0, import_react13.useMemo)(() => {
+  const open = (0, import_react14.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
+  const sharedOrderIds = (0, import_react14.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const allEntries = (0, import_react14.useMemo)(() => [...props.entries, ...props.recent ?? []], [props.entries, props.recent]);
+  const order2 = (0, import_react14.useMemo)(() => {
     const bySession = new Map(allEntries.map((entry) => [entry.sessionId, entry.cardId]));
     const cards = [];
     for (const sessionId of sharedOrderIds) {
@@ -15215,7 +15250,7 @@ function StatusRail(props) {
     }
     return cards;
   }, [sharedOrderIds, allEntries]);
-  const sessionOfCard = (0, import_react13.useMemo)(
+  const sessionOfCard = (0, import_react14.useMemo)(
     () => new Map(allEntries.map((entry) => [entry.cardId, entry.sessionId])),
     [allEntries]
   );
@@ -15223,14 +15258,14 @@ function StatusRail(props) {
     sharedOrder.set(next.map((cardId) => sessionOfCard.get(cardId) ?? cardId));
   };
   const setOrder = sharedOrder.update;
-  const [recentOrder, setRecentOrder] = (0, import_react13.useState)([]);
-  const [recentLimit, setRecentLimit] = (0, import_react13.useState)(RECENT_PAGE_SIZE);
-  const [atRecent, setAtRecent] = (0, import_react13.useState)(false);
-  const recentHeadRef = (0, import_react13.useRef)(null);
-  const [menu, setMenu] = (0, import_react13.useState)(null);
-  const localPinSet = (0, import_react13.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
+  const [recentOrder, setRecentOrder] = (0, import_react14.useState)([]);
+  const [recentLimit, setRecentLimit] = (0, import_react14.useState)(RECENT_PAGE_SIZE);
+  const [atRecent, setAtRecent] = (0, import_react14.useState)(false);
+  const recentHeadRef = (0, import_react14.useRef)(null);
+  const [menu, setMenu] = (0, import_react14.useState)(null);
+  const localPinSet = (0, import_react14.useSyncExternalStore)(localPins.subscribe, () => localPins.get());
   const recentIds = (props.recent ?? []).map((entry) => entry.cardId);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     setRecentOrder((current) => {
       const kept = current.filter((id2) => recentIds.includes(id2));
       const added = recentIds.filter((id2) => !kept.includes(id2));
@@ -15238,7 +15273,7 @@ function StatusRail(props) {
       return next.length === current.length && next.every((id2, index2) => id2 === current[index2]) ? current : next;
     });
   }, [recentIds.join("|")]);
-  const recentEntriesOrdered = (0, import_react13.useMemo)(() => [...props.recent ?? []], [props.recent]);
+  const recentEntriesOrdered = (0, import_react14.useMemo)(() => [...props.recent ?? []], [props.recent]);
   const pinnedRecentEntries = recentEntriesOrdered.filter((entry) => isPinnedSession(localPinSet, entry.sessionId));
   const unpinnedRecentEntries = recentEntriesOrdered.filter((entry) => !isPinnedSession(localPinSet, entry.sessionId));
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit);
@@ -15247,13 +15282,13 @@ function StatusRail(props) {
   const recentDrag = useReorder(recentRenderedIds, (next) => {
     writeSharedOrder(next);
   });
-  const [drag2, setDrag] = (0, import_react13.useState)(null);
-  const [shift, setShift] = (0, import_react13.useState)({});
-  const seenRef = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
-  const slotsRef = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
-  const prevTops = (0, import_react13.useRef)(/* @__PURE__ */ new Map());
-  const panelRef = (0, import_react13.useRef)(null);
-  const moreRef = (0, import_react13.useRef)({ hasMore: false, loadMore: () => {
+  const [drag2, setDrag] = (0, import_react14.useState)(null);
+  const [shift, setShift] = (0, import_react14.useState)({});
+  const seenRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
+  const slotsRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
+  const prevTops = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
+  const panelRef = (0, import_react14.useRef)(null);
+  const moreRef = (0, import_react14.useRef)({ hasMore: false, loadMore: () => {
   } });
   moreRef.current = {
     hasMore: hasMoreRecent,
@@ -15261,8 +15296,8 @@ function StatusRail(props) {
       setRecentLimit((current) => current + RECENT_PAGE_SIZE);
     }
   };
-  const tabRef = (0, import_react13.useRef)(null);
-  (0, import_react13.useEffect)(() => {
+  const tabRef = (0, import_react14.useRef)(null);
+  (0, import_react14.useEffect)(() => {
     const panel = panelRef.current;
     if (panel === null) return;
     const onWheel = (event) => {
@@ -15289,18 +15324,18 @@ function StatusRail(props) {
       panel.removeEventListener("scroll", onScroll);
     };
   }, [open]);
-  const orderRef = (0, import_react13.useRef)(order2);
+  const orderRef = (0, import_react14.useRef)(order2);
   orderRef.current = order2;
-  const dragRef = (0, import_react13.useRef)(null);
+  const dragRef = (0, import_react14.useRef)(null);
   dragRef.current = drag2;
-  const movedRef = (0, import_react13.useRef)(false);
-  const clickTimer = (0, import_react13.useRef)(null);
-  const lastTap = (0, import_react13.useRef)(null);
-  const signature = (0, import_react13.useMemo)(
+  const movedRef = (0, import_react14.useRef)(false);
+  const clickTimer = (0, import_react14.useRef)(null);
+  const lastTap = (0, import_react14.useRef)(null);
+  const signature = (0, import_react14.useMemo)(
     () => props.entries.map((entry) => `${entry.cardId}:${entry.lamp}:${entry.stamp}`).join("|"),
     [props.entries]
   );
-  (0, import_react13.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     const seen = seenRef.current;
     const fresh = [];
     for (const entry of props.entries) {
@@ -15324,7 +15359,7 @@ function StatusRail(props) {
       if (!alive.has(cardId)) seen.delete(cardId);
     }
   }, [signature]);
-  const ordered = (0, import_react13.useMemo)(() => {
+  const ordered = (0, import_react14.useMemo)(() => {
     const manualIndex = (cardId) => {
       const index2 = order2.indexOf(cardId);
       return index2 < 0 ? Number.MAX_SAFE_INTEGER : index2;
@@ -15334,14 +15369,14 @@ function StatusRail(props) {
       manualIndex: manualIndex(entry.cardId)
     })));
   }, [order2, props.entries]);
-  const orderedWithViewing = (0, import_react13.useMemo)(() => {
+  const orderedWithViewing = (0, import_react14.useMemo)(() => {
     const viewing = props.currentSessionId;
     if (viewing === void 0) return ordered;
     const index2 = ordered.findIndex((entry) => entry.sessionId === viewing);
     if (index2 <= 0) return ordered;
     return [ordered[index2], ...ordered.slice(0, index2), ...ordered.slice(index2 + 1)];
   }, [ordered, props.currentSessionId]);
-  (0, import_react13.useLayoutEffect)(() => {
+  (0, import_react14.useLayoutEffect)(() => {
     if (drag2 !== null) return;
     const next = /* @__PURE__ */ new Map();
     const deltas = {};
@@ -15366,7 +15401,7 @@ function StatusRail(props) {
       if (inner !== 0) cancelAnimationFrame(inner);
     };
   }, [order2, drag2 === null]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     if (drag2 === null) return;
     const { cardId } = drag2;
     const indexUnder = (pointerY) => {
@@ -15441,10 +15476,10 @@ function StatusRail(props) {
       window.removeEventListener("pointercancel", onUp);
     };
   }, [drag2 === null]);
-  const toggle = (0, import_react13.useCallback)(() => {
+  const toggle = (0, import_react14.useCallback)(() => {
     setOpenState(!openSnapshot());
   }, []);
-  const beginDrag = (0, import_react13.useCallback)((event, cardId) => {
+  const beginDrag = (0, import_react14.useCallback)((event, cardId) => {
     if (event.button !== 0) return;
     const element = slotsRef.current.get(cardId);
     if (element === void 0) return;
@@ -15464,7 +15499,7 @@ function StatusRail(props) {
       width: rect.width
     });
   }, []);
-  const renderCard = (entry, floating, interactive = true, pointerDown, onClick) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+  const renderCard = (entry, floating, interactive = true, pointerDown, onClick) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
     "div",
     {
       className: `${talk_map_default["card"]} ${entry.lamp === void 0 ? "" : talk_map_default[LAMP_CLASS3[entry.lamp]] ?? ""} ${talk_map_default["statusRailCard"]}${floating ? ` ${talk_map_default["statusRailCardDragging"]}` : ""}`,
@@ -15487,22 +15522,22 @@ function StatusRail(props) {
       },
       title: entry.title,
       children: [
-        props.currentSessionId !== void 0 && entry.sessionId === props.currentSessionId ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("i", {})
+        props.currentSessionId !== void 0 && entry.sessionId === props.currentSessionId ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: talk_map_default["cardReticle"], "aria-hidden": "true", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("i", {})
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
-          isPinnedSession(localPinSet, entry.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PinMark, {}) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["cardTitle"], children: entry.title })
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["cardTop"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+          isPinnedSession(localPinSet, entry.sessionId) ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(PinMark, {}) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["cardTitle"], children: entry.title })
         ] }) }),
-        entry.preview !== void 0 && entry.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["cardSummary"], children: entry.preview }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(entry.updatedAt) }),
-          entry.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
-          entry.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[entry.lamp].className]}`, children: [
-            LAMP_CHIP[entry.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
+        entry.preview !== void 0 && entry.preview !== "" ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["cardSummary"], children: entry.preview }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["cardFooter"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["cardTime"], children: relativeTime(entry.updatedAt) }),
+          entry.draft === true ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default["cardChipDraft"]}`, children: t("card.draft") }) : null,
+          entry.lamp === void 0 ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("span", { className: `${talk_map_default["cardChip"]} ${talk_map_default[LAMP_CHIP[entry.lamp].className]}`, children: [
+            LAMP_CHIP[entry.lamp].dot ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["runningDot"] }) : null,
             t(LAMP_CHIP[entry.lamp].key)
           ] })
         ] })
@@ -15510,21 +15545,21 @@ function StatusRail(props) {
     }
   );
   const floatingEntry = drag2 === null ? void 0 : ordered.find((entry) => entry.cardId === drag2.cardId);
-  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
     "div",
     {
       className: talk_map_default["statusRail"],
       "data-open": open ? "1" : "0",
       style: { ["--rail-card-w"]: `${props.cardWidth}px` },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailPanel"], "aria-hidden": !open, ref: panelRef, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailHead"], children: [
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailTitle"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
-            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailCount"], children: atRecent ? unpinnedRecentEntries.length : props.entries.length })
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailPanel"], "aria-hidden": !open, ref: panelRef, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailHead"], children: [
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailTitle"], children: atRecent ? t("statusRail.recent") : t("statusRail.title") }),
+            /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailCount"], children: atRecent ? unpinnedRecentEntries.length : props.entries.length })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: talk_map_default["statusRailList"], role: "list", children: [
-            ordered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["statusRailEmpty"], children: t("statusRail.empty") }) : null,
-            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, () => {
+          /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["statusRailList"], role: "list", children: [
+            ordered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["statusRailEmpty"], children: t("statusRail.empty") }) : null,
+            pinnedRecentEntries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default[`statusRailSlot`] ?? void 0, children: renderCard(entry, false, false, () => {
               if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId);
             }) }, entry.cardId)),
             orderedWithViewing.map((entry, index2) => {
@@ -15535,7 +15570,7 @@ function StatusRail(props) {
                 else if (drag2.hover < drag2.origin && index2 >= drag2.hover && index2 < drag2.origin) moved = drag2.step;
               }
               const style2 = drag2 !== null ? { transform: `translateY(${moved}px)`, transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` } : shift[entry.cardId] !== void 0 ? { transform: `translateY(${shift[entry.cardId]}px)`, transition: "none" } : { transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` };
-              return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
                 "div",
                 {
                   role: "listitem",
@@ -15545,16 +15580,16 @@ function StatusRail(props) {
                   },
                   className: talk_map_default["statusRailSlot"],
                   style: style2,
-                  children: dragging ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: talk_map_default["statusRailGhost"], children: renderCard(entry, false) }) : renderCard(entry, false)
+                  children: dragging ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["statusRailGhost"], children: renderCard(entry, false) }) : renderCard(entry, false)
                 },
                 entry.cardId
               );
             }),
-            visibleRecentEntries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_jsx_runtime17.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { ref: recentHeadRef, className: talk_map_default["statusRailRecentHead"], children: t("statusRail.recent") }),
+            visibleRecentEntries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_jsx_runtime18.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { ref: recentHeadRef, className: talk_map_default["statusRailRecentHead"], children: t("statusRail.recent") }),
               visibleRecentEntries.map((entry) => {
                 const dragging = recentDrag.draggingId === entry.cardId;
-                return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
                   "div",
                   {
                     ref: (element) => {
@@ -15582,7 +15617,7 @@ function StatusRail(props) {
                   entry.cardId
                 );
               }),
-              hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+              hasMoreRecent ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
                 "button",
                 {
                   type: "button",
@@ -15596,7 +15631,7 @@ function StatusRail(props) {
             ] }) : null
           ] })
         ] }),
-        drag2 !== null && floatingEntry !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+        drag2 !== null && floatingEntry !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           "div",
           {
             className: talk_map_default["statusRailFloating"],
@@ -15608,10 +15643,10 @@ function StatusRail(props) {
             children: renderCard(floatingEntry, true)
           }
         ) : null,
-        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RailCardMenu, { target: menu, onClose: () => {
+        menu !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(RailCardMenu, { target: menu, onClose: () => {
           setMenu(null);
         } }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
           "button",
           {
             type: "button",
@@ -15622,13 +15657,13 @@ function StatusRail(props) {
             title: open ? t("statusRail.close") : t("statusRail.open"),
             onClick: toggle,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("svg", { viewBox: "0 0 12 28", width: "14", height: "30", "aria-hidden": "true", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("rect", { x: "1.4", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("rect", { x: "8.6", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("circle", { cx: "2.4", cy: "25", r: "1.5", fill: "currentColor" }),
-                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("circle", { cx: "9.6", cy: "25", r: "1.5", fill: "currentColor" })
+              /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("svg", { viewBox: "0 0 12 28", width: "14", height: "30", "aria-hidden": "true", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("rect", { x: "1.4", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("rect", { x: "8.6", y: "1", width: "2", height: "20", rx: "1", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("circle", { cx: "2.4", cy: "25", r: "1.5", fill: "currentColor" }),
+                /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("circle", { cx: "9.6", cy: "25", r: "1.5", fill: "currentColor" })
               ] }),
-              props.entries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: talk_map_default["statusRailTabCount"], children: props.entries.length }) : null
+              props.entries.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["statusRailTabCount"], children: props.entries.length }) : null
             ]
           }
         )
@@ -15638,7 +15673,7 @@ function StatusRail(props) {
 }
 
 // src/client/use-dark.ts
-var import_react14 = require("react");
+var import_react15 = require("react");
 var DARK_ATTRIBUTE = "data-ds-dark-theme";
 function subscribe(listener) {
   if (typeof document === "undefined") return () => {
@@ -15654,15 +15689,15 @@ function getSnapshot() {
   return document.body.hasAttribute(DARK_ATTRIBUTE);
 }
 function useDsDarkTheme() {
-  return (0, import_react14.useSyncExternalStore)(subscribe, getSnapshot);
+  return (0, import_react15.useSyncExternalStore)(subscribe, getSnapshot);
 }
 
 // src/client/MapCanvas.tsx
-var import_jsx_runtime18 = require("react/jsx-runtime");
+var import_jsx_runtime19 = require("react/jsx-runtime");
 var TALK_MAP_EDGE_TYPE = "talkMap";
 var nodeTypes = {
   // Memoised per node: with a 100-card board every preview/lamp update re-rendered all of them.
-  sessionCard: (0, import_react15.memo)(SessionCardNode),
+  sessionCard: (0, import_react16.memo)(SessionCardNode),
   wsFrame: WsFrameNode,
   stackCell: StackNode
 };
@@ -15722,16 +15757,16 @@ function fitRect(members) {
 }
 function CanvasInner(props) {
   const dark = useDsDarkTheme();
-  const canvasState = (0, import_react15.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  const canvasState = (0, import_react16.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const sessionsRaw = props.useSessions((state3) => state3);
-  const sessions = (0, import_react15.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
+  const sessions = (0, import_react16.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const workspaces = props.useWorkspaces((state3) => state3);
   const statusById = typeof props.useSessionStatus === "function" ? props.useSessionStatus((status) => status) : EMPTY_SESSION_STATUS;
-  const alertById = (0, import_react15.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
-  const finishedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
-  const forcedReadIds = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot);
-  const interruptedById = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getInterrupted);
-  (0, import_react15.useEffect)(() => {
+  const alertById = (0, import_react16.useSyncExternalStore)(sessionAlerts.subscribe, sessionAlerts.getSnapshot);
+  const finishedById = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getSnapshot);
+  const forcedReadIds = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.forcedReadSnapshot);
+  const interruptedById = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.getInterrupted);
+  (0, import_react16.useEffect)(() => {
     const onUnload = () => {
       sessionActivity.recordShutdown(statusById, sessions.byId);
     };
@@ -15740,15 +15775,15 @@ function CanvasInner(props) {
       window.removeEventListener("beforeunload", onUnload);
     };
   }, [statusById, sessions]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     sessionActivity.beginPanelSession();
   }, []);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     sessionActivity.observe(statusById, sessions.byId);
   }, [statusById, sessions]);
-  const draftSessions = (0, import_react15.useSyncExternalStore)(draftWatch.subscribe, draftWatch.getSnapshot);
-  const [draftTexts, setDraftTexts] = (0, import_react15.useState)(() => readDraftTexts());
-  (0, import_react15.useEffect)(() => {
+  const draftSessions = (0, import_react16.useSyncExternalStore)(draftWatch.subscribe, draftWatch.getSnapshot);
+  const [draftTexts, setDraftTexts] = (0, import_react16.useState)(() => readDraftTexts());
+  (0, import_react16.useEffect)(() => {
     draftWatch.refresh();
     const syncTexts = () => {
       const next = readDraftTexts();
@@ -15767,25 +15802,25 @@ function CanvasInner(props) {
       clearInterval(timer4);
     };
   }, []);
-  const [previews, setPreviews] = (0, import_react15.useState)(readPreviewTexts);
-  const previewDripAllowed = (0, import_react15.useRef)(false);
-  const lastPreviewAt = (0, import_react15.useRef)(/* @__PURE__ */ new Map());
+  const [previews, setPreviews] = (0, import_react16.useState)(readPreviewTexts);
+  const previewDripAllowed = (0, import_react16.useRef)(false);
+  const lastPreviewAt = (0, import_react16.useRef)(/* @__PURE__ */ new Map());
   const PREVIEW_MIN_INTERVAL_MS = 25e3;
-  const previewStamp = (0, import_react15.useRef)(
+  const previewStamp = (0, import_react16.useRef)(
     // Only entries that still make a usable body count as cached: a rule fix that
     // empties an old entry must trigger a refetch, not leave a blank card.
     new Map(Object.entries(loadPreviewCache()).filter(([, entry]) => typeof entry?.text === "string" && cleanPreviewText(entry.text) !== "").map(([sessionId, entry]) => [sessionId, entry.stamp]))
   );
   const { screenToFlowPosition, zoomTo, setNodes, setCenter, getZoom } = useReactFlow();
-  const [selectedIds, setSelectedIds] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
-  const [selectedEdgeIds, setSelectedEdgeIds] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
-  const [connecting, setConnecting] = (0, import_react15.useState)(false);
-  const connectCancelledRef = (0, import_react15.useRef)(false);
-  const [toast, setToast] = (0, import_react15.useState)(null);
-  const toastTimer = (0, import_react15.useRef)(void 0);
-  const [pendingSpawn, setPendingSpawn] = (0, import_react15.useState)(null);
-  const [menu, setMenu] = (0, import_react15.useState)(null);
-  const [drawer, setDrawer] = (0, import_react15.useState)(() => {
+  const [selectedIds, setSelectedIds] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
+  const [selectedEdgeIds, setSelectedEdgeIds] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
+  const [connecting, setConnecting] = (0, import_react16.useState)(false);
+  const connectCancelledRef = (0, import_react16.useRef)(false);
+  const [toast, setToast] = (0, import_react16.useState)(null);
+  const toastTimer = (0, import_react16.useRef)(void 0);
+  const [pendingSpawn, setPendingSpawn] = (0, import_react16.useState)(null);
+  const [menu, setMenu] = (0, import_react16.useState)(null);
+  const [drawer, setDrawer] = (0, import_react16.useState)(() => {
     const remembered = drawerState.readGroup();
     return remembered === null ? null : { groupId: remembered };
   });
@@ -15793,11 +15828,11 @@ function CanvasInner(props) {
     setDrawer(null);
     drawerState.clear();
   };
-  const [digestTarget, setDigestTarget] = (0, import_react15.useState)(null);
-  const [pushEpoch, setPushEpoch] = (0, import_react15.useState)(0);
+  const [digestTarget, setDigestTarget] = (0, import_react16.useState)(null);
+  const [pushEpoch, setPushEpoch] = (0, import_react16.useState)(0);
   const LINEAGE_KEY = "dsh.talk-map.lineage-hidden.v1";
   const LINEAGE_CUT_KEY = "dsh.talk-map.lineage-cut.v1";
-  const [lineageCut, setLineageCut] = (0, import_react15.useState)(() => {
+  const [lineageCut, setLineageCut] = (0, import_react16.useState)(() => {
     try {
       const raw = window.localStorage.getItem(LINEAGE_CUT_KEY);
       const parsed = raw === null ? [] : JSON.parse(raw);
@@ -15818,7 +15853,7 @@ function CanvasInner(props) {
       return next;
     });
   };
-  const [lineageHidden, setLineageHiddenState] = (0, import_react15.useState)(() => {
+  const [lineageHidden, setLineageHiddenState] = (0, import_react16.useState)(() => {
     try {
       return localStorage.getItem("dsh.talk-map.lineage-hidden.v1") === "1";
     } catch {
@@ -15832,9 +15867,9 @@ function CanvasInner(props) {
     } catch {
     }
   };
-  const [renameTarget, setRenameTarget] = (0, import_react15.useState)(null);
-  const titleBackfilled = (0, import_react15.useRef)(/* @__PURE__ */ new Set());
-  (0, import_react15.useEffect)(() => {
+  const [renameTarget, setRenameTarget] = (0, import_react16.useState)(null);
+  const titleBackfilled = (0, import_react16.useRef)(/* @__PURE__ */ new Set());
+  (0, import_react16.useEffect)(() => {
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (card.title !== void 0) continue;
       const title = sessions.byId[card.sessionId]?.displayTitle;
@@ -15844,10 +15879,10 @@ function CanvasInner(props) {
       canvas.setCardTitle(cardId, title);
     }
   }, [canvasState.cards, sessions, canvas]);
-  const [renamedTitles, setRenamedTitles] = (0, import_react15.useState)({});
-  const [renamedWorkspaces, setRenamedWorkspaces] = (0, import_react15.useState)({});
-  const [batchMode, setBatchMode] = (0, import_react15.useState)(false);
-  (0, import_react15.useEffect)(() => {
+  const [renamedTitles, setRenamedTitles] = (0, import_react16.useState)({});
+  const [renamedWorkspaces, setRenamedWorkspaces] = (0, import_react16.useState)({});
+  const [batchMode, setBatchMode] = (0, import_react16.useState)(false);
+  (0, import_react16.useEffect)(() => {
     const intent = claimBatchIntent();
     if (intent === null) return;
     const cardId = Object.keys(canvasState.cards).find((id2) => canvasState.cards[id2]?.sessionId === intent);
@@ -15855,36 +15890,36 @@ function CanvasInner(props) {
     setBatchMode(true);
     setBatchPicks(/* @__PURE__ */ new Set([cardId]));
   }, [canvasState.cards]);
-  const [batchPicks, setBatchPicks] = (0, import_react15.useState)(/* @__PURE__ */ new Set());
-  const [batchBusy, setBatchBusy] = (0, import_react15.useState)(false);
-  const wrapperRef = (0, import_react15.useRef)(null);
-  const cameraRef = (0, import_react15.useRef)({ x: 0, y: 0, zoom: 1 });
-  const cardLayoutRef = (0, import_react15.useRef)({});
-  const [draggingCardId, setDraggingCardId] = (0, import_react15.useState)(null);
-  const [liveFrame, setLiveFrame] = (0, import_react15.useState)(null);
-  const [blockedFrame, setBlockedFrame] = (0, import_react15.useState)(null);
-  const [dragCenter, setDragCenter] = (0, import_react15.useState)(null);
-  const [isSelecting, setIsSelecting] = (0, import_react15.useState)(false);
-  const frozenRef = (0, import_react15.useRef)(null);
-  const locale = (0, import_react15.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const sessionWs = (0, import_react15.useMemo)(() => sessionWorkspaceIndex(workspaces), [workspaces]);
-  const wsTitles = (0, import_react15.useMemo)(
+  const [batchPicks, setBatchPicks] = (0, import_react16.useState)(/* @__PURE__ */ new Set());
+  const [batchBusy, setBatchBusy] = (0, import_react16.useState)(false);
+  const wrapperRef = (0, import_react16.useRef)(null);
+  const cameraRef = (0, import_react16.useRef)({ x: 0, y: 0, zoom: 1 });
+  const cardLayoutRef = (0, import_react16.useRef)({});
+  const [draggingCardId, setDraggingCardId] = (0, import_react16.useState)(null);
+  const [liveFrame, setLiveFrame] = (0, import_react16.useState)(null);
+  const [blockedFrame, setBlockedFrame] = (0, import_react16.useState)(null);
+  const [dragCenter, setDragCenter] = (0, import_react16.useState)(null);
+  const [isSelecting, setIsSelecting] = (0, import_react16.useState)(false);
+  const frozenRef = (0, import_react16.useRef)(null);
+  const locale = (0, import_react16.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const sessionWs = (0, import_react16.useMemo)(() => sessionWorkspaceIndex(workspaces), [workspaces]);
+  const wsTitles = (0, import_react16.useMemo)(
     () => new Map(workspaces.items.map((item) => [item.workspaceId, item.title])),
     [workspaces]
   );
   const workspacesReady = workspaces.baselinesReady !== false;
-  const pinnedSessions = (0, import_react15.useMemo)(() => new Set(workspaces.pinnedSessionIds ?? []), [workspaces]);
-  const archivedSessionIds = (0, import_react15.useMemo)(
+  const pinnedSessions = (0, import_react16.useMemo)(() => new Set(workspaces.pinnedSessionIds ?? []), [workspaces]);
+  const archivedSessionIds = (0, import_react16.useMemo)(
     () => new Set(workspaces.archivedSessionIds ?? []),
     [workspaces]
   );
-  const boardSessionIds = (0, import_react15.useMemo)(
+  const boardSessionIds = (0, import_react16.useMemo)(
     () => new Set(Object.values(canvasState.cards).map((card) => card.sessionId)),
     [canvasState.cards]
   );
   const wsFrames = canvasState.global?.wsFrames ?? {};
   const layoutVersion = canvasState.global?.layoutVersion ?? 1;
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (canvasState.phase !== "ready" || layoutVersion >= LAYOUT_VERSION || !workspacesReady) return;
     const byGroup = /* @__PURE__ */ new Map();
     for (const card of Object.values(canvasState.cards)) {
@@ -15903,7 +15938,7 @@ function CanvasInner(props) {
     }
     canvas.patchGlobalNow({ layoutVersion: LAYOUT_VERSION, wsFrames: framesNext });
   }, [canvasState.phase, layoutVersion, workspacesReady, canvasState.cards, canvasState.global, sessionWs]);
-  const visibleCards = (0, import_react15.useMemo)(() => {
+  const visibleCards = (0, import_react16.useMemo)(() => {
     const out = {};
     for (const [cardId, card] of Object.entries(canvasState.cards)) {
       if (sessions.byId[card.sessionId]?.blank === true) continue;
@@ -15912,11 +15947,11 @@ function CanvasInner(props) {
     }
     return out;
   }, [canvasState.cards, sessions, archivedSessionIds]);
-  const previewInputs = (0, import_react15.useRef)({ cards: visibleCards, sessions });
+  const previewInputs = (0, import_react16.useRef)({ cards: visibleCards, sessions });
   previewInputs.current = { cards: visibleCards, sessions };
-  const previewTick = (0, import_react15.useRef)(() => {
+  const previewTick = (0, import_react16.useRef)(() => {
   });
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     const tick = () => {
       if (!previewDripAllowed.current) return;
       if (typeof document !== "undefined" && document.hidden) return;
@@ -15959,11 +15994,11 @@ function CanvasInner(props) {
       clearInterval(timer4);
     };
   }, []);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     previewTick.current();
   }, [visibleCards]);
-  const warmed = (0, import_react15.useRef)(/* @__PURE__ */ new Set());
-  (0, import_react15.useEffect)(() => {
+  const warmed = (0, import_react16.useRef)(/* @__PURE__ */ new Set());
+  (0, import_react16.useEffect)(() => {
     if (sessions.ids.length === 0) return;
     const ids = Object.values(visibleCards).map((card) => card.sessionId);
     const todo = ids.filter((sessionId) => !warmed.current.has(sessionId));
@@ -16010,7 +16045,7 @@ function CanvasInner(props) {
       cancelled = true;
     };
   }, [visibleCards]);
-  const membersByGroup = (0, import_react15.useMemo)(() => {
+  const membersByGroup = (0, import_react16.useMemo)(() => {
     const index2 = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(visibleCards)) {
       const groupId = sessionWs.get(card.sessionId);
@@ -16019,7 +16054,7 @@ function CanvasInner(props) {
     }
     return index2;
   }, [visibleCards, sessionWs]);
-  const frameRects = (0, import_react15.useMemo)(() => {
+  const frameRects = (0, import_react16.useMemo)(() => {
     const out = {};
     for (const [groupId, stored] of Object.entries(wsFrames)) {
       const base = liveFrame !== null && liveFrame.groupId === groupId ? liveFrame.rect : stored;
@@ -16027,7 +16062,7 @@ function CanvasInner(props) {
     }
     return out;
   }, [wsFrames, liveFrame]);
-  const folderLayouts = (0, import_react15.useMemo)(() => {
+  const folderLayouts = (0, import_react16.useMemo)(() => {
     const out = {};
     for (const [groupId, rect] of Object.entries(frameRects)) {
       const members = (membersByGroup.get(groupId) ?? []).map((cardId) => {
@@ -16059,21 +16094,21 @@ function CanvasInner(props) {
     }
     return out;
   }, [frameRects, membersByGroup, visibleCards, pinnedSessions, draggingCardId, dragCenter]);
-  const cardLayout = (0, import_react15.useMemo)(() => {
+  const cardLayout = (0, import_react16.useMemo)(() => {
     const out = {};
     for (const layout of Object.values(folderLayouts)) {
       Object.assign(out, layoutFor(layout.rect, layout.ordered));
     }
     return out;
   }, [folderLayouts]);
-  const foldedCards = (0, import_react15.useMemo)(() => {
+  const foldedCards = (0, import_react16.useMemo)(() => {
     const out = {};
     for (const [groupId, layout] of Object.entries(folderLayouts)) {
       if (layout.folded.length > 0) out[groupId] = layout.folded;
     }
     return out;
   }, [folderLayouts]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (canvasState.phase !== "ready") return;
     if (draggingCardId !== null || liveFrame !== null) return;
     const timer4 = window.setTimeout(() => {
@@ -16088,18 +16123,18 @@ function CanvasInner(props) {
     }, 140);
     return () => window.clearTimeout(timer4);
   }, [cardLayout, canvasState.cards, canvasState.phase, draggingCardId, liveFrame]);
-  const foldedSet = (0, import_react15.useMemo)(() => new Set(Object.values(foldedCards).flat()), [foldedCards]);
-  const frozenFoldRef = (0, import_react15.useRef)(null);
+  const foldedSet = (0, import_react16.useMemo)(() => new Set(Object.values(foldedCards).flat()), [foldedCards]);
+  const frozenFoldRef = (0, import_react16.useRef)(null);
   const dragGesture = liveFrame !== null || draggingCardId !== null;
   const effectiveFolded = dragGesture ? frozenFoldRef.current ?? foldedSet : foldedSet;
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (dragGesture) {
       if (frozenFoldRef.current === null) frozenFoldRef.current = foldedSet;
     } else {
       frozenFoldRef.current = null;
     }
   }, [dragGesture, foldedSet]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (canvasState.phase !== "ready") return;
     if (draggingCardId !== null || liveFrame !== null) return;
     const seen = lastActivitySeen;
@@ -16134,8 +16169,8 @@ function CanvasInner(props) {
     for (const [sessionId, stamp] of stamps) seen.set(sessionId, stamp);
     if (Object.keys(promoted).length > 0) canvas.moveCards(promoted);
   }, [canvasState.phase, visibleCards, sessions, folderLayouts, draggingCardId, liveFrame, pinnedSessions]);
-  const autoSyncedRef = (0, import_react15.useRef)(false);
-  (0, import_react15.useEffect)(() => {
+  const autoSyncedRef = (0, import_react16.useRef)(false);
+  (0, import_react16.useEffect)(() => {
     if (canvasState.phase !== "ready" || !workspacesReady || autoSyncedRef.current) return;
     autoSyncedRef.current = true;
     const schedule2 = (work) => {
@@ -16223,7 +16258,7 @@ function CanvasInner(props) {
     };
     schedule2(runAutoSync);
   }, [canvasState.phase, canvasState.cards, canvasState.global, workspacesReady, wsFrames, frameRects, membersByGroup, sessions, sessionWs, boardSessionIds, archivedSessionIds]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (!connecting) return;
     const release = mapUi.claimEscape("connecting");
     const onKeyDown = (event) => {
@@ -16244,7 +16279,7 @@ function CanvasInner(props) {
       release();
     };
   }, [connecting]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     const onKeyDown = (event) => {
       if (!(event.metaKey || event.ctrlKey) || event.code !== "KeyZ") return;
       const target = event.target;
@@ -16259,7 +16294,7 @@ function CanvasInner(props) {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
   }, []);
-  const liveSelectedIds = (0, import_react15.useMemo)(() => {
+  const liveSelectedIds = (0, import_react16.useMemo)(() => {
     const next = /* @__PURE__ */ new Set();
     for (const id2 of selectedIds) {
       if (id2.startsWith("frame-")) {
@@ -16270,7 +16305,7 @@ function CanvasInner(props) {
     }
     return next;
   }, [selectedIds, visibleCards, wsFrames]);
-  const liveSelectedEdgeIds = (0, import_react15.useMemo)(() => {
+  const liveSelectedEdgeIds = (0, import_react16.useMemo)(() => {
     const next = /* @__PURE__ */ new Set();
     for (const id2 of selectedEdgeIds) {
       if (canvasState.edges[id2] !== void 0) next.add(id2);
@@ -16278,7 +16313,7 @@ function CanvasInner(props) {
     return next;
   }, [selectedEdgeIds, canvasState.edges]);
   const hasSelection = liveSelectedIds.size > 0 || liveSelectedEdgeIds.size > 0;
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (!hasSelection) return;
     const release = mapUi.claimEscape("selection");
     const onKeyDown = (event) => {
@@ -16307,7 +16342,7 @@ function CanvasInner(props) {
       release();
     };
   });
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (!batchMode) return;
     const release = mapUi.claimEscape("batch-mode");
     const onKeyDown = (event) => {
@@ -16401,7 +16436,7 @@ function CanvasInner(props) {
     if (status?.completionUnread === true || finishedById.has(sessionId)) return "done";
     return void 0;
   };
-  const statusEntries = (0, import_react15.useMemo)(() => {
+  const statusEntries = (0, import_react16.useMemo)(() => {
     const rows = [];
     for (const [cardId, card] of Object.entries(visibleCards)) {
       if (card.boardId !== INBOX_BOARD_ID) continue;
@@ -16438,16 +16473,16 @@ function CanvasInner(props) {
     }
     return rows;
   }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById]);
-  const mainViewSessionId = (0, import_react15.useMemo)(() => {
+  const mainViewSessionId = (0, import_react16.useMemo)(() => {
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
     }
     return void 0;
   }, [sessions]);
-  const finishHistory = (0, import_react15.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
-  const readMarks = (0, import_react15.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
+  const finishHistory = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
+  const readMarks = (0, import_react16.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession();
-  const promotedRecent = (0, import_react15.useMemo)(() => {
+  const promotedRecent = (0, import_react16.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
     const card = pair?.[1];
@@ -16461,11 +16496,11 @@ function CanvasInner(props) {
       ...previews[viewingSessionId] !== void 0 ? { preview: previews[viewingSessionId] } : {}
     };
   }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews]);
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     if (viewingSessionId !== void 0) rememberOpenedSession(viewingSessionId);
     sessionActivity.markViewing(viewingSessionId);
   }, [viewingSessionId]);
-  const recentEntries = (0, import_react15.useMemo)(() => computeRecentTasks({
+  const recentEntries = (0, import_react16.useMemo)(() => computeRecentTasks({
     cards: Object.entries(visibleCards).filter(([, card]) => card.boardId === INBOX_BOARD_ID).map(([cardId, card]) => ({ cardId, sessionId: card.sessionId })),
     listed: new Set(statusEntries.map((entry) => entry.sessionId)),
     history: finishHistory,
@@ -16487,7 +16522,7 @@ function CanvasInner(props) {
       return archivedSessionIds.has(sessionId);
     }
   }), [visibleCards, sessions, statusEntries, renamedTitles, previews, finishHistory, readMarks, promotedRecent, archivedSessionIds]);
-  const focusCard = (0, import_react15.useCallback)((cardId) => {
+  const focusCard = (0, import_react16.useCallback)((cardId) => {
     const slot = cardLayout[cardId];
     const card = visibleCards[cardId];
     const point = slot ?? (card === void 0 ? void 0 : { x: card.x, y: card.y });
@@ -16495,7 +16530,7 @@ function CanvasInner(props) {
     if (point === void 0) return;
     setCenter(point.x + CARD_W / 2, point.y + CARD_H / 2, { zoom: getZoom(), duration: 320 });
   }, [cardLayout, visibleCards, setCenter, getZoom, setSelectedIds]);
-  const liveNodes = (0, import_react15.useMemo)(() => {
+  const liveNodes = (0, import_react16.useMemo)(() => {
     const wsColors = canvasState.global?.wsColors ?? {};
     const frameNodes = Object.entries(frameRects).map(([groupId, rect]) => {
       const members = membersByGroup.get(groupId) ?? [];
@@ -16607,7 +16642,7 @@ function CanvasInner(props) {
     });
     return [...frameNodes, ...cardNodes, ...stackNodes];
   }, [frameRects, folderLayouts, foldedCards, foldedSet, cardLayout, draggingCardId, membersByGroup, wsTitles, visibleCards, canvasState.digests, canvasState.global, sessions, statusById, alertById, finishedById, interruptedById, draftSessions, previews, draftTexts, pinnedSessions, renamedTitles, renamedWorkspaces, liveSelectedIds, batchMode, batchPicks, locale]);
-  const sessionIdToCardId = (0, import_react15.useMemo)(() => {
+  const sessionIdToCardId = (0, import_react16.useMemo)(() => {
     const index2 = /* @__PURE__ */ new Map();
     for (const [cardId, card] of Object.entries(visibleCards)) {
       if (!index2.has(card.sessionId)) index2.set(card.sessionId, cardId);
@@ -16641,8 +16676,8 @@ function CanvasInner(props) {
   };
   const CARD_PAINTED_W = 250;
   const CARD_PAINTED_H = 129;
-  const [boardTick, setBoardTick] = (0, import_react15.useState)(0);
-  (0, import_react15.useEffect)(() => {
+  const [boardTick, setBoardTick] = (0, import_react16.useState)(0);
+  (0, import_react16.useEffect)(() => {
     const timer4 = window.setTimeout(() => setBoardTick((value2) => value2 + 1), 150);
     return () => window.clearTimeout(timer4);
   }, []);
@@ -16680,7 +16715,7 @@ function CanvasInner(props) {
     const picked = sideHandles(fromCardId, toCardId);
     return { sourceHandle: picked.fromHandle, targetHandle: picked.toHandle };
   };
-  const liveEdges = (0, import_react15.useMemo)(() => {
+  const liveEdges = (0, import_react16.useMemo)(() => {
     const out = [];
     const present = new Set(Object.keys(visibleCards).filter((cardId) => !foldedSet.has(cardId)));
     const explicitPairs = /* @__PURE__ */ new Set();
@@ -16784,7 +16819,7 @@ function CanvasInner(props) {
     }
     return out;
   }, [visibleCards, canvasState.edges, sessions, sessionIdToCardId, liveSelectedEdgeIds, foldedSet, locale, pushEpoch, lineageHidden, liveNodes, boardTick]);
-  const drawerWireLinks = (0, import_react15.useMemo)(() => {
+  const drawerWireLinks = (0, import_react16.useMemo)(() => {
     if (drawer === null) return [];
     const layout = folderLayouts[drawer.groupId];
     const inFolder = new Set(layout === void 0 ? [] : [...layout.shown, ...layout.folded]);
@@ -16914,8 +16949,8 @@ function CanvasInner(props) {
     }
     if (removedIds.length > 0) canvas.removeEdges(removedIds);
   };
-  const mountedRef = (0, import_react15.useRef)(true);
-  (0, import_react15.useEffect)(() => {
+  const mountedRef = (0, import_react16.useRef)(true);
+  (0, import_react16.useEffect)(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -17043,7 +17078,7 @@ function CanvasInner(props) {
     sessionActivity.acknowledge(sessionId);
     if (openSessionInUi(sessionId)) closeMapPanel();
   };
-  const openRailCard = (0, import_react15.useCallback)((cardId) => {
+  const openRailCard = (0, import_react16.useCallback)((cardId) => {
     const card = visibleCards[cardId];
     if (card !== void 0) openSession(card.sessionId);
   }, [visibleCards, openSession]);
@@ -17075,7 +17110,7 @@ function CanvasInner(props) {
     agent: hit.agent,
     depth: hit.depth
   });
-  (0, import_react15.useEffect)(() => {
+  (0, import_react16.useEffect)(() => {
     setTitleResolver((sessionId) => renamedTitles[sessionId] ?? sessions.byId[sessionId]?.displayTitle);
     setCardTable(Object.entries(canvasState.cards).map(([cardId, card]) => ({
       cardId,
@@ -17188,11 +17223,11 @@ function CanvasInner(props) {
       canvas.moveCard(id2, point.x, point.y);
     });
   };
-  const selectedCardIds = (0, import_react15.useMemo)(
+  const selectedCardIds = (0, import_react16.useMemo)(
     () => [...batchPicks].filter((id2) => visibleCards[id2] !== void 0),
     [batchPicks, visibleCards]
   );
-  const selectedFrameWs = (0, import_react15.useMemo)(
+  const selectedFrameWs = (0, import_react16.useMemo)(
     () => [...liveSelectedIds].filter((id2) => id2.startsWith("frame-")).map((id2) => id2.slice("frame-".length)),
     [liveSelectedIds]
   );
@@ -17360,7 +17395,7 @@ function CanvasInner(props) {
       view: "root"
     });
   };
-  const menuState = (0, import_react15.useMemo)(() => {
+  const menuState = (0, import_react16.useMemo)(() => {
     if (menu === null) return null;
     const close = () => {
       setMenu(null);
@@ -17660,7 +17695,7 @@ function CanvasInner(props) {
   }, [menu, workspaces.items, sessions, boardSessionIds, wsFrames, wsTitles, canvasState.cards, canvasState.edges, canvasState.digests, pinnedSessions, locale]);
   const savedCamera = canvas.savedCamera(INBOX_BOARD_ID);
   const hasContent = Object.keys(visibleCards).length > 0 || Object.keys(wsFrames).length > 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
     "div",
     {
       ref: wrapperRef,
@@ -17684,9 +17719,10 @@ function CanvasInner(props) {
         if (menu !== null) setMenu(null);
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
           index,
           {
+            onlyRenderVisibleElements: Object.keys(visibleCards).length > 30,
             nodes,
             edges,
             nodeTypes,
@@ -17755,14 +17791,14 @@ function CanvasInner(props) {
             proOptions: { hideAttribution: true },
             ...savedCamera !== void 0 ? { defaultViewport: savedCamera } : { fitView: hasContent },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Background, { variant: BackgroundVariant.Dots, gap: GRID, size: 1 }),
-              /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Controls, { showInteractive: false, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ControlButton, { title: t("map.zoom100"), onClick: () => {
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Background, { variant: BackgroundVariant.Dots, gap: GRID, size: 1 }),
+              /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(Controls, { showInteractive: false, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ControlButton, { title: t("map.zoom100"), onClick: () => {
                 void zoomTo(1, { duration: 200 });
-              }, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["zoomResetLabel"], children: "1:1" }) }) })
+              }, children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["zoomResetLabel"], children: "1:1" }) }) })
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
           StatusRail,
           {
             entries: statusEntries,
@@ -17774,7 +17810,7 @@ function CanvasInner(props) {
             pinned: pinnedSessions
           }
         ),
-        batchMode ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        batchMode ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
           BatchBar,
           {
             count: selectedCardIds.length,
@@ -17791,14 +17827,14 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        hasContent ? null : /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.empty") }),
-        menuState !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ContextMenu, { menu: menuState, onClose: () => {
+        hasContent ? null : /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.empty") }),
+        menuState !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ContextMenu, { menu: menuState, onClose: () => {
           setMenu(null);
         } }, menu?.view ?? "root") : null,
-        pendingSpawn !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(SpawnPreview, { pending: pendingSpawn, onClose: () => {
+        pendingSpawn !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(SpawnPreview, { pending: pendingSpawn, onClose: () => {
           setPendingSpawn(null);
         } }) : null,
-        digestTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        digestTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
           DigestDialog,
           {
             title: digestTarget.title,
@@ -17808,7 +17844,7 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        renameTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        renameTarget !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
           RenameDialog,
           {
             target: renameTarget,
@@ -17825,7 +17861,7 @@ function CanvasInner(props) {
             }
           }
         ) : null,
-        drawer !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        drawer !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
           StackDrawer,
           {
             workspaceTitle: renamedWorkspaces[drawer.groupId] ?? wsTitles.get(drawer.groupId) ?? t("frame.unknown"),
@@ -17850,16 +17886,16 @@ function CanvasInner(props) {
             onClose: closeDrawer
           }
         ) : null,
-        toast !== null ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["toast"], children: toast }) : null
+        toast !== null ? /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["toast"], children: toast }) : null
       ]
     }
   );
 }
 function BatchBar(props) {
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["batchBar"], role: "toolbar", "aria-label": t("batch.title"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["batchCount"], children: t("batch.count", { n: String(props.count) }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("span", { className: talk_map_default["batchSpace"] }),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["batchBar"], role: "toolbar", "aria-label": t("batch.title"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["batchCount"], children: t("batch.count", { n: String(props.count) }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["batchSpace"] }),
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
       "button",
       {
         type: "button",
@@ -17869,7 +17905,7 @@ function BatchBar(props) {
         children: t("batch.archive")
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
       "button",
       {
         type: "button",
@@ -17879,7 +17915,7 @@ function BatchBar(props) {
         children: t("batch.delete")
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
       "button",
       {
         type: "button",
@@ -17893,18 +17929,18 @@ function BatchBar(props) {
 }
 var DRAW_LINEAGE_LINKS = true;
 function MapCanvas(props) {
-  const canvasState = (0, import_react15.useSyncExternalStore)(canvas.subscribe, canvas.get);
-  (0, import_react15.useEffect)(() => {
+  const canvasState = (0, import_react16.useSyncExternalStore)(canvas.subscribe, canvas.get);
+  (0, import_react16.useEffect)(() => {
     canvas.ensureLoaded();
     canvas.refresh();
     return canvas.connect();
   }, []);
   if (canvasState.phase === "error") {
-    return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)("div", { className: talk_map_default["emptyHint"], children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["emptyHint"], children: [
       t("map.loadError"),
       " ",
       canvasState.error,
-      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
         "button",
         {
           type: "button",
@@ -17919,17 +17955,17 @@ function MapCanvas(props) {
     ] }) });
   }
   if (canvasState.phase !== "ready") {
-    return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.loading") }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["canvas"], children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("div", { className: talk_map_default["emptyHint"], children: t("map.loading") }) });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CanvasInner, { ...props }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(ReactFlowProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(CanvasInner, { ...props }) });
 }
 
 // src/client/MapOverlay.tsx
-var import_jsx_runtime19 = require("react/jsx-runtime");
+var import_jsx_runtime20 = require("react/jsx-runtime");
 function FontSizeButtons() {
-  const step2 = (0, import_react17.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["fontGroup"], role: "group", "aria-label": t("font.group"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+  const step2 = (0, import_react18.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["fontGroup"], role: "group", "aria-label": t("font.group"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
       "button",
       {
         type: "button",
@@ -17941,12 +17977,12 @@ function FontSizeButtons() {
           fontScale.decrease();
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontGlyphSmall"], children: "A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontSign"], children: "−" })
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontGlyphSmall"], children: "A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontSign"], children: "−" })
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
       "button",
       {
         type: "button",
@@ -17958,12 +17994,12 @@ function FontSizeButtons() {
           fontScale.increase();
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontGlyphLarge"], children: "A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["fontSign"], children: "+" })
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontGlyphLarge"], children: "A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["fontSign"], children: "+" })
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
       "button",
       {
         type: "button",
@@ -17980,15 +18016,15 @@ function FontSizeButtons() {
   ] });
 }
 function BackIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("path", { d: "M15 5l-7 7 7 7" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M15 5l-7 7 7 7" }) });
 }
 function CloseIcon() {
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("path", { d: "M6 6l12 12M18 6L6 18" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("path", { d: "M6 6l12 12M18 6L6 18" }) });
 }
 function MapOverlay(props) {
-  (0, import_react17.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const fontStep = (0, import_react17.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const fontStep = (0, import_react18.useSyncExternalStore)(fontScale.subscribe, fontScale.getSnapshot);
+  (0, import_react18.useEffect)(() => {
     mapUi.setOpen(true);
     hideSidebarForMap();
     return () => {
@@ -17996,7 +18032,7 @@ function MapOverlay(props) {
       restoreSidebarAfterMap();
     };
   }, []);
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const onKeyDown = (event) => {
       if (event.key !== "Escape") return;
       if (mapUi.escapeClaimed()) return;
@@ -18008,7 +18044,7 @@ function MapOverlay(props) {
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
   }, []);
-  return /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
     "div",
     {
       className: talk_map_default["panel"],
@@ -18017,8 +18053,8 @@ function MapOverlay(props) {
       "aria-label": t("map.title"),
       style: { "--tm-font-step": `${fontStep}px` },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)("div", { className: talk_map_default["header"], children: [
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["header"], children: [
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)(
             "button",
             {
               type: "button",
@@ -18027,17 +18063,17 @@ function MapOverlay(props) {
               "aria-label": t("map.back"),
               onClick: closeMapPanel,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(BackIcon, {}),
-                /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { children: t("map.back") })
+                /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(BackIcon, {}),
+                /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { children: t("map.back") })
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)("span", { className: talk_map_default["headerSpace"] }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(GlobalSearch, { onOpenSession: (sessionId) => {
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("span", { className: talk_map_default["headerSpace"] }),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(GlobalSearch, { onOpenSession: (sessionId) => {
             openSessionInUi(sessionId);
           } }),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(FontSizeButtons, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(FontSizeButtons, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(
             "button",
             {
               type: "button",
@@ -18045,20 +18081,20 @@ function MapOverlay(props) {
               title: t("map.close"),
               "aria-label": t("map.close"),
               onClick: closeMapPanel,
-              children: /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(CloseIcon, {})
+              children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(CloseIcon, {})
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime19.jsx)(MapCanvas, { ...props })
+        /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(ErrorBoundary, { label: "map", children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(MapCanvas, { ...props }) })
       ]
     }
   );
 }
 
 // src/client/RemoteEntry.tsx
-var import_react18 = require("react");
 var import_react19 = require("react");
-var import_jsx_runtime20 = require("react/jsx-runtime");
+var import_react20 = require("react");
+var import_jsx_runtime21 = require("react/jsx-runtime");
 var REMOTE_ENTRY = ".dshRemoteSidebarEntry";
 var STYLE_ID = "dsh-talk-map-hide-remote-entry";
 function installRemoteEntryHiding() {
@@ -18070,9 +18106,9 @@ function installRemoteEntryHiding() {
   document.head.appendChild(style2);
 }
 function RemoteControlPanel() {
-  const locale = (0, import_react19.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
-  const [found, setFound] = (0, import_react18.useState)(null);
-  (0, import_react18.useEffect)(() => {
+  const locale = (0, import_react20.useSyncExternalStore)(subscribeLocale, activeLocale, activeLocale);
+  const [found, setFound] = (0, import_react19.useState)(null);
+  (0, import_react19.useEffect)(() => {
     setFound(document.querySelector(REMOTE_ENTRY) !== null);
   }, []);
   const open = () => {
@@ -18084,50 +18120,15 @@ function RemoteControlPanel() {
     }
     target.click();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime20.jsxs)("div", { className: talk_map_default["remotePanel"], lang: locale, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: talk_map_default["remoteNote"], children: t("remote.note") }),
-    /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("button", { type: "button", className: talk_map_default["remoteOpen"], onClick: open, children: t("remote.open") }),
-    found === false ? /* @__PURE__ */ (0, import_jsx_runtime20.jsx)("p", { className: talk_map_default["remoteMissing"], children: t("remote.missing") }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime21.jsxs)("div", { className: talk_map_default["remotePanel"], lang: locale, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: talk_map_default["remoteNote"], children: t("remote.note") }),
+    /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("button", { type: "button", className: talk_map_default["remoteOpen"], onClick: open, children: t("remote.open") }),
+    found === false ? /* @__PURE__ */ (0, import_jsx_runtime21.jsx)("p", { className: talk_map_default["remoteMissing"], children: t("remote.missing") }) : null
   ] });
 }
 
 // src/client/MapToggleButton.tsx
 var import_react22 = require("react");
-
-// src/client/ErrorBoundary.tsx
-var import_react20 = require("react");
-var import_jsx_runtime21 = require("react/jsx-runtime");
-var ErrorBoundary = class extends import_react20.Component {
-  state = { failed: false, message: "" };
-  static getDerivedStateFromError(error) {
-    const value2 = error;
-    return { failed: true, message: typeof value2?.message === "string" ? value2.message : String(error) };
-  }
-  componentDidCatch(error) {
-    console.error("[dsh-talk-map] render failed:", this.props.label ?? "", error);
-  }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return /* @__PURE__ */ (0, import_jsx_runtime21.jsx)(
-      "div",
-      {
-        style: {
-          margin: "4px 2px",
-          padding: "4px 6px",
-          border: "1px solid rgba(255,120,120,0.5)",
-          borderRadius: 6,
-          color: "#ff9b9b",
-          font: "11px/1.4 ui-monospace, monospace",
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-word",
-          maxHeight: 120,
-          overflow: "auto"
-        },
-        children: ("[talk-map] " + (this.props.label ?? "") + " 渲染失败：" + this.state.message).slice(0, 300)
-      }
-    );
-  }
-};
 
 // src/client/SidebarQueue.tsx
 var import_react21 = require("react");
