@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b897 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b898 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b897 · Search cards on the map",
+  "global.searchPlaceholder": "b898 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -18919,6 +18919,74 @@ function MapToggleButton(props) {
   );
 }
 
+// src/client/ghost-prune.ts
+var GRACE_MS = 2500;
+function startGhostPrune() {
+  const raw = getServices()?.sessions?.list;
+  if (raw === void 0 || raw === null) return () => {
+  };
+  const list = typeof raw === "function" ? raw() : raw;
+  if (list === void 0 || typeof list.getSnapshot !== "function") return () => {
+  };
+  const pending = /* @__PURE__ */ new Map();
+  let sawSessions = false;
+  const sweep = () => {
+    let snapshot6;
+    try {
+      snapshot6 = list.getSnapshot?.();
+    } catch {
+      return;
+    }
+    const byId2 = snapshot6?.byId;
+    if (byId2 === void 0) return;
+    const count = Object.keys(byId2).length;
+    if (count > 0) sawSessions = true;
+    if (!sawSessions) return;
+    if (snapshot6?.phase === "loading") return;
+    const cards = canvas.get().cards;
+    const missing = /* @__PURE__ */ new Set();
+    for (const [cardId, card] of Object.entries(cards)) {
+      const sessionId = card.sessionId;
+      if (typeof sessionId !== "string" || sessionId === "") continue;
+      if (byId2[sessionId] !== void 0) continue;
+      missing.add(cardId);
+    }
+    for (const [cardId, timer4] of [...pending]) {
+      if (missing.has(cardId)) continue;
+      clearTimeout(timer4);
+      pending.delete(cardId);
+    }
+    for (const cardId of missing) {
+      if (pending.has(cardId)) continue;
+      const timer4 = setTimeout(() => {
+        pending.delete(cardId);
+        const card = canvas.get().cards[cardId];
+        if (card === void 0) return;
+        let latest;
+        try {
+          latest = list.getSnapshot?.();
+        } catch {
+          return;
+        }
+        if (card.sessionId !== void 0 && latest?.byId?.[card.sessionId] !== void 0) return;
+        canvas.removeCard(cardId);
+      }, GRACE_MS);
+      pending.set(cardId, timer4);
+    }
+  };
+  let unsubscribe;
+  try {
+    if (typeof list.subscribe === "function") unsubscribe = list.subscribe(sweep);
+  } catch {
+  }
+  sweep();
+  return () => {
+    if (unsubscribe !== void 0) unsubscribe();
+    for (const timer4 of pending.values()) clearTimeout(timer4);
+    pending.clear();
+  };
+}
+
 // src/client/index.ts
 function getServicesForReport() {
   try {
@@ -19025,7 +19093,7 @@ function installCrashReporting() {
 }
 installCrashReporting();
 var name = "dsh-talk-map";
-var inject = ["slots", "sessions", "workspaces", "layout", "uiWorkspace"];
+var inject = ["slots", "sessions", "workspaces", "layout", "uiWorkspace", "remote", "uiSession"];
 var exportedInject = inject.join(",");
 function apply(ctx) {
   try {
@@ -19101,6 +19169,7 @@ function apply(ctx) {
         };
       }
     }, "dsh-talk-map: session alerts");
+    ctx.effect(() => startGhostPrune(), "dsh-talk-map: ghost card prune");
     canvas.ensureLoaded();
     ctx.effect(() => {
       const onKeyDown = (event) => {

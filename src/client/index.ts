@@ -15,6 +15,7 @@ import { MapOverlay } from './MapOverlay.tsx'
 import { RemoteControlPanel, installRemoteEntryHiding } from './RemoteEntry.tsx'
 import { MapToggleButton } from './MapToggleButton.tsx'
 import { attachAlertSource } from './session-alerts.ts'
+import { startGhostPrune } from './ghost-prune.ts'
 import { t } from './i18n.ts'
 
 /**
@@ -150,7 +151,7 @@ export const name = 'dsh-talk-map'
  * service faces; we already reach the Host over plain `/talk-map/*` HTTP), so waiting for it
  * never resolved and the whole client half stayed inactive.
  */
-export const inject = ['slots', 'sessions', 'workspaces', 'layout', 'uiWorkspace']
+export const inject = ['slots', 'sessions', 'workspaces', 'layout', 'uiWorkspace', 'remote', 'uiSession']
 const exportedInject = inject.join(',')
 
 /**
@@ -254,6 +255,10 @@ export function apply(ctx: TalkMapClientContext): void {
         return () => {}
       }
     }, 'dsh-talk-map: session alerts')
+
+    // Cards left behind by a conversation deleted in the sidebar: their session id is gone from
+    // the Host's list, so take them off the board once that is confirmed.
+    ctx.effect(() => startGhostPrune(), 'dsh-talk-map: ghost card prune')
 
 
 
