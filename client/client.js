@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b902 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b903 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b902 · Search cards on the map",
+  "global.searchPlaceholder": "b903 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14878,6 +14878,21 @@ function useReorder(ids, apply2, options = {}) {
     const dataTransfer = event.dataTransfer;
     if (dataTransfer !== null) {
       try {
+        const ghost = new Image();
+        ghost.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        ghost.style.position = "fixed";
+        ghost.style.top = "-10px";
+        ghost.style.left = "-10px";
+        ghost.width = 1;
+        ghost.height = 1;
+        document.body.appendChild(ghost);
+        dataTransfer.setDragImage(ghost, 0, 0);
+        window.setTimeout(() => {
+          ghost.remove();
+        }, 0);
+      } catch {
+      }
+      try {
         dataTransfer.setData(SESSION_DRAG_TYPE, id2);
         dataTransfer.setData("text/plain", id2);
         dataTransfer.effectAllowed = "copyMove";
@@ -14890,6 +14905,8 @@ function useReorder(ids, apply2, options = {}) {
     if (dragRef.current === null) return;
     event.preventDefault();
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = "move";
+    const current = dragRef.current;
+    if (current !== null) setOffsetY(event.clientY - current.startY);
     const target = targetAt(event.clientY);
     if (target >= 0) setHover(target);
   }, [targetAt]);
