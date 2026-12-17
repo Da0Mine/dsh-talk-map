@@ -11,6 +11,7 @@
  *            the map (the panel-only `useSessionStatus` hook is not reachable here).
  */
 import { sharedOrder } from './shared-order.ts'
+import { viewOrder } from './view-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -227,6 +228,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   /** Manual order for the queue rows (inside each priority bucket) and for the recent strip. */
   // Same persisted order the map rail uses, so both surfaces list the same sequence.
   const queueOrder = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  const viewedOrder = useSyncExternalStore(viewOrder.subscribe, viewOrder.get) as string[]
   const setQueueOrder = sharedOrder.update
   const [recentOrder, setRecentOrder] = useState<string[]>([])
   /** Mirrors the map rail: five visible, +5 per 「查看更多」 or bottom wheel. */
@@ -408,14 +410,23 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   // Report the viewed conversation so a mark made from this menu is released only when the
   // conversation is shown again (leaving and coming back, or opening/closing the map).
   useEffect(() => { sessionActivity.markViewing(activeSession) }, [activeSession])
+  // Viewing a card promotes it for good: it keeps the front slot, and viewing the next card
+  // pushes it down by one instead of restoring its old place.
+  useEffect(() => { if (activeSession !== undefined) viewOrder.promote(activeSession) }, [activeSession])
   // Same computation as the map rail — one source, so the two lists cannot disagree.
-  /** The viewed conversation floats to the front of whichever section it belongs to. */
+  /**
+   * Viewed conversations stay at the front, most recently viewed first; the rest keep the
+   * priority/drag order. This replaces the old "float to the top only while on screen" rule.
+   */
   const rowsWithViewing = useMemo(() => {
-    if (activeSession === undefined) return rows
-    const index = rows.findIndex(row => row.sessionId === activeSession)
-    if (index <= 0) return rows
-    return [rows[index]!, ...rows.slice(0, index), ...rows.slice(index + 1)]
-  }, [rows, activeSession])
+    if (viewedOrder.length === 0) return rows
+    const rank = new Map(viewedOrder.map((sessionId, index) => [sessionId, index]))
+    const viewed = rows
+      .filter(row => rank.has(row.sessionId))
+      .sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0))
+    if (viewed.length === 0) return rows
+    return [...viewed, ...rows.filter(row => !rank.has(row.sessionId))]
+  }, [rows, viewedOrder])
 
   const recentRows = useMemo(() => {
     const boardCards = Object.entries(canvasState.cards)
@@ -433,7 +444,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
     updatedAt: sessionId => sessions.byId[sessionId]?.updatedAt,
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
-    manualOrder: [...queueOrder],
+    manualOrder: [...viewedOrder, ...queueOrder],
     sessionIds: sessions.ids,
     isHidden: sessionId => {
       const summary = sessions.byId[sessionId]
@@ -454,7 +465,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
           ...(sessions.byId[activeSession]?.updatedAt !== undefined ? { updatedAt: sessions.byId[activeSession]!.updatedAt } : {}),
         },
   }).map(entry => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...(entry.updatedAt !== undefined ? { updatedAt: entry.updatedAt } : {}) }))
-  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession])
+  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession, viewedOrder, queueOrder])
   // Same pager as the map rail: at the bottom, one more wheel tick loads five more.
   useEffect(() => {
     const list = listRef.current
@@ -481,12 +492,25 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   }, [])
 
 
-  const queueIds = rows.map(row => row.sessionId)
+  // The displayed order (viewed block first), not the raw bucket order: the drag geometry and
+  // the committed sequence must be the list the user actually sees.
+  const queueIds = rowsWithViewing.map(row => row.sessionId)
   // No bucket restriction here: the queue is a flat list and the user expects 让位 in both
   // directions, including across priorities.
   // sharedOrder.update takes an updater, not a sequence: passing the array straight through
   // threw "work is not a function" inside the drop handler (the reorder silently did nothing).
-  const queueDrag = useReorder(queueIds, next => { setQueueOrder(() => next) })
+  const queueDrag = useReorder(queueIds, next => {
+    setQueueOrder(() => next)
+    // Dragging inside the viewed block reorders that block; dragging a viewed card below an
+    // unviewed one drops it out of the block (so the drag is not silently undone).
+    const viewed = new Set(viewedOrder)
+    const prefix: string[] = []
+    for (const id of next) {
+      if (!viewed.has(id)) break
+      prefix.push(id)
+    }
+    viewOrder.set(prefix)
+  })
 
   const recentIds = recentRows.map(row => row.sessionId)
   useEffect(() => {

@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b903 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b904 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b903 · Search cards on the map",
+  "global.searchPlaceholder": "b904 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -818,18 +818,18 @@ function pushUndo() {
   if (undoStack.length > 50) undoStack.shift();
   redoStack.length = 0;
 }
-function restoreSnapshot(snapshot6) {
+function restoreSnapshot(snapshot7) {
   const previousCards = state.cards;
   const previousEdges = state.edges;
   const currentCamera = state.global?.cameraByBoard;
-  const global = snapshot6.global === null ? state.global : { ...snapshot6.global, cameraByBoard: currentCamera ?? snapshot6.global.cameraByBoard };
-  setState({ cards: snapshot6.cards, edges: snapshot6.edges, ...global !== null ? { global } : {} });
-  const goneCards = Object.keys(previousCards).filter((id2) => snapshot6.cards[id2] === void 0);
-  const goneEdges = Object.keys(previousEdges).filter((id2) => snapshot6.edges[id2] === void 0);
+  const global = snapshot7.global === null ? state.global : { ...snapshot7.global, cameraByBoard: currentCamera ?? snapshot7.global.cameraByBoard };
+  setState({ cards: snapshot7.cards, edges: snapshot7.edges, ...global !== null ? { global } : {} });
+  const goneCards = Object.keys(previousCards).filter((id2) => snapshot7.cards[id2] === void 0);
+  const goneEdges = Object.keys(previousEdges).filter((id2) => snapshot7.edges[id2] === void 0);
   void (async () => {
-    if (Object.keys(snapshot6.cards).length > 0) await talkMapApi.upsertCards({ ...snapshot6.cards });
+    if (Object.keys(snapshot7.cards).length > 0) await talkMapApi.upsertCards({ ...snapshot7.cards });
     if (goneCards.length > 0) await talkMapApi.deleteCards(goneCards);
-    if (Object.keys(snapshot6.edges).length > 0) await talkMapApi.upsertEdges({ ...snapshot6.edges });
+    if (Object.keys(snapshot7.edges).length > 0) await talkMapApi.upsertEdges({ ...snapshot7.edges });
     if (goneEdges.length > 0) await talkMapApi.deleteEdges(goneEdges);
     if (global !== null) await persistGlobal(global, "undo");
   })().catch((error) => {
@@ -1126,16 +1126,16 @@ var canvas = {
   },
   /** Cmd/Ctrl+Z — board operations only (conversations are not undoable). */
   undo() {
-    const snapshot6 = undoStack.pop();
-    if (snapshot6 === void 0) return;
+    const snapshot7 = undoStack.pop();
+    if (snapshot7 === void 0) return;
     redoStack.push(takeSnapshot());
-    restoreSnapshot(snapshot6);
+    restoreSnapshot(snapshot7);
   },
   redo() {
-    const snapshot6 = redoStack.pop();
-    if (snapshot6 === void 0) return;
+    const snapshot7 = redoStack.pop();
+    if (snapshot7 === void 0) return;
     undoStack.push(takeSnapshot());
-    restoreSnapshot(snapshot6);
+    restoreSnapshot(snapshot7);
   },
   savedCamera(boardId) {
     return state.global?.cameraByBoard[boardId];
@@ -1961,6 +1961,80 @@ var sharedOrder = {
   }
 };
 
+// src/client/view-order.ts
+var STORAGE_KEY3 = "dsh.talk-map.viewed.v1";
+var MAX_ENTRIES = 200;
+var listeners5 = /* @__PURE__ */ new Set();
+var order2 = [];
+var loaded2 = false;
+var snapshot3 = order2;
+function emit3() {
+  snapshot3 = order2;
+  for (const listener of listeners5) listener();
+}
+function load2() {
+  if (loaded2) return;
+  loaded2 = true;
+  if (typeof localStorage === "undefined") return;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY3);
+    if (raw === null) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    const next = parsed.filter((value2) => typeof value2 === "string");
+    if (next.length > 0) {
+      order2 = next;
+      snapshot3 = order2;
+    }
+  } catch {
+  }
+}
+function persist2() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY3, JSON.stringify(order2));
+  } catch {
+  }
+}
+var viewOrder = {
+  get() {
+    load2();
+    return snapshot3;
+  },
+  subscribe(listener) {
+    load2();
+    listeners5.add(listener);
+    return () => {
+      listeners5.delete(listener);
+    };
+  },
+  /** Move one session to the front (no-op when it is already there). */
+  promote(sessionId) {
+    load2();
+    if (order2[0] === sessionId) return;
+    order2 = [sessionId, ...order2.filter((id2) => id2 !== sessionId)].slice(0, MAX_ENTRIES);
+    persist2();
+    emit3();
+  },
+  /** Replace the list (a manual drag reorders the viewed block). */
+  set(next) {
+    load2();
+    const cleaned = [...new Set(next.filter((id2) => typeof id2 === "string" && id2 !== ""))].slice(0, MAX_ENTRIES);
+    if (cleaned.length === order2.length && cleaned.every((id2, index2) => id2 === order2[index2])) return;
+    order2 = cleaned;
+    persist2();
+    emit3();
+  },
+  /** Drop an id that no longer exists (session deleted). */
+  forget(sessionId) {
+    load2();
+    if (!order2.includes(sessionId)) return;
+    order2 = order2.filter((id2) => id2 !== sessionId);
+    persist2();
+    emit3();
+  }
+};
+
 // src/client/recent-tasks.ts
 function computeRecentTasks(input) {
   const rows = [];
@@ -2012,19 +2086,19 @@ function computeRecentTasks(input) {
 }
 
 // src/client/read-archive.ts
-var STORAGE_KEY3 = "dsh.talk-map.read-finished.v1";
+var STORAGE_KEY4 = "dsh.talk-map.read-finished.v1";
 var MAX_AGE_MS = 14 * 24 * 60 * 60 * 1e3;
-var listeners5 = /* @__PURE__ */ new Set();
+var listeners6 = /* @__PURE__ */ new Set();
 var read2 = /* @__PURE__ */ new Map();
-var loaded2 = false;
-function emit3() {
-  for (const listener of listeners5) listener();
+var loaded3 = false;
+function emit4() {
+  for (const listener of listeners6) listener();
 }
-function load2() {
-  if (loaded2) return;
-  loaded2 = true;
+function load3() {
+  if (loaded3) return;
+  loaded3 = true;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY3);
+    const raw = window.localStorage.getItem(STORAGE_KEY4);
     if (raw === null) return;
     const parsed = JSON.parse(raw);
     if (parsed === null || typeof parsed !== "object") return;
@@ -2039,49 +2113,49 @@ function load2() {
     read2 = /* @__PURE__ */ new Map();
   }
 }
-function persist2() {
+function persist3() {
   try {
-    window.localStorage.setItem(STORAGE_KEY3, JSON.stringify(Object.fromEntries(read2)));
+    window.localStorage.setItem(STORAGE_KEY4, JSON.stringify(Object.fromEntries(read2)));
   } catch {
   }
 }
 var readArchive = {
   get() {
-    load2();
+    load3();
     return read2;
   },
   has(sessionId) {
-    load2();
+    load3();
     return read2.has(sessionId);
   },
   subscribe(listener) {
-    load2();
-    listeners5.add(listener);
+    load3();
+    listeners6.add(listener);
     return () => {
-      listeners5.delete(listener);
+      listeners6.delete(listener);
     };
   },
   /** Called when a 待查看 card is opened (or its lamp is dropped because it was read). */
   mark(sessionId) {
-    load2();
+    load3();
     const next = new Map(read2);
     next.set(sessionId, Date.now());
     read2 = next;
-    persist2();
-    emit3();
+    persist3();
+    emit4();
   },
   /**
    * A session that starts working again leaves the strip: it is back to 任务中, and the next
    * completion has to be read before it descends again.
    */
   forget(sessionId) {
-    load2();
+    load3();
     if (!read2.has(sessionId)) return;
     const next = new Map(read2);
     next.delete(sessionId);
     read2 = next;
-    persist2();
-    emit3();
+    persist3();
+    emit4();
   }
 };
 
@@ -3001,7 +3075,7 @@ function defaultTouchable() {
   return navigator.maxTouchPoints || "ontouchstart" in this;
 }
 function drag() {
-  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners10 = dispatch("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
+  var filter2 = defaultFilter, container = defaultContainer, subject = defaultSubject, touchable = defaultTouchable, gestures = {}, listeners11 = dispatch("start", "drag", "end"), active = 0, mousedownx, mousedowny, mousemoving, touchending, clickDistance2 = 0;
   function drag2(selection2) {
     selection2.on("mousedown.drag", mousedowned).filter(touchable).on("touchstart.drag", touchstarted).on("touchmove.drag", touchmoved, nonpassive).on("touchend.drag touchcancel.drag", touchended).style("touch-action", "none").style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -3064,7 +3138,7 @@ function drag() {
     }
   }
   function beforestart(that, container2, event, d, identifier, touch) {
-    var dispatch2 = listeners10.copy(), p = pointer(touch || event, container2), dx, dy, s;
+    var dispatch2 = listeners11.copy(), p = pointer(touch || event, container2), dx, dy, s;
     if ((s = subject.call(that, new DragEvent("beforestart", {
       sourceEvent: event,
       target: drag2,
@@ -3123,8 +3197,8 @@ function drag() {
     return arguments.length ? (touchable = typeof _ === "function" ? _ : constant2(!!_), drag2) : touchable;
   };
   drag2.on = function() {
-    var value2 = listeners10.on.apply(listeners10, arguments);
-    return value2 === listeners10 ? drag2 : value2;
+    var value2 = listeners11.on.apply(listeners11, arguments);
+    return value2 === listeners11 ? drag2 : value2;
   };
   drag2.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, drag2) : Math.sqrt(clickDistance2);
@@ -4927,7 +5001,7 @@ function defaultConstrain(transform2, extent, translateExtent) {
   );
 }
 function zoom2() {
-  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate2 = zoom, listeners10 = dispatch("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
+  var filter2 = defaultFilter2, extent = defaultExtent, constrain = defaultConstrain, wheelDelta2 = defaultWheelDelta, touchable = defaultTouchable2, scaleExtent = [0, Infinity], translateExtent = [[-Infinity, -Infinity], [Infinity, Infinity]], duration = 250, interpolate2 = zoom, listeners11 = dispatch("start", "zoom", "end"), touchstarting, touchfirst, touchending, touchDelay = 500, wheelDelay = 150, clickDistance2 = 0, tapDistance = 10;
   function zoom3(selection2) {
     selection2.property("__zoom", defaultTransform).on("wheel.zoom", wheeled, { passive: false }).on("mousedown.zoom", mousedowned).on("dblclick.zoom", dblclicked).filter(touchable).on("touchstart.zoom", touchstarted).on("touchmove.zoom", touchmoved).on("touchend.zoom touchcancel.zoom", touchended).style("-webkit-tap-highlight-color", "rgba(0,0,0,0)");
   }
@@ -5039,14 +5113,14 @@ function zoom2() {
     },
     emit: function(type) {
       var d = select(this.that).datum();
-      listeners10.call(
+      listeners11.call(
         type,
         this.that,
         new ZoomEvent(type, {
           sourceEvent: this.sourceEvent,
           target: zoom3,
           transform: this.that.__zoom,
-          dispatch: listeners10
+          dispatch: listeners11
         }),
         d
       );
@@ -5196,8 +5270,8 @@ function zoom2() {
     return arguments.length ? (interpolate2 = _, zoom3) : interpolate2;
   };
   zoom3.on = function() {
-    var value2 = listeners10.on.apply(listeners10, arguments);
-    return value2 === listeners10 ? zoom3 : value2;
+    var value2 = listeners11.on.apply(listeners11, arguments);
+    return value2 === listeners11 ? zoom3 : value2;
   };
   zoom3.clickDistance = function(_) {
     return arguments.length ? (clickDistance2 = (_ = +_) * _, zoom3) : Math.sqrt(clickDistance2);
@@ -7906,20 +7980,20 @@ var import_with_selector = __toESM(require_with_selector(), 1);
 var import_meta = {};
 var createStoreImpl = (createState) => {
   let state3;
-  const listeners10 = /* @__PURE__ */ new Set();
+  const listeners11 = /* @__PURE__ */ new Set();
   const setState2 = (partial, replace) => {
     const nextState = typeof partial === "function" ? partial(state3) : partial;
     if (!Object.is(nextState, state3)) {
       const previousState = state3;
       state3 = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state3, nextState);
-      listeners10.forEach((listener) => listener(state3, previousState));
+      listeners11.forEach((listener) => listener(state3, previousState));
     }
   };
   const getState = () => state3;
   const getInitialState2 = () => initialState;
   const subscribe2 = (listener) => {
-    listeners10.add(listener);
-    return () => listeners10.delete(listener);
+    listeners11.add(listener);
+    return () => listeners11.delete(listener);
   };
   const destroy = () => {
     if ((import_meta.env ? import_meta.env.MODE : void 0) !== "production") {
@@ -7927,7 +8001,7 @@ var createStoreImpl = (createState) => {
         "[DEPRECATED] The `destroy` method will be unsupported in a future version. Instead use unsubscribe function returned by subscribe. Everything will be garbage-collected if store is garbage-collected."
       );
     }
-    listeners10.clear();
+    listeners11.clear();
   };
   const api = { setState: setState2, getState, getInitialState: getInitialState2, subscribe: subscribe2, destroy };
   const initialState = state3 = createState(setState2, getState, api);
@@ -11790,7 +11864,7 @@ var drawerState = {
 };
 
 // src/client/state-persist.ts
-var STORAGE_KEY4 = "dsh.talk-map.lamp-state.v1";
+var STORAGE_KEY5 = "dsh.talk-map.lamp-state.v1";
 var MAX_AGE_MS2 = 14 * 24 * 60 * 60 * 1e3;
 var EMPTY = { version: 1, finished: {}, errors: {}, interrupted: {}, history: {} };
 var MAX_HISTORY = 30;
@@ -11811,7 +11885,7 @@ function loadLampState() {
   if (cache !== null) return cache;
   if (typeof localStorage === "undefined") return EMPTY;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY4);
+    const raw = localStorage.getItem(STORAGE_KEY5);
     if (raw === null) {
       cache = EMPTY;
       return cache;
@@ -11852,7 +11926,7 @@ function flushLampState() {
   }
   if (cache === null || typeof localStorage === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY4, JSON.stringify(cache));
+    localStorage.setItem(STORAGE_KEY5, JSON.stringify(cache));
   } catch {
   }
 }
@@ -11867,28 +11941,28 @@ function recordRunningAtShutdown(sessionIds) {
 
 // src/client/session-alerts.ts
 var alerts = /* @__PURE__ */ new Map();
-var snapshot3 = /* @__PURE__ */ new Map();
-var listeners6 = /* @__PURE__ */ new Set();
+var snapshot4 = /* @__PURE__ */ new Map();
+var listeners7 = /* @__PURE__ */ new Set();
 for (const [sessionId, detail] of Object.entries(loadLampState().errors)) {
   alerts.set(sessionId, detail);
 }
-function persist3() {
+function persist4() {
   saveLampState({ errors: Object.fromEntries(alerts) });
 }
 function publish2() {
-  snapshot3 = new Map(alerts);
-  persist3();
-  for (const listener of listeners6) listener();
+  snapshot4 = new Map(alerts);
+  persist4();
+  for (const listener of listeners7) listener();
 }
-snapshot3 = new Map(alerts);
+snapshot4 = new Map(alerts);
 var sessionAlerts = {
   getSnapshot() {
-    return snapshot3;
+    return snapshot4;
   },
   subscribe(listener) {
-    listeners6.add(listener);
+    listeners7.add(listener);
     return () => {
-      listeners6.delete(listener);
+      listeners7.delete(listener);
     };
   }
 };
@@ -11945,12 +12019,12 @@ function attachAlertSource(remote, list) {
 
 // src/client/debug-log.ts
 var lines = [];
-var listeners7 = /* @__PURE__ */ new Set();
+var listeners8 = /* @__PURE__ */ new Set();
 function debugLog(text) {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().slice(11, 19);
   lines.push(`${stamp} ${text}`);
   if (lines.length > 80) lines.splice(0, lines.length - 80);
-  for (const listener of listeners7) listener();
+  for (const listener of listeners8) listener();
 }
 
 // src/client/session-activity.ts
@@ -11988,14 +12062,14 @@ var lastViewer;
 var viewedAt = shared.viewedAt;
 var markedView = shared.markedView;
 var markedViewer = shared.markedViewer;
-var snapshot4 = /* @__PURE__ */ new Set();
+var snapshot5 = /* @__PURE__ */ new Set();
 var lastPersistError;
 var manualSnapshot = /* @__PURE__ */ new Set();
 var forcedReadSnapshot = /* @__PURE__ */ new Set();
 var interruptedSnapshot = /* @__PURE__ */ new Set();
 var listenerSet = shared.listeners;
 function publish3() {
-  snapshot4 = new Set(finished);
+  snapshot5 = new Set(finished);
   manualSnapshot = new Set(manualUnread);
   forcedReadSnapshot = new Set(readOverride);
   historySnapshot = new Map(history);
@@ -12003,7 +12077,7 @@ function publish3() {
   shared.revision += 1;
   for (const listener of listenerSet) listener();
 }
-function persist4() {
+function persist5() {
   try {
     persistUnsafe();
   } catch (error) {
@@ -12089,7 +12163,7 @@ function toStatusMap(input) {
 var sessionActivity = {
   /** Sessions the map believes "finished, unread" (drives the green lamp). */
   getSnapshot() {
-    return snapshot4;
+    return snapshot5;
   },
   /** Every session that has finished at least once (persisted): the feed for「最近的任务」. */
   history() {
@@ -12210,7 +12284,7 @@ var sessionActivity = {
       }
     }
     if (changed) {
-      persist4();
+      persist5();
       publish3();
     }
   },
@@ -12228,7 +12302,7 @@ var sessionActivity = {
     markedView.set(sessionId, viewSeq);
     if ((viewedAt.get(sessionId) ?? 0) < viewSeq) viewedAt.set(sessionId, viewSeq);
     publish3();
-    persist4();
+    persist5();
   },
   /**
    * Lazy viewing bookkeeping. "Marking as unread while you are looking at it" must survive until you
@@ -12265,7 +12339,7 @@ var sessionActivity = {
     const removedInterrupted = interrupted.delete(sessionId);
     if (removedFinished || removedInterrupted || hadOverride) {
       publish3();
-      persist4();
+      persist5();
     }
   },
   /** The session is gone (deleted / archived): drop both records. */
@@ -12283,7 +12357,7 @@ var sessionActivity = {
     }
     const removed = finished.delete(sessionId) || interrupted.delete(sessionId);
     if (removed) {
-      persist4();
+      persist5();
       publish3();
     }
   },
@@ -12325,11 +12399,11 @@ function draftTextOf(value2) {
   }
   return "";
 }
-var snapshot5 = /* @__PURE__ */ new Set();
-var listeners8 = /* @__PURE__ */ new Set();
+var snapshot6 = /* @__PURE__ */ new Set();
+var listeners9 = /* @__PURE__ */ new Set();
 function publish4(next) {
-  snapshot5 = next;
-  for (const listener of listeners8) listener();
+  snapshot6 = next;
+  for (const listener of listeners9) listener();
 }
 function sameSet(a, b) {
   if (a.size !== b.size) return false;
@@ -12384,18 +12458,18 @@ function readDraftSessions() {
 }
 var draftWatch = {
   getSnapshot() {
-    return snapshot5;
+    return snapshot6;
   },
   subscribe(listener) {
-    listeners8.add(listener);
+    listeners9.add(listener);
     return () => {
-      listeners8.delete(listener);
+      listeners9.delete(listener);
     };
   },
   /** Re-read the store; publishes only when the set actually changed. */
   refresh() {
     const next = readDraftSessions();
-    if (!sameSet(next, snapshot5)) publish4(next);
+    if (!sameSet(next, snapshot6)) publish4(next);
   }
 };
 
@@ -12406,9 +12480,9 @@ function cleanPreviewText(text) {
 }
 
 // src/client/preview-cache.ts
-var STORAGE_KEY5 = "dsh.talk-map.previews.v1";
+var STORAGE_KEY6 = "dsh.talk-map.previews.v1";
 var MAX_RAW = 600;
-var MAX_ENTRIES = 300;
+var MAX_ENTRIES2 = 300;
 var cache2 = null;
 var timer3;
 function loadPreviewCache() {
@@ -12418,7 +12492,7 @@ function loadPreviewCache() {
     return cache2;
   }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY5);
+    const raw = localStorage.getItem(STORAGE_KEY6);
     const parsed = raw === null ? null : JSON.parse(raw);
     cache2 = parsed !== null && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -12435,10 +12509,10 @@ function readPreviewTexts() {
   }
   return out;
 }
-function persist5() {
+function persist6() {
   if (typeof localStorage === "undefined" || cache2 === null) return;
   try {
-    localStorage.setItem(STORAGE_KEY5, JSON.stringify(cache2));
+    localStorage.setItem(STORAGE_KEY6, JSON.stringify(cache2));
   } catch {
     cache2 = {};
   }
@@ -12447,16 +12521,16 @@ function scheduleSave() {
   if (timer3 !== void 0) clearTimeout(timer3);
   timer3 = setTimeout(() => {
     timer3 = void 0;
-    persist5();
+    persist6();
   }, 400);
 }
 function putPreview(sessionId, text, stamp) {
   const store = loadPreviewCache();
   store[sessionId] = { text: text.slice(0, MAX_RAW), stamp };
   const keys = Object.keys(store);
-  if (keys.length > MAX_ENTRIES) {
+  if (keys.length > MAX_ENTRIES2) {
     const ordered = keys.map((key) => ({ key, stamp: store[key]?.stamp ?? 0 })).sort((a, b) => a.stamp - b.stamp);
-    for (const entry of ordered.slice(0, keys.length - MAX_ENTRIES)) delete store[entry.key];
+    for (const entry of ordered.slice(0, keys.length - MAX_ENTRIES2)) delete store[entry.key];
   }
   scheduleSave();
 }
@@ -14657,16 +14731,16 @@ function StackNode(props) {
 var import_react14 = require("react");
 
 // src/client/pins.ts
-var STORAGE_KEY6 = "dsh.talk-map.pins.v1";
-var listeners9 = /* @__PURE__ */ new Set();
+var STORAGE_KEY7 = "dsh.talk-map.pins.v1";
+var listeners10 = /* @__PURE__ */ new Set();
 var pinned = /* @__PURE__ */ new Set();
-var loaded3 = false;
-function emit4() {
-  for (const listener of listeners9) listener();
+var loaded4 = false;
+function emit5() {
+  for (const listener of listeners10) listener();
 }
 function readStored() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY6);
+    const raw = window.localStorage.getItem(STORAGE_KEY7);
     if (raw === null) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((value2) => typeof value2 === "string") : [];
@@ -14675,14 +14749,14 @@ function readStored() {
   }
 }
 function ensureLoaded() {
-  if (loaded3) return;
-  loaded3 = true;
+  if (loaded4) return;
+  loaded4 = true;
   const stored = readStored();
   if (stored.length > 0) pinned = new Set(stored);
 }
-function persist6() {
+function persist7() {
   try {
-    window.localStorage.setItem(STORAGE_KEY6, JSON.stringify([...pinned]));
+    window.localStorage.setItem(STORAGE_KEY7, JSON.stringify([...pinned]));
   } catch {
   }
 }
@@ -14693,9 +14767,9 @@ var localPins = {
   },
   subscribe(listener) {
     ensureLoaded();
-    listeners9.add(listener);
+    listeners10.add(listener);
     return () => {
-      listeners9.delete(listener);
+      listeners10.delete(listener);
     };
   },
   set(sessionId, next) {
@@ -14705,8 +14779,8 @@ var localPins = {
     if (next) copy.add(sessionId);
     else copy.delete(sessionId);
     pinned = copy;
-    persist6();
-    emit4();
+    persist7();
+    emit5();
   },
   toggle(sessionId) {
     ensureLoaded();
@@ -15301,8 +15375,9 @@ function setOpenState(next) {
 function StatusRail(props) {
   const open = (0, import_react14.useSyncExternalStore)(subscribeOpen, openSnapshot, openSnapshot);
   const sharedOrderIds = (0, import_react14.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const viewedOrder = (0, import_react14.useSyncExternalStore)(viewOrder.subscribe, viewOrder.get);
   const allEntries = (0, import_react14.useMemo)(() => [...props.entries, ...props.recent ?? []], [props.entries, props.recent]);
-  const order2 = (0, import_react14.useMemo)(() => {
+  const order3 = (0, import_react14.useMemo)(() => {
     const bySession = new Map(allEntries.map((entry) => [entry.sessionId, entry.cardId]));
     const cards = [];
     for (const sessionId of sharedOrderIds) {
@@ -15317,6 +15392,17 @@ function StatusRail(props) {
   );
   const writeSharedOrder = (next) => {
     sharedOrder.set(next.map((cardId) => sessionOfCard.get(cardId) ?? cardId));
+  };
+  const commitDragOrder = (next) => {
+    writeSharedOrder(next);
+    const viewed = new Set(viewOrder.get());
+    const prefix = [];
+    for (const cardId of next) {
+      const sessionId = sessionOfCard.get(cardId) ?? cardId;
+      if (!viewed.has(sessionId)) break;
+      prefix.push(sessionId);
+    }
+    viewOrder.set(prefix);
   };
   const setOrder = sharedOrder.update;
   const [recentOrder, setRecentOrder] = (0, import_react14.useState)([]);
@@ -15341,7 +15427,7 @@ function StatusRail(props) {
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length;
   const recentRenderedIds = recentEntriesOrdered.map((entry) => entry.cardId);
   const recentDrag = useReorder(recentRenderedIds, (next) => {
-    writeSharedOrder(next);
+    commitDragOrder(next);
   });
   const [drag2, setDrag] = (0, import_react14.useState)(null);
   const [shift, setShift] = (0, import_react14.useState)({});
@@ -15385,8 +15471,8 @@ function StatusRail(props) {
       panel.removeEventListener("scroll", onScroll);
     };
   }, [open]);
-  const orderRef = (0, import_react14.useRef)(order2);
-  orderRef.current = order2;
+  const orderRef = (0, import_react14.useRef)(order3);
+  orderRef.current = order3;
   const dragRef = (0, import_react14.useRef)(null);
   dragRef.current = drag2;
   const movedRef = (0, import_react14.useRef)(false);
@@ -15422,21 +15508,21 @@ function StatusRail(props) {
   }, [signature]);
   const ordered = (0, import_react14.useMemo)(() => {
     const manualIndex = (cardId) => {
-      const index2 = order2.indexOf(cardId);
+      const index2 = order3.indexOf(cardId);
       return index2 < 0 ? Number.MAX_SAFE_INTEGER : index2;
     };
     return sortQueueRows(props.entries.map((entry) => ({
       ...entry,
       manualIndex: manualIndex(entry.cardId)
     })));
-  }, [order2, props.entries]);
+  }, [order3, props.entries]);
   const orderedWithViewing = (0, import_react14.useMemo)(() => {
-    const viewing = props.currentSessionId;
-    if (viewing === void 0) return ordered;
-    const index2 = ordered.findIndex((entry) => entry.sessionId === viewing);
-    if (index2 <= 0) return ordered;
-    return [ordered[index2], ...ordered.slice(0, index2), ...ordered.slice(index2 + 1)];
-  }, [ordered, props.currentSessionId]);
+    if (viewedOrder.length === 0) return ordered;
+    const rank = new Map(viewedOrder.map((sessionId, index2) => [sessionId, index2]));
+    const viewed = ordered.filter((entry) => rank.has(entry.sessionId)).sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0));
+    if (viewed.length === 0) return ordered;
+    return [...viewed, ...ordered.filter((entry) => !rank.has(entry.sessionId))];
+  }, [ordered, viewedOrder]);
   (0, import_react14.useLayoutEffect)(() => {
     if (drag2 !== null) return;
     const next = /* @__PURE__ */ new Map();
@@ -15461,7 +15547,7 @@ function StatusRail(props) {
       cancelAnimationFrame(outer);
       if (inner !== 0) cancelAnimationFrame(inner);
     };
-  }, [order2, drag2 === null]);
+  }, [order3, drag2 === null]);
   (0, import_react14.useEffect)(() => {
     if (drag2 === null) return;
     const { cardId } = drag2;
@@ -15525,7 +15611,7 @@ function StatusRail(props) {
           next.splice(from, 1);
           const to = Math.min(Math.max(current.hover, 0), next.length);
           next.splice(to, 0, current.cardId);
-          writeSharedOrder(next);
+          commitDragOrder(next);
           return next;
         });
       }
@@ -16548,6 +16634,7 @@ function CanvasInner(props) {
   const finishHistory = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react16.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession();
+  (0, import_react16.useSyncExternalStore)(viewOrder.subscribe, viewOrder.get);
   const promotedRecent = (0, import_react16.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
@@ -16564,6 +16651,7 @@ function CanvasInner(props) {
   }, [viewingSessionId, visibleCards, renamedTitles, sessions, previews]);
   (0, import_react16.useEffect)(() => {
     if (viewingSessionId !== void 0) rememberOpenedSession(viewingSessionId);
+    if (viewingSessionId !== void 0) viewOrder.promote(viewingSessionId);
     sessionActivity.markViewing(viewingSessionId);
   }, [viewingSessionId]);
   const recentEntries = (0, import_react16.useMemo)(() => computeRecentTasks({
@@ -16576,7 +16664,8 @@ function CanvasInner(props) {
     preview: (sessionId) => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
-    manualOrder: [...sharedOrder.get()],
+    // Recently viewed first (persistent), then the manual drag order.
+    manualOrder: [...viewOrder.get(), ...sharedOrder.get()],
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,
@@ -18312,6 +18401,7 @@ function SidebarQueue() {
   const drag2 = (0, import_react21.useRef)(null);
   const [opened, setOpened] = (0, import_react21.useState)(() => /* @__PURE__ */ new Set());
   const queueOrder = (0, import_react21.useSyncExternalStore)(sharedOrder.subscribe, sharedOrder.get);
+  const viewedOrder = (0, import_react21.useSyncExternalStore)(viewOrder.subscribe, viewOrder.get);
   const setQueueOrder = sharedOrder.update;
   const [recentOrder, setRecentOrder] = (0, import_react21.useState)([]);
   const [recentLimit, setRecentLimit] = (0, import_react21.useState)(RECENT_PAGE_SIZE);
@@ -18460,12 +18550,16 @@ function SidebarQueue() {
   (0, import_react21.useEffect)(() => {
     sessionActivity.markViewing(activeSession);
   }, [activeSession]);
+  (0, import_react21.useEffect)(() => {
+    if (activeSession !== void 0) viewOrder.promote(activeSession);
+  }, [activeSession]);
   const rowsWithViewing = (0, import_react21.useMemo)(() => {
-    if (activeSession === void 0) return rows;
-    const index2 = rows.findIndex((row) => row.sessionId === activeSession);
-    if (index2 <= 0) return rows;
-    return [rows[index2], ...rows.slice(0, index2), ...rows.slice(index2 + 1)];
-  }, [rows, activeSession]);
+    if (viewedOrder.length === 0) return rows;
+    const rank = new Map(viewedOrder.map((sessionId, index2) => [sessionId, index2]));
+    const viewed = rows.filter((row) => rank.has(row.sessionId)).sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0));
+    if (viewed.length === 0) return rows;
+    return [...viewed, ...rows.filter((row) => !rank.has(row.sessionId))];
+  }, [rows, viewedOrder]);
   const recentRows = (0, import_react21.useMemo)(() => {
     const boardCards = Object.entries(canvasState.cards).filter(([, card]) => card.boardId === "inbox").map(([cardId, card]) => ({ cardId, sessionId: card.sessionId }));
     return computeRecentTasks({
@@ -18477,7 +18571,7 @@ function SidebarQueue() {
       updatedAt: (sessionId) => sessions.byId[sessionId]?.updatedAt,
       preview: (sessionId) => previews[sessionId],
       limit: MAX_RECENT_TASKS,
-      manualOrder: [...queueOrder],
+      manualOrder: [...viewedOrder, ...queueOrder],
       sessionIds: sessions.ids,
       isHidden: (sessionId) => {
         const summary = sessions.byId[sessionId];
@@ -18494,7 +18588,7 @@ function SidebarQueue() {
         ...sessions.byId[activeSession]?.updatedAt !== void 0 ? { updatedAt: sessions.byId[activeSession].updatedAt } : {}
       }
     }).map((entry) => ({ sessionId: entry.sessionId, cardId: entry.cardId, title: entry.title, ...entry.updatedAt !== void 0 ? { updatedAt: entry.updatedAt } : {} }));
-  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession]);
+  }, [canvasState.cards, rows, sessions, finishHistory, readMarks, previews, archivedSessionIds, activeSession, viewedOrder, queueOrder]);
   (0, import_react21.useEffect)(() => {
     const list2 = listRef.current;
     if (list2 === null) return;
@@ -18521,9 +18615,16 @@ function SidebarQueue() {
       list2.removeEventListener("scroll", onScroll);
     };
   }, []);
-  const queueIds = rows.map((row) => row.sessionId);
+  const queueIds = rowsWithViewing.map((row) => row.sessionId);
   const queueDrag = useReorder(queueIds, (next) => {
     setQueueOrder(() => next);
+    const viewed = new Set(viewedOrder);
+    const prefix = [];
+    for (const id2 of next) {
+      if (!viewed.has(id2)) break;
+      prefix.push(id2);
+    }
+    viewOrder.set(prefix);
   });
   const recentIds = recentRows.map((row) => row.sessionId);
   (0, import_react21.useEffect)(() => {
@@ -18928,18 +19029,18 @@ function startGhostPrune() {
   const pending = /* @__PURE__ */ new Map();
   let sawSessions = false;
   const sweep = () => {
-    let snapshot6;
+    let snapshot7;
     try {
-      snapshot6 = list.getSnapshot?.();
+      snapshot7 = list.getSnapshot?.();
     } catch {
       return;
     }
-    const byId2 = snapshot6?.byId;
+    const byId2 = snapshot7?.byId;
     if (byId2 === void 0) return;
     const count = Object.keys(byId2).length;
     if (count > 0) sawSessions = true;
     if (!sawSessions) return;
-    if (snapshot6?.phase === "loading") return;
+    if (snapshot7?.phase === "loading") return;
     const cards = canvas.get().cards;
     const missing = /* @__PURE__ */ new Set();
     for (const [cardId, card] of Object.entries(cards)) {

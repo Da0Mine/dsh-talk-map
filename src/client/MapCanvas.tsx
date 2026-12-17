@@ -15,6 +15,7 @@
 import { copyText } from './clipboard.ts'
 import { isInteracting } from './interaction.ts'
 import { sharedOrder } from './shared-order.ts'
+import { viewOrder } from './view-order.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -1188,6 +1189,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // that signal demonstrably works — the corner brackets show up on the right card — while
   // sessions.current turned out to be unreliable here and promoted the wrong session.
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession()
+  // Re-render the rail/strip when the viewed order changes (viewing another conversation).
+  useSyncExternalStore(viewOrder.subscribe, viewOrder.get)
   const promotedRecent = useMemo<StatusRailEntry | undefined>(() => {
     if (viewingSessionId === undefined) return undefined
     const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === viewingSessionId)
@@ -1212,6 +1215,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // the Host's own signal is stale) promotes the very same conversation.
   useEffect(() => {
     if (viewingSessionId !== undefined) rememberOpenedSession(viewingSessionId)
+    if (viewingSessionId !== undefined) viewOrder.promote(viewingSessionId)
     sessionActivity.markViewing(viewingSessionId)
   }, [viewingSessionId])
 
@@ -1230,7 +1234,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     promoted: promotedRecent,
-    manualOrder: [...sharedOrder.get()],
+    // Recently viewed first (persistent), then the manual drag order.
+    manualOrder: [...viewOrder.get(), ...sharedOrder.get()],
     // Same inputs as the sidebar queue: the finished sessions of the loaded list, minus the ones
     // the queue already shows. This is what makes the two lists identical instead of merely similar.
     sessionIds: sessions.ids,

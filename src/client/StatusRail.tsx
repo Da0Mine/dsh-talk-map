@@ -12,6 +12,7 @@
  * out of the way — both directions, which is what makes the column read as "making room".
  */
 import { sharedOrder } from './shared-order.ts'
+import { viewOrder } from './view-order.ts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { readArchive } from './read-archive.ts'
 import { PinMark } from './PinMark.tsx'
@@ -154,6 +155,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
   /** Shared order stores SESSION ids (the sidebar queue always did); the rail drags by card id. */
   const sharedOrderIds = useSyncExternalStore(sharedOrder.subscribe, sharedOrder.get) as string[]
+  const viewedOrder = useSyncExternalStore(viewOrder.subscribe, viewOrder.get) as string[]
   /** Both sections share the order, so the maps must cover queue AND recent entries. */
   const allEntries = useMemo(() => [...props.entries, ...(props.recent ?? [])], [props.entries, props.recent])
   const order = useMemo(() => {
@@ -172,6 +174,18 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   /** Writes are converted back to session ids so both surfaces share one vocabulary. */
   const writeSharedOrder = (next: readonly string[]): void => {
     sharedOrder.set(next.map(cardId => sessionOfCard.get(cardId) ?? cardId))
+  }
+  /** A drag commit: shared order + the viewed block (so the drag is not undone by the view order). */
+  const commitDragOrder = (next: readonly string[]): void => {
+    writeSharedOrder(next)
+    const viewed = new Set(viewOrder.get())
+    const prefix: string[] = []
+    for (const cardId of next) {
+      const sessionId = sessionOfCard.get(cardId) ?? cardId
+      if (!viewed.has(sessionId)) break
+      prefix.push(sessionId)
+    }
+    viewOrder.set(prefix)
   }
   const setOrder = sharedOrder.update
   /** Order of the「最近的任务」strip; independent from the queue's own order. */
@@ -206,7 +220,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   const visibleRecentEntries = unpinnedRecentEntries.slice(0, recentLimit)
   const hasMoreRecent = unpinnedRecentEntries.length > visibleRecentEntries.length
   const recentRenderedIds = recentEntriesOrdered.map(entry => entry.cardId)
-  const recentDrag = useReorder(recentRenderedIds, next => { writeSharedOrder(next) })
+  const recentDrag = useReorder(recentRenderedIds, next => { commitDragOrder(next) })
 
   const [drag, setDrag] = useState<DragState | null>(null)
   const [shift, setShift] = useState<Record<string, number>>({})
@@ -303,13 +317,19 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
     })))
   }, [order, props.entries])
 
+  /**
+   * Viewed conversations stay at the front (most recently viewed first), exactly like the sidebar
+   * queue: opening another card pushes the previous one down instead of restoring its old place.
+   */
   const orderedWithViewing = useMemo(() => {
-    const viewing = props.currentSessionId
-    if (viewing === undefined) return ordered
-    const index = ordered.findIndex(entry => entry.sessionId === viewing)
-    if (index <= 0) return ordered
-    return [ordered[index]!, ...ordered.slice(0, index), ...ordered.slice(index + 1)]
-  }, [ordered, props.currentSessionId])
+    if (viewedOrder.length === 0) return ordered
+    const rank = new Map(viewedOrder.map((sessionId, index) => [sessionId, index]))
+    const viewed = ordered
+      .filter(entry => rank.has(entry.sessionId))
+      .sort((a, b) => (rank.get(a.sessionId) ?? 0) - (rank.get(b.sessionId) ?? 0))
+    if (viewed.length === 0) return ordered
+    return [...viewed, ...ordered.filter(entry => !rank.has(entry.sessionId))]
+  }, [ordered, viewedOrder])
 
   // FLIP for status-driven moves; dragging has its own gap logic below.
   useLayoutEffect(() => {
@@ -408,7 +428,7 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
           next.splice(from, 1)
           const to = Math.min(Math.max(current.hover, 0), next.length)
           next.splice(to, 0, current.cardId)
-          writeSharedOrder(next)
+          commitDragOrder(next)
           return next
         })
       }
