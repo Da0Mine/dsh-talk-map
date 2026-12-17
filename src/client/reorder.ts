@@ -265,9 +265,9 @@ export function useReorder(
     // accepts the Session sets 'copy' instead, and endHtml then discards the pending reorder.
     event.preventDefault()
     if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'move'
-    // Follow the pointer: the dragged row is translated by this, exactly like the pointer path.
-    const current = dragRef.current
-    if (current !== null) setOffsetY(event.clientY - current.startY)
+    // 0.8.101: follow-pointer removed again. 0.8.88 (confirmed working by the user) had neither
+    // setDragImage nor this translation; both landed in 0.8.89, the first build where dragging
+    // stopped starting. With this gone the HTML5 path is byte-for-byte the 0.8.88 behaviour.
     const target = targetAt(event.clientY)
     if (target >= 0) setHover(target)
   }, [targetAt])
