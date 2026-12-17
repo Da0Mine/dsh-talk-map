@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b898 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b899 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b898 · Search cards on the map",
+  "global.searchPlaceholder": "b899 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -18273,8 +18273,7 @@ function normalizeStore(store) {
     return void 0;
   }
 }
-var NO_STATUS_HOOK = () => void 0;
-function SidebarQueue(props = {}) {
+function SidebarQueue() {
   const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
   const list = normalizeStore(services2?.sessions?.list);
@@ -18289,9 +18288,7 @@ function SidebarQueue(props = {}) {
     typeof status?.subscribe === "function" ? (listener) => status.subscribe(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === "function" ? () => status.getSnapshot() : () => emptyStatus
   );
-  const useStatus = typeof props.useSessionStatus === "function" ? props.useSessionStatus : NO_STATUS_HOOK;
-  const hookStatus = useStatus((snapshot6) => snapshot6);
-  const statusRaw = hookStatus !== void 0 && hookStatus !== null ? hookStatus : storeStatus;
+  const statusRaw = storeStatus;
   const statusById = (0, import_react21.useMemo)(() => toStatusMap(statusRaw), [statusRaw]);
   const workspaceStore = services2?.workspaces;
   const EMPTY_WORKSPACES = {};
@@ -18868,7 +18865,7 @@ function MapToggleButton(props) {
       className: `${talk_map_default["toggleWrap"]}${wide ? ` ${talk_map_default["toggleWrapWide"]}` : ""}`,
       style: wide ? { display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, width: "100%", minWidth: 0, flex: "1 1 100%" } : void 0,
       children: [
-        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, { useSessionStatus: props.useSessionStatus }) }) : null,
+        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, {}) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
           "div",
           {

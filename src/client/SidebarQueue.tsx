@@ -170,14 +170,7 @@ function useObserved<T>(store: unknown, fallback: T): T {
   return value
 }
 
-/** Passed down from the footer slot: the standard status table hook (GlobalStandardProps). */
-export interface SidebarQueueProps {
-  useSessionStatus?: (selector: (snapshot: unknown) => unknown) => unknown
-}
-
-const NO_STATUS_HOOK = (): undefined => undefined
-
-export function SidebarQueue(props: SidebarQueueProps = {}): React.JSX.Element | null {
+export function SidebarQueue(): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
   const list = normalizeStore(services?.sessions?.list) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => SessionListState } | undefined
@@ -196,12 +189,10 @@ export function SidebarQueue(props: SidebarQueueProps = {}): React.JSX.Element |
     typeof status?.subscribe === 'function' ? (listener) => status.subscribe!(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === 'function' ? () => status.getSnapshot!() : () => emptyStatus,
   )
-  // 0.3: the plugin cannot inject uiSession, so the store read above is empty in the shipped app.
-  // The footer slot hands every action component the standard `useSessionStatus` hook — that is the
-  // same table the map panel reads, and it carries completionFailed.
-  const useStatus = typeof props.useSessionStatus === 'function' ? props.useSessionStatus : NO_STATUS_HOOK
-  const hookStatus = useStatus((snapshot: unknown) => snapshot)
-  const statusRaw = hookStatus !== undefined && hookStatus !== null ? hookStatus : storeStatus
+  // 0.8.99: read the status table through the injected uiSession service only. 0.8.97 additionally
+  // called the slot's useSessionStatus hook here; that extra hook call is the only thing that
+  // changed in this component between the version whose drag worked and the one where it stopped.
+  const statusRaw = storeStatus
   // 0.3 hands back a record; every consumer below calls .get().
   const statusById = useMemo(() => toStatusMap(statusRaw), [statusRaw])
   // ctx.workspaces is a ClientWorkspaceModel at runtime (subscribe + getSnapshot); our
