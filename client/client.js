@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b899 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b900 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b899 · Search cards on the map",
+  "global.searchPlaceholder": "b900 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14877,21 +14877,6 @@ function useReorder(ids, apply2, options = {}) {
   const beginHtml = (0, import_react12.useCallback)((event, id2) => {
     const dataTransfer = event.dataTransfer;
     if (dataTransfer !== null) {
-      try {
-        const ghost = new Image();
-        ghost.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-        ghost.style.position = "fixed";
-        ghost.style.top = "-10px";
-        ghost.style.left = "-10px";
-        ghost.width = 1;
-        ghost.height = 1;
-        document.body.appendChild(ghost);
-        dataTransfer.setDragImage(ghost, 0, 0);
-        window.setTimeout(() => {
-          ghost.remove();
-        }, 0);
-      } catch {
-      }
       try {
         dataTransfer.setData(SESSION_DRAG_TYPE, id2);
         dataTransfer.setData("text/plain", id2);
