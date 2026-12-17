@@ -86,6 +86,8 @@ function lampOf(
   if (alerts.has(sessionId)) return 'error'
   if (status?.pendingInteraction !== undefined) return 'waiting'
   if (status?.running === true || summary?.running === true) return 'running'
+  // 0.3: an unread completion that ended in an execution error is flagged here by the Host.
+  if (status?.completionFailed === true) return 'error'
   if (forcedRead?.has(sessionId) === true) return undefined
   if (manual?.has(sessionId) === true) return 'done'
   // A session that is currently the main view has been read — the Host reconciles this
@@ -168,7 +170,14 @@ function useObserved<T>(store: unknown, fallback: T): T {
   return value
 }
 
-export function SidebarQueue(): React.JSX.Element | null {
+/** Passed down from the footer slot: the standard status table hook (GlobalStandardProps). */
+export interface SidebarQueueProps {
+  useSessionStatus?: (selector: (snapshot: unknown) => unknown) => unknown
+}
+
+const NO_STATUS_HOOK = (): undefined => undefined
+
+export function SidebarQueue(props: SidebarQueueProps = {}): React.JSX.Element | null {
   const canvasState = useSyncExternalStore(canvas.subscribe, canvas.get)
   const services = getServices()
   const list = normalizeStore(services?.sessions?.list) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => SessionListState } | undefined
@@ -183,10 +192,16 @@ export function SidebarQueue(): React.JSX.Element | null {
     | { getSnapshot(): ReadonlyMap<string, SessionStatusFact>; subscribe(l: () => void): () => void }
     | undefined
   const status = normalizeStore(statusStore) as { subscribe?: (l: () => void) => () => void; getSnapshot?: () => ReadonlyMap<string, SessionStatusFact> } | undefined
-  const statusRaw = useSyncExternalStore(
+  const storeStatus = useSyncExternalStore(
     typeof status?.subscribe === 'function' ? (listener) => status.subscribe!(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === 'function' ? () => status.getSnapshot!() : () => emptyStatus,
   )
+  // 0.3: the plugin cannot inject uiSession, so the store read above is empty in the shipped app.
+  // The footer slot hands every action component the standard `useSessionStatus` hook — that is the
+  // same table the map panel reads, and it carries completionFailed.
+  const useStatus = typeof props.useSessionStatus === 'function' ? props.useSessionStatus : NO_STATUS_HOOK
+  const hookStatus = useStatus((snapshot: unknown) => snapshot)
+  const statusRaw = hookStatus !== undefined && hookStatus !== null ? hookStatus : storeStatus
   // 0.3 hands back a record; every consumer below calls .get().
   const statusById = useMemo(() => toStatusMap(statusRaw), [statusRaw])
   // ctx.workspaces is a ClientWorkspaceModel at runtime (subscribe + getSnapshot); our

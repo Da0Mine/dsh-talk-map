@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b896 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b897 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b896 · Search cards on the map",
+  "global.searchPlaceholder": "b897 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16497,6 +16497,7 @@ function CanvasInner(props) {
     if (alertById.has(sessionId)) return "error";
     if (status !== void 0 && status.pendingInteraction !== void 0) return "waiting";
     if (status?.running === true || summary?.running === true) return "running";
+    if (status?.completionFailed === true) return "error";
     if (forcedReadIds.has(sessionId)) return void 0;
     if (status?.completionUnread === true || finishedById.has(sessionId)) return "done";
     return void 0;
@@ -18241,6 +18242,7 @@ function lampOf(sessionId, status, summary, alerts2, finished2, manual, forcedRe
   if (alerts2.has(sessionId)) return "error";
   if (status?.pendingInteraction !== void 0) return "waiting";
   if (status?.running === true || summary?.running === true) return "running";
+  if (status?.completionFailed === true) return "error";
   if (forcedRead?.has(sessionId) === true) return void 0;
   if (manual?.has(sessionId) === true) return "done";
   const isMain = (summary?.retainedBy?.mainView ?? 0) > 0;
@@ -18271,7 +18273,8 @@ function normalizeStore(store) {
     return void 0;
   }
 }
-function SidebarQueue() {
+var NO_STATUS_HOOK = () => void 0;
+function SidebarQueue(props = {}) {
   const canvasState = (0, import_react21.useSyncExternalStore)(canvas.subscribe, canvas.get);
   const services2 = getServices();
   const list = normalizeStore(services2?.sessions?.list);
@@ -18282,10 +18285,13 @@ function SidebarQueue() {
   const sessions = (0, import_react21.useMemo)(() => withDisplayTitles(sessionsRaw), [sessionsRaw]);
   const statusStore = safeProp(safeGet(services2, "uiSession"), "sessionStatus");
   const status = normalizeStore(statusStore);
-  const statusRaw = (0, import_react21.useSyncExternalStore)(
+  const storeStatus = (0, import_react21.useSyncExternalStore)(
     typeof status?.subscribe === "function" ? (listener) => status.subscribe(listener) : NO_SUBSCRIBE,
     typeof status?.getSnapshot === "function" ? () => status.getSnapshot() : () => emptyStatus
   );
+  const useStatus = typeof props.useSessionStatus === "function" ? props.useSessionStatus : NO_STATUS_HOOK;
+  const hookStatus = useStatus((snapshot6) => snapshot6);
+  const statusRaw = hookStatus !== void 0 && hookStatus !== null ? hookStatus : storeStatus;
   const statusById = (0, import_react21.useMemo)(() => toStatusMap(statusRaw), [statusRaw]);
   const workspaceStore = services2?.workspaces;
   const EMPTY_WORKSPACES = {};
@@ -18862,7 +18868,7 @@ function MapToggleButton(props) {
       className: `${talk_map_default["toggleWrap"]}${wide ? ` ${talk_map_default["toggleWrapWide"]}` : ""}`,
       style: wide ? { display: "flex", flexDirection: "column", alignItems: "stretch", gap: 6, width: "100%", minWidth: 0, flex: "1 1 100%" } : void 0,
       children: [
-        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, {}) }) : null,
+        wide ? /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(ErrorBoundary, { label: "sidebar queue", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(SidebarQueue, { useSessionStatus: props.useSessionStatus }) }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(
           "div",
           {

@@ -60,7 +60,11 @@ export function MapToggleButton(props: SidebarFooterActionOwnerProps): React.JSX
     >
       {/* The queue fills the empty space under the workspace list; it only makes sense
           when the sidebar is expanded into its wide form. */}
-      {wide ? <ErrorBoundary label="sidebar queue"><SidebarQueue /></ErrorBoundary> : null}
+      {wide ? (
+        <ErrorBoundary label="sidebar queue">
+          <SidebarQueue useSessionStatus={(props as unknown as { useSessionStatus?: (selector: (snapshot: unknown) => unknown) => unknown }).useSessionStatus} />
+        </ErrorBoundary>
+      ) : null}
       {/* The two original controls keep their own row, so a long queue can never push
           them off the bottom of the sidebar. */}
       <div

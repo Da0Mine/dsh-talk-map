@@ -1112,6 +1112,10 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     if (alertById.has(sessionId)) return 'error'
     if (status !== undefined && status.pendingInteraction !== undefined) return 'waiting'
     if (status?.running === true || summary?.running === true) return 'running'
+    // 0.3 tracks WHETHER the unread completion failed (ui-session-status). Without this the card
+    // fell through to the local "running → idle" mark and showed the green 待读 lamp for a turn
+    // that actually errored (e.g. "本轮运行失败 upstream stream aborted").
+    if (status?.completionFailed === true) return 'error'
     // Either the shell noticed it (the session was not on screen) or the map did
     // (the session you came from stays "main view", so the shell stays quiet).
     if (forcedReadIds.has(sessionId)) return undefined

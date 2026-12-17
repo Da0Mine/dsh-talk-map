@@ -47,6 +47,8 @@ export interface SessionStatusFact {
   readonly pendingInteraction?: unknown
   /** Ran to completion while it was not the main view and has not been opened since. */
   readonly completionUnread?: boolean
+  /** The latest unread completion ended with an execution error the Host observed (0.3). */
+  readonly completionFailed?: boolean
 }
 
 /** The useSessions standard feed (subset). */
