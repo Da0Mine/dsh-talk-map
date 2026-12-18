@@ -769,6 +769,25 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     if (Object.keys(promoted).length > 0) canvas.moveCards(promoted)
   }, [canvasState.phase, visibleCards, sessions, folderLayouts, draggingCardId, liveFrame, pinnedSessions])
 
+  // One-time cleanup (2026-12-18): drop cards whose session belongs to no workspace at all —
+  // the "loose" cards the removed auto-import branch created. Workspace cards stay.
+  const looseCleanedRef = useRef(false)
+  useEffect(() => {
+    if (looseCleanedRef.current) return
+    if (canvasState.phase !== 'ready' || !workspacesReady) return
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('dsh.talk-map.drop-loose-20261218') === '1') {
+        looseCleanedRef.current = true
+        return
+      }
+    } catch { /* storage blocked: still clean once per mount */ }
+    looseCleanedRef.current = true
+    for (const [cardId, card] of Object.entries(canvasState.cards)) {
+      if (sessionWs.get(card.sessionId) === undefined) canvas.removeCard(cardId)
+    }
+    try { localStorage.setItem('dsh.talk-map.drop-loose-20261218', '1') } catch { /* ignore */ }
+  }, [canvasState.phase, canvasState.cards, workspacesReady, sessionWs])
+
   // Auto-sync: every imported folder pulls in the sessions of its workspace that
   // have no card yet, once per open. The map stopped asking the user to press
   // "同步" — a workspace you brought onto the map should just stay complete.
@@ -860,34 +879,9 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         }
       })
     }
-    // Sessions with no workspace frame at all (created outside a known workspace, or a
-    // workspace that has no frame yet) used to be skipped silently: the queue listed them,
-    // the map did not. Give them a loose row under everything else so the two never disagree.
-    const framedGroups = new Set(Object.keys(wsFrames))
-    const loose = placeableSessionIds(sessions, archivedSessionIds)
-      .filter(id => !boardSessionIds.has(id))
-      .filter(id => {
-        const groupId = sessionWs.get(id)
-        if (groupId === undefined) return true
-        if (!framedGroups.has(groupId)) return false // handled by the newcomers block
-        return frameRects[groupId] === undefined // framed but without a usable rect
-      })
-    if (loose.length > 0) {
-      const existing = Object.values(canvasState.cards)
-      const bottom = existing.length === 0 ? 0 : Math.max(...existing.map(card => card.y + CARD_H + GAP_Y))
-      loose
-        .sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0))
-        .forEach((sessionId, index) => {
-          added[newCardId()] = {
-            boardId: INBOX_BOARD_ID,
-            sessionId,
-            x: snap((index % 4) * (CARD_W + GAP_X)),
-            y: snap(bottom + Math.floor(index / 4) * (CARD_H + GAP_Y)),
-            createdAt: Date.now(),
-          }
-        })
-    }
-
+    // 0.8.106: sessions with NO workspace membership are no longer auto-imported. The old
+    // "loose row" branch gave every orphan session (one-off test runs, failed turns) a card in a
+    // grid under the board — after the 2026-12-18 wipe that grid covered the whole map.
     if (Object.keys(added).length > 0) canvas.addCards(added)
     }
     schedule(runAutoSync)

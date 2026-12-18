@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b905 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b906 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b905 · Search cards on the map",
+  "global.searchPlaceholder": "b906 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16320,6 +16320,26 @@ function CanvasInner(props) {
     for (const [sessionId, stamp] of stamps) seen.set(sessionId, stamp);
     if (Object.keys(promoted).length > 0) canvas.moveCards(promoted);
   }, [canvasState.phase, visibleCards, sessions, folderLayouts, draggingCardId, liveFrame, pinnedSessions]);
+  const looseCleanedRef = (0, import_react16.useRef)(false);
+  (0, import_react16.useEffect)(() => {
+    if (looseCleanedRef.current) return;
+    if (canvasState.phase !== "ready" || !workspacesReady) return;
+    try {
+      if (typeof localStorage !== "undefined" && localStorage.getItem("dsh.talk-map.drop-loose-20261218") === "1") {
+        looseCleanedRef.current = true;
+        return;
+      }
+    } catch {
+    }
+    looseCleanedRef.current = true;
+    for (const [cardId, card] of Object.entries(canvasState.cards)) {
+      if (sessionWs.get(card.sessionId) === void 0) canvas.removeCard(cardId);
+    }
+    try {
+      localStorage.setItem("dsh.talk-map.drop-loose-20261218", "1");
+    } catch {
+    }
+  }, [canvasState.phase, canvasState.cards, workspacesReady, sessionWs]);
   const autoSyncedRef = (0, import_react16.useRef)(false);
   (0, import_react16.useEffect)(() => {
     if (canvasState.phase !== "ready" || !workspacesReady || autoSyncedRef.current) return;
@@ -16381,26 +16401,6 @@ function CanvasInner(props) {
             sessionId,
             x: position.x,
             y: position.y,
-            createdAt: Date.now()
-          };
-        });
-      }
-      const framedGroups = new Set(Object.keys(wsFrames));
-      const loose = placeableSessionIds(sessions, archivedSessionIds).filter((id2) => !boardSessionIds.has(id2)).filter((id2) => {
-        const groupId = sessionWs.get(id2);
-        if (groupId === void 0) return true;
-        if (!framedGroups.has(groupId)) return false;
-        return frameRects[groupId] === void 0;
-      });
-      if (loose.length > 0) {
-        const existing = Object.values(canvasState.cards);
-        const bottom = existing.length === 0 ? 0 : Math.max(...existing.map((card) => card.y + CARD_H + GAP_Y));
-        loose.sort((a, b) => (sessions.byId[b]?.updatedAt ?? 0) - (sessions.byId[a]?.updatedAt ?? 0)).forEach((sessionId, index2) => {
-          added[newCardId()] = {
-            boardId: INBOX_BOARD_ID,
-            sessionId,
-            x: snap(index2 % 4 * (CARD_W + GAP_X)),
-            y: snap(bottom + Math.floor(index2 / 4) * (CARD_H + GAP_Y)),
             createdAt: Date.now()
           };
         });

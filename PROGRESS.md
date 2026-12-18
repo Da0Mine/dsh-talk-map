@@ -1,7 +1,7 @@
 # dsh-talk-map 进度
 
 ## 恢复块
-- 目标：dsh-talk-map（DSH 对话地图插件）持续迭代；npm `dsh-talk-map` 最新 `0.8.105`，仓库 Da0Mine/dsh-talk-map
+- 目标：dsh-talk-map（DSH 对话地图插件）持续迭代；npm `dsh-talk-map` 最新 `0.8.106`，仓库 Da0Mine/dsh-talk-map
 - 当前阶段：性能收尾——修「打开地图后几秒内点击/拖动无响应」；0.8.64–0.8.70 已连续六版，仍差用户实测反馈
 - 已完成（本轮）：① 0.8.67 修「右键标为待查看、真去查看后样式不消失」（侧栏打开会话改 acknowledge + readOverride 不再被 unread=false 提前解除）；② 0.8.64–0.8.66 开图性能（虚拟化阈值 30 / 自动同步延后 / 卡片 memo / 相机改 ref / 手势期间暂停预热）；③ 0.8.68 分页挂载**被证伪并回退**（0.8.69）；④ 0.8.70 折叠卡片不再进入节点模型
 - 下一步：请用户给一条 F12 → Performance 录制（打开地图 + 3 秒），确认那条长任务是否在宿主侧（`layout.selectPanel` 卸载对话视图）；若确认在宿主，本插件不再改渲染，改为向宿主 issue 反馈
@@ -25,6 +25,7 @@
 - 2026-12-03 `0.8.67`：修「右键标为待查看后，真去查看它、样式却不消失」。两处原因：① 外侧栏卡片点击处理器调的是 `sessionActivity.forget()`（语义是"会话没了/归档"），而 0.8.55 让 forget 保留手动标记 → 打开会话这条"读过了"的路径根本没清标记。改为主调用 `acknowledge()`（三处：队列行 click / keydown / 最近行 click），与地图里 `openSession` 一致。② `observe` 里"宿主 unread 变 false 时清 `readOverride`"这条会让下一次 tick 的 unread=true 立刻把手动标记重新导入（点开→清掉→一秒后又亮）。现在只有「这轮又跑起来」才解除 readOverride。验证：加测试探针（仅 `?queue=1` 生效）`window.__activity` 暴露 finished/manualUnread/readOverride/lastUnread；离线精确点击被标记的那张卡：`finished/mаnual` 由 `[s5]` 变空、`readOverride=[s5]`、存储 `finished: {}`。`probe 151/151`、两个 unread 单测通过。
 
 - 2026-12-01 `0.8.66`：给"开图后几秒内拖动仍卡"补上**手势感知**：新增 `src/client/interaction.ts`——全局 passive 监听 `pointerdown / pointermove / wheel / keydown` 记录最后交互时间，`isInteracting(600)` 判断是否正处于手势中。预览预热（每 1.2s 起一次 Host 读取、读完 setState）在手势期间直接顺延 600ms，不再和拖动抢同一帧提交；相机 ref 与 `onMove` 保持 0.8.65 的行为。自动同步**没有**加这个门（一次性任务，probe 里连续鼠标事件会让它被永久推迟 → 「新建的对话排到文件夹最前」「装不下时出现堆叠格子」两条直接失败），已回退。实测：`probe 151/151`；30 步拖拽平移长任务 0、渲染帧 70。
+
 
 
 
