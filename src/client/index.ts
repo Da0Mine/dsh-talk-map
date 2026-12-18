@@ -15,7 +15,7 @@ import { MapOverlay } from './MapOverlay.tsx'
 import { RemoteControlPanel, installRemoteEntryHiding } from './RemoteEntry.tsx'
 import { MapToggleButton } from './MapToggleButton.tsx'
 import { attachAlertSource } from './session-alerts.ts'
-import { startGhostPrune } from './ghost-prune.ts'
+import { repairFloodedBoard } from './board-repair.ts'
 import { t } from './i18n.ts'
 
 /**
@@ -256,9 +256,11 @@ export function apply(ctx: TalkMapClientContext): void {
       }
     }, 'dsh-talk-map: session alerts')
 
-    // Cards left behind by a conversation deleted in the sidebar: their session id is gone from
-    // the Host's list, so take them off the board once that is confirmed.
-    ctx.effect(() => startGhostPrune(), 'dsh-talk-map: ghost card prune')
+    // 2026-12-18: the "ghost prune" (0.8.98) is REMOVED. It deleted every card whose session was
+    // missing from one session-list snapshot; on startup that snapshot arrives in pieces, so it
+    // wiped the board and the auto-sync re-imported it (twice) at fresh positions.
+    // One-time repair of that flood: drop duplicate cards and restore remembered slots.
+    ctx.effect(() => repairFloodedBoard(), 'dsh-talk-map: board repair')
 
 
 
