@@ -2246,7 +2246,7 @@
   padding: var(--rail-pad);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   /* Frosted glass, CSS-only: a translucent fill plus one backdrop blur pass. (The expensive part
      that was removed earlier was the SVG displacement filter, not this.) */
   background: color-mix(in srgb, #14161c 68%, transparent);
@@ -2597,7 +2597,7 @@
   align-items: baseline;
   gap: 8px;
   flex: none;
-  padding: 2px 10px 2px;
+  padding: 2px 10px 0;
   font-size: 11px;
   color: var(--dsw-alias-label-secondary);
 }
@@ -2792,13 +2792,13 @@
 }
 
 .statusRailHead {
-  padding: 6px 10px 4px;
+  padding: 6px 10px 2px;
 }
 
 .statusRailList {
   overflow: visible;
   /* Card + 12px gutters: at 4px the cards' rounded corners poked out of the panel's own radius. */
-  padding: 2px 12px 8px;
+  padding: 0 12px 8px;
 }
 
 /* Empty state inside the sidebar queue board (it used to unmount instead). */
@@ -2812,8 +2812,8 @@
 /* The「最近的任务」divider: cards that lost their status drop here (max three). */
 .statusRailRecentHead,
 .sidebarQueueRecentHead {
-  margin: 2px 2px 0;
-  padding-top: 6px;
+  margin: 0 2px 0;
+  padding-top: 4px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -2821,7 +2821,7 @@
 }
 
 .sidebarQueueRecentHead {
-  margin: 2px 2px 0;
+  margin: 0 2px 0;
 }
 
 /* The rail scrolls, but a scrollbar over the glass looked out of place: keep the scrolling,
