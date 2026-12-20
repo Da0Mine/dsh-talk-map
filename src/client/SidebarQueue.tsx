@@ -371,29 +371,11 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       })
     }
 
-    // Viewed conversations stay listed: once read, the lamp is cleared and the card used to drop
-    // out of the queue (then the sidebar entirely unless it happened to be in the recent history).
-    // The viewing stack (viewOrder) keeps them at the front as long as they are viewed.
-    for (const sessionId of viewedOrder) {
-      if (out.some(row => row.sessionId === sessionId)) continue
-      const summary = sessions.byId[sessionId]
-      if (summary === undefined) continue
-      if (summary.blank === true) continue
-      if (summary.origin === 'subagent') continue
-      if (archivedSessionIds.has(sessionId)) continue
-      out.push({
-        cardId: cardBySession.get(sessionId) ?? sessionId,
-        sessionId,
-        title: summary.displayTitle ?? sessionId,
-        ...(summary.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
-      })
-    }
-
     // Priority first, then the user's drag position inside that priority — the same rule the map
     // rail uses. Letting the manual order win outright made a card that just started running keep
     // its old slot, i.e. sink below drafts until something forced a re-sort.
     return sortQueueRows(out)
-  }, [canvasState.cards, sessions, statusById, alerts, finished, manualUnread, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet, viewedOrder])
+  }, [canvasState.cards, sessions, statusById, alerts, finished, manualUnread, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet])
 
   /** Same idea as the rail: the three most recent sessions with nothing to report. */
   const finishHistory = useSyncExternalStore(sessionActivity.subscribe, () => sessionActivity.history())
@@ -471,6 +453,27 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
       if (summary.blank === true) return true
       return archivedSessionIds.has(sessionId)
     },
+    promotedList: viewedOrder
+      .filter(sessionId => {
+        if (sessionId === activeSession) return false
+        if (rows.some(row => row.sessionId === sessionId)) return false
+        const summary = sessions.byId[sessionId]
+        if (summary === undefined) return false
+        if (summary.origin === 'subagent' || summary.blank === true) return false
+        return !archivedSessionIds.has(sessionId)
+      })
+      .map(sessionId => {
+        const pair = Object.entries(canvasState.cards).find(([, card]) => card.sessionId === sessionId)
+        const summary = sessions.byId[sessionId]
+        return {
+          cardId: pair?.[0] ?? sessionId,
+          sessionId,
+          title: summary?.displayTitle ?? pair?.[1].title ?? sessionId,
+          stamp: summary?.updatedAt ?? 0,
+          ...(summary?.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
+          ...(previews[sessionId] !== undefined ? { preview: previews[sessionId] } : {}),
+        }
+      }),
     promoted: activeSession === undefined
       ? undefined
       : {

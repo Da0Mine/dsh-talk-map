@@ -1160,24 +1160,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         ...(pinnedSessions.has(card.sessionId) ? { pinned: true } : {}),
       })
     }
-    // Viewed conversations stay in the rail after their lamp clears, same rule as the sidebar queue.
-    for (const sessionId of viewedOrder) {
-      if (rows.some(row => row.sessionId === sessionId)) continue
-      const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId)
-      if (pair === undefined) continue
-      const [cardId, card] = pair
-      const summary = sessions.byId[sessionId]
-      rows.push({
-        cardId,
-        sessionId,
-        title: renamedTitles[sessionId] ?? summary?.displayTitle ?? card.title ?? t('card.loadingTitle'),
-        stamp: summary?.updatedAt ?? 0,
-        ...(summary?.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
-        ...(previews[sessionId] !== undefined ? { preview: previews[sessionId] } : {}),
-      })
-    }
     return rows
-  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById, viewedOrder])
+  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById])
 
   /**
    * Cards with nothing to report (no lamp, no unsent text), newest first — the「最近的任务」
@@ -1243,6 +1227,20 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     updatedAt: sessionId => sessions.byId[sessionId]?.updatedAt,
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
+    promotedList: viewedOrder
+      .filter(sessionId => !statusEntries.some(entry => entry.sessionId === sessionId))
+      .map(sessionId => {
+        const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId)
+        const summary = sessions.byId[sessionId]
+        return {
+          cardId: pair?.[0] ?? sessionId,
+          sessionId,
+          title: renamedTitles[sessionId] ?? summary?.displayTitle ?? pair?.[1]?.title ?? t('card.loadingTitle'),
+          stamp: summary?.updatedAt ?? 0,
+          ...(summary?.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
+          ...(previews[sessionId] !== undefined ? { preview: previews[sessionId] } : {}),
+        }
+      }),
     promoted: promotedRecent,
     // Recently viewed first (persistent), then the manual drag order.
     manualOrder: [...viewOrder.get(), ...sharedOrder.get()],

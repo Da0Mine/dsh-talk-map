@@ -38,6 +38,8 @@ export interface RecentTaskInput {
    * (or disappears) as soon as another conversation is selected.
    */
   promoted?: RecentTaskEntry | undefined
+  /** More conversations to float to the top (viewed stack): only ones the queue above does not list. */
+  promotedList?: readonly RecentTaskEntry[] | undefined
   /**
    * Predicates used to synthesize entries for finished sessions that have no board card yet
    * (the map creates cards lazily). Both surfaces pass the same ones, so the two lists match.
@@ -101,9 +103,25 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
 
   // A conversation that is on screen right now floats to the top of the strip, temporarily.
   // It only does so when the queue above does not already list it (then it belongs there).
-  const promoted = input.promoted
-  const kept = promoted === undefined || input.listed.has(promoted.sessionId)
+  // Viewed conversations float to the top of the strip — the active one plus the viewing stack —
+  // unless the queue above already lists them (then they belong there). Previously only the
+  // active session was floated, so switching to another conversation dropped the old card out of
+  // the sidebar entirely when it had no finished history to sit in the strip by itself.
+  const promotedAll = [
+    ...(input.promotedList ?? []),
+    ...(input.promoted === undefined ? [] : [input.promoted]),
+  ]
+  const prefix: RecentTaskEntry[] = []
+  const floated = new Set<string>()
+  for (const entry of promotedAll) {
+    if (input.listed.has(entry.sessionId)) continue
+    if (floated.has(entry.sessionId)) continue
+    floated.add(entry.sessionId)
+    prefix.push(entry)
+  }
+  const kept = prefix.length === 0
     ? rows
-    : [promoted, ...rows.filter(row => row.sessionId !== promoted.sessionId)]
-  return kept.slice(0, input.limit)
+    : [...prefix, ...rows.filter(row => !floated.has(row.sessionId))]
+  // The viewed prefix does not eat into the recent-history budget.
+  return kept.slice(0, input.limit + prefix.length)
 }

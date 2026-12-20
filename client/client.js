@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b907 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b908 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b907 · Search cards on the map",
+  "global.searchPlaceholder": "b908 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -2080,9 +2080,20 @@ function computeRecentTasks(input) {
     rows.length = 0;
     rows.push(...known, ...rest);
   }
-  const promoted = input.promoted;
-  const kept = promoted === void 0 || input.listed.has(promoted.sessionId) ? rows : [promoted, ...rows.filter((row) => row.sessionId !== promoted.sessionId)];
-  return kept.slice(0, input.limit);
+  const promotedAll = [
+    ...input.promotedList ?? [],
+    ...input.promoted === void 0 ? [] : [input.promoted]
+  ];
+  const prefix = [];
+  const floated = /* @__PURE__ */ new Set();
+  for (const entry of promotedAll) {
+    if (input.listed.has(entry.sessionId)) continue;
+    if (floated.has(entry.sessionId)) continue;
+    floated.add(entry.sessionId);
+    prefix.push(entry);
+  }
+  const kept = prefix.length === 0 ? rows : [...prefix, ...rows.filter((row) => !floated.has(row.sessionId))];
+  return kept.slice(0, input.limit + prefix.length);
 }
 
 // src/client/read-archive.ts
@@ -16624,23 +16635,8 @@ function CanvasInner(props) {
         ...pinnedSessions.has(card.sessionId) ? { pinned: true } : {}
       });
     }
-    for (const sessionId of viewedOrder) {
-      if (rows.some((row) => row.sessionId === sessionId)) continue;
-      const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === sessionId);
-      if (pair === void 0) continue;
-      const [cardId, card] = pair;
-      const summary = sessions.byId[sessionId];
-      rows.push({
-        cardId,
-        sessionId,
-        title: renamedTitles[sessionId] ?? summary?.displayTitle ?? card.title ?? t("card.loadingTitle"),
-        stamp: summary?.updatedAt ?? 0,
-        ...summary?.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {},
-        ...previews[sessionId] !== void 0 ? { preview: previews[sessionId] } : {}
-      });
-    }
     return rows;
-  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById, viewedOrder]);
+  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById]);
   const mainViewSessionId = (0, import_react16.useMemo)(() => {
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
@@ -16678,6 +16674,18 @@ function CanvasInner(props) {
     updatedAt: (sessionId) => sessions.byId[sessionId]?.updatedAt,
     preview: (sessionId) => previews[sessionId],
     limit: MAX_RECENT_TASKS,
+    promotedList: viewedOrder.filter((sessionId) => !statusEntries.some((entry) => entry.sessionId === sessionId)).map((sessionId) => {
+      const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId);
+      const summary = sessions.byId[sessionId];
+      return {
+        cardId: pair?.[0] ?? sessionId,
+        sessionId,
+        title: renamedTitles[sessionId] ?? summary?.displayTitle ?? pair?.[1]?.title ?? t("card.loadingTitle"),
+        stamp: summary?.updatedAt ?? 0,
+        ...summary?.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {},
+        ...previews[sessionId] !== void 0 ? { preview: previews[sessionId] } : {}
+      };
+    }),
     promoted: promotedRecent,
     // Recently viewed first (persistent), then the manual drag order.
     manualOrder: [...viewOrder.get(), ...sharedOrder.get()],
@@ -18536,22 +18544,8 @@ function SidebarQueue() {
         ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
       });
     }
-    for (const sessionId of viewedOrder) {
-      if (out.some((row) => row.sessionId === sessionId)) continue;
-      const summary = sessions.byId[sessionId];
-      if (summary === void 0) continue;
-      if (summary.blank === true) continue;
-      if (summary.origin === "subagent") continue;
-      if (archivedSessionIds.has(sessionId)) continue;
-      out.push({
-        cardId: cardBySession.get(sessionId) ?? sessionId,
-        sessionId,
-        title: summary.displayTitle ?? sessionId,
-        ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
-      });
-    }
     return sortQueueRows(out);
-  }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet, viewedOrder]);
+  }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
   const finishHistory = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react21.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const [activeSession, setActiveSession] = (0, import_react21.useState)(() => currentSessionId() ?? lastOpenedSession());
@@ -18609,6 +18603,25 @@ function SidebarQueue() {
         if (summary.blank === true) return true;
         return archivedSessionIds.has(sessionId);
       },
+      promotedList: viewedOrder.filter((sessionId) => {
+        if (sessionId === activeSession) return false;
+        if (rows.some((row) => row.sessionId === sessionId)) return false;
+        const summary = sessions.byId[sessionId];
+        if (summary === void 0) return false;
+        if (summary.origin === "subagent" || summary.blank === true) return false;
+        return !archivedSessionIds.has(sessionId);
+      }).map((sessionId) => {
+        const pair = Object.entries(canvasState.cards).find(([, card]) => card.sessionId === sessionId);
+        const summary = sessions.byId[sessionId];
+        return {
+          cardId: pair?.[0] ?? sessionId,
+          sessionId,
+          title: summary?.displayTitle ?? pair?.[1].title ?? sessionId,
+          stamp: summary?.updatedAt ?? 0,
+          ...summary?.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {},
+          ...previews[sessionId] !== void 0 ? { preview: previews[sessionId] } : {}
+        };
+      }),
       promoted: activeSession === void 0 ? void 0 : {
         cardId: Object.entries(canvasState.cards).find(([, card]) => card.sessionId === activeSession)?.[0] ?? activeSession,
         sessionId: activeSession,
