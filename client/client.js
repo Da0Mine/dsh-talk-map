@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b909 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b910 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b909 · Search cards on the map",
+  "global.searchPlaceholder": "b910 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -11979,16 +11979,23 @@ var sessionAlerts = {
 };
 function attachAlertSource(remote, list) {
   const disposers = [];
+  const raisedInView = /* @__PURE__ */ new Set();
+  const isMain = (sessionId) => (list.getSnapshot().byId[sessionId]?.retainedBy?.mainView ?? 0) > 0;
   const onError = (...args) => {
     const sessionId = args[0];
     if (typeof sessionId !== "string") return;
     const detail = typeof args[1] === "string" ? args[1] : "error";
     alerts.set(sessionId, detail);
+    if (isMain(sessionId)) raisedInView.add(sessionId);
+    else raisedInView.delete(sessionId);
     publish2();
   };
   const onStatus = (...args) => {
     const sessionId = args[0];
-    if (typeof sessionId === "string" && args[1] === true && alerts.delete(sessionId)) publish2();
+    if (typeof sessionId === "string" && args[1] === true) {
+      raisedInView.delete(sessionId);
+      if (alerts.delete(sessionId)) publish2();
+    }
   };
   if (remote !== void 0) {
     try {
@@ -12003,12 +12010,15 @@ function attachAlertSource(remote, list) {
     const state3 = list.getSnapshot();
     let changed = false;
     for (const id2 of [...alerts.keys()]) {
-      const row = state3.byId[id2];
-      if (row === void 0) continue;
-      if ((row.retainedBy?.mainView ?? 0) > 0) {
-        alerts.delete(id2);
-        changed = true;
+      if (state3.byId[id2] === void 0) continue;
+      const main = (state3.byId[id2]?.retainedBy?.mainView ?? 0) > 0;
+      if (!main) {
+        raisedInView.delete(id2);
+        continue;
       }
+      if (raisedInView.has(id2)) continue;
+      alerts.delete(id2);
+      changed = true;
     }
     if (changed) publish2();
   };
