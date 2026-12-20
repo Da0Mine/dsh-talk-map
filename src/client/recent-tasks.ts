@@ -107,9 +107,12 @@ export function computeRecentTasks(input: RecentTaskInput): RecentTaskEntry[] {
   // unless the queue above already lists them (then they belong there). Previously only the
   // active session was floated, so switching to another conversation dropped the old card out of
   // the sidebar entirely when it had no finished history to sit in the strip by itself.
+  // The conversation being viewed right now goes first; the rest of the viewed stack follows
+  // (most recently viewed next). Previously promotedList came first and the active one last,
+  // so the card you were looking at sat behind the previously viewed ones.
   const promotedAll = [
-    ...(input.promotedList ?? []),
     ...(input.promoted === undefined ? [] : [input.promoted]),
+    ...(input.promotedList ?? []),
   ]
   const prefix: RecentTaskEntry[] = []
   const floated = new Set<string>()
