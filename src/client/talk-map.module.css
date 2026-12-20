@@ -2330,6 +2330,22 @@
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
+/* 0.8.112: same flattened proportions as the sidebar queue cards — the rail inside the map was
+   left roomy (104px min-height) while the sidebar got the compact one. */
+.statusRailCard {
+  min-height: 0;
+  padding: 8px 10px;
+  gap: 3px;
+}
+.statusRailCard .cardTitle {
+  line-height: 1.25;
+  -webkit-line-clamp: 1;
+}
+.statusRailCard .cardSummary {
+  line-height: 1.35;
+  -webkit-line-clamp: 1;
+}
+
 .statusRailCard:active {
   cursor: grabbing;
 }
