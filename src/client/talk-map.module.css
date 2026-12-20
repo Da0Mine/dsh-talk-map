@@ -2812,8 +2812,9 @@
 /* The「最近的任务」divider: cards that lost their status drop here (max three). */
 .statusRailRecentHead,
 .sidebarQueueRecentHead {
-  /* Cancel the list gap so the divider sits 2px under the last queued card. */
-  margin: -6px 2px 0;
+  /* Cancel the list gap above AND below: 2px under the last queued card, 2px before the first
+     recent card (the gap below the heading was still 8px — the top heading looked closer). */
+  margin: -6px 2px -6px;
   padding-top: 2px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
@@ -2823,7 +2824,7 @@
 
 .sidebarQueueRecentHead {
   /* The sidebar list gap is 6px, so the same 2px rests on a different correction. */
-  margin: -4px 2px 0;
+  margin: -4px 2px -4px;
 }
 
 /* The rail scrolls, but a scrollbar over the glass looked out of place: keep the scrolling,
