@@ -645,7 +645,7 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
         ref={listRef}
         className={styles['sidebarQueueList']}
         role="list"
-        style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '0 16px 8px', overscrollBehavior: 'contain' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '2px 16px 8px', overscrollBehavior: 'contain' }}
       >
         {rows.length === 0
           ? <div className={styles['sidebarQueueEmpty']}>{t('statusRail.empty')}</div>
