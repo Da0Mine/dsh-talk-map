@@ -2246,7 +2246,7 @@
   padding: var(--rail-pad);
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 8px;
   /* Frosted glass, CSS-only: a translucent fill plus one backdrop blur pass. (The expensive part
      that was removed earlier was the SVG displacement filter, not this.) */
   background: color-mix(in srgb, #14161c 68%, transparent);
@@ -2291,9 +2291,9 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   /* Tight side padding: the halo is drawn by the panel itself now, not by the list's overflow. */
-  padding: 0 4px 12px;
+  padding: 10px 4px 12px;
 }
 
 .statusRailEmpty {
@@ -2597,7 +2597,7 @@
   align-items: baseline;
   gap: 8px;
   flex: none;
-  padding: 2px 10px 0;
+  padding: 2px 10px 6px;
   font-size: 11px;
   color: var(--dsw-alias-label-secondary);
 }
@@ -2792,13 +2792,13 @@
 }
 
 .statusRailHead {
-  padding: 6px 10px 2px;
+  padding: 10px 10px 0;
 }
 
 .statusRailList {
   overflow: visible;
   /* Card + 12px gutters: at 4px the cards' rounded corners poked out of the panel's own radius. */
-  padding: 0 12px 8px;
+  padding: 10px 12px 12px;
 }
 
 /* Empty state inside the sidebar queue board (it used to unmount instead). */
@@ -2812,10 +2812,8 @@
 /* The「最近的任务」divider: cards that lost their status drop here (max three). */
 .statusRailRecentHead,
 .sidebarQueueRecentHead {
-  /* Cancel the list gap above AND below: 2px under the last queued card, 2px before the first
-     recent card (the gap below the heading was still 8px — the top heading looked closer). */
-  margin: -6px 2px -6px;
-  padding-top: 2px;
+  margin: 6px 2px 0;
+  padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -2823,8 +2821,7 @@
 }
 
 .sidebarQueueRecentHead {
-  /* The sidebar list gap is 6px, so the same 2px rests on a different correction. */
-  margin: -4px 2px -4px;
+  margin: 4px 2px 0;
 }
 
 /* The rail scrolls, but a scrollbar over the glass looked out of place: keep the scrolling,
