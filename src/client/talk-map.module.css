@@ -2628,6 +2628,23 @@
   cursor: pointer;
 }
 
+/* 0.8.111: a flatter sidebar card — same faces (title, preview, time, chip), less air, so a column
+   fits roughly twice as many conversations. Scoped to the sidebar: the map rail keeps the roomier
+   proportions. */
+.sidebarQueueCard {
+  min-height: 0;
+  padding: 8px 10px;
+  gap: 3px;
+}
+.sidebarQueueCard .cardTitle {
+  line-height: 1.25;
+  -webkit-line-clamp: 1;
+}
+.sidebarQueueCard .cardSummary {
+  line-height: 1.35;
+  -webkit-line-clamp: 1;
+}
+
 /* ── drag handle: the queue's top edge ──────────────────────────────────── */
 .queueGrip {
   display: flex;
