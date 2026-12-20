@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b906 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b907 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b906 · Search cards on the map",
+  "global.searchPlaceholder": "b907 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -16588,6 +16588,7 @@ function CanvasInner(props) {
     if (status?.completionUnread === true || finishedById.has(sessionId)) return "done";
     return void 0;
   };
+  const viewedOrder = (0, import_react16.useSyncExternalStore)(viewOrder.subscribe, viewOrder.get);
   const statusEntries = (0, import_react16.useMemo)(() => {
     const rows = [];
     for (const [cardId, card] of Object.entries(visibleCards)) {
@@ -16623,8 +16624,23 @@ function CanvasInner(props) {
         ...pinnedSessions.has(card.sessionId) ? { pinned: true } : {}
       });
     }
+    for (const sessionId of viewedOrder) {
+      if (rows.some((row) => row.sessionId === sessionId)) continue;
+      const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === sessionId);
+      if (pair === void 0) continue;
+      const [cardId, card] = pair;
+      const summary = sessions.byId[sessionId];
+      rows.push({
+        cardId,
+        sessionId,
+        title: renamedTitles[sessionId] ?? summary?.displayTitle ?? card.title ?? t("card.loadingTitle"),
+        stamp: summary?.updatedAt ?? 0,
+        ...summary?.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {},
+        ...previews[sessionId] !== void 0 ? { preview: previews[sessionId] } : {}
+      });
+    }
     return rows;
-  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById]);
+  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById, viewedOrder]);
   const mainViewSessionId = (0, import_react16.useMemo)(() => {
     for (const [sessionId, summary] of Object.entries(sessions.byId)) {
       if ((summary?.retainedBy?.mainView ?? 0) > 0) return sessionId;
@@ -16634,7 +16650,6 @@ function CanvasInner(props) {
   const finishHistory = (0, import_react16.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react16.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession();
-  (0, import_react16.useSyncExternalStore)(viewOrder.subscribe, viewOrder.get);
   const promotedRecent = (0, import_react16.useMemo)(() => {
     if (viewingSessionId === void 0) return void 0;
     const pair = Object.entries(visibleCards).find(([, card2]) => card2.sessionId === viewingSessionId);
@@ -18521,8 +18536,22 @@ function SidebarQueue() {
         ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
       });
     }
+    for (const sessionId of viewedOrder) {
+      if (out.some((row) => row.sessionId === sessionId)) continue;
+      const summary = sessions.byId[sessionId];
+      if (summary === void 0) continue;
+      if (summary.blank === true) continue;
+      if (summary.origin === "subagent") continue;
+      if (archivedSessionIds.has(sessionId)) continue;
+      out.push({
+        cardId: cardBySession.get(sessionId) ?? sessionId,
+        sessionId,
+        title: summary.displayTitle ?? sessionId,
+        ...summary.updatedAt !== void 0 ? { updatedAt: summary.updatedAt } : {}
+      });
+    }
     return sortQueueRows(out);
-  }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet]);
+  }, [canvasState.cards, sessions, statusById, alerts2, finished2, manualUnread2, forcedRead, drafts, opened, archivedSessionIds, queueOrder, pinnedSessions, localPinSet, viewedOrder]);
   const finishHistory = (0, import_react21.useSyncExternalStore)(sessionActivity.subscribe, () => sessionActivity.history());
   const readMarks = (0, import_react21.useSyncExternalStore)(readArchive.subscribe, () => readArchive.get());
   const [activeSession, setActiveSession] = (0, import_react21.useState)(() => currentSessionId() ?? lastOpenedSession());

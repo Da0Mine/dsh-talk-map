@@ -1122,6 +1122,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
    * The status rail lists only the cards that carry a lamp right now. It is derived, not
    * stored, so a card whose status clears leaves the list on its own.
    */
+  // Re-render the rail/strip when the viewed order changes (viewing another conversation).
+  const viewedOrder = useSyncExternalStore(viewOrder.subscribe, viewOrder.get) as string[]
   const statusEntries = useMemo<StatusRailEntry[]>(() => {
     const rows: StatusRailEntry[] = []
     for (const [cardId, card] of Object.entries(visibleCards)) {
@@ -1158,8 +1160,24 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
         ...(pinnedSessions.has(card.sessionId) ? { pinned: true } : {}),
       })
     }
+    // Viewed conversations stay in the rail after their lamp clears, same rule as the sidebar queue.
+    for (const sessionId of viewedOrder) {
+      if (rows.some(row => row.sessionId === sessionId)) continue
+      const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId)
+      if (pair === undefined) continue
+      const [cardId, card] = pair
+      const summary = sessions.byId[sessionId]
+      rows.push({
+        cardId,
+        sessionId,
+        title: renamedTitles[sessionId] ?? summary?.displayTitle ?? card.title ?? t('card.loadingTitle'),
+        stamp: summary?.updatedAt ?? 0,
+        ...(summary?.updatedAt !== undefined ? { updatedAt: summary.updatedAt } : {}),
+        ...(previews[sessionId] !== undefined ? { preview: previews[sessionId] } : {}),
+      })
+    }
     return rows
-  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById])
+  }, [visibleCards, sessions, renamedTitles, previews, draftTexts, pinnedSessions, statusById, alertById, finishedById, viewedOrder])
 
   /**
    * Cards with nothing to report (no lamp, no unsent text), newest first — the「最近的任务」
@@ -1183,8 +1201,6 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
   // that signal demonstrably works — the corner brackets show up on the right card — while
   // sessions.current turned out to be unreliable here and promoted the wrong session.
   const viewingSessionId = currentSessionId() ?? mainViewSessionId ?? lastOpenedSession()
-  // Re-render the rail/strip when the viewed order changes (viewing another conversation).
-  useSyncExternalStore(viewOrder.subscribe, viewOrder.get)
   const promotedRecent = useMemo<StatusRailEntry | undefined>(() => {
     if (viewingSessionId === undefined) return undefined
     const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === viewingSessionId)
