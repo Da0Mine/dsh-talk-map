@@ -336,8 +336,10 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
     if (drag !== null) return
     const next = new Map<string, number>()
     const deltas: Record<string, number> = {}
+    const scrollTop = panelRef.current?.scrollTop ?? 0
     for (const [cardId, element] of slotsRef.current) {
-      const top = element.getBoundingClientRect().top
+      // Content coordinates: a scroll must not read as a reorder delta.
+      const top = element.getBoundingClientRect().top + scrollTop
       next.set(cardId, top)
       const before = prevTops.current.get(cardId)
       if (before === undefined || Math.abs(before - top) < 1) continue

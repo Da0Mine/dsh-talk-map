@@ -1228,7 +1228,15 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
     preview: sessionId => previews[sessionId],
     limit: MAX_RECENT_TASKS,
     promotedList: viewedOrder
-      .filter(sessionId => !statusEntries.some(entry => entry.sessionId === sessionId))
+      .filter(sessionId => {
+        if (statusEntries.some(entry => entry.sessionId === sessionId)) return false
+        // A viewed id whose Session is gone (deleted, or a stale viewOrder entry) has no title to
+        // show: it used to stay in the strip as a forever-"会话加载中…" card.
+        const summary = sessions.byId[sessionId]
+        if (summary === undefined) return false
+        if (summary.origin === 'subagent' || summary.blank === true) return false
+        return !archivedSessionIds.has(sessionId)
+      })
       .map(sessionId => {
         const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId)
         const summary = sessions.byId[sessionId]

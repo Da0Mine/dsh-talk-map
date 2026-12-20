@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b912 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b913 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b912 · Search cards on the map",
+  "global.searchPlaceholder": "b913 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -15548,8 +15548,9 @@ function StatusRail(props) {
     if (drag2 !== null) return;
     const next = /* @__PURE__ */ new Map();
     const deltas = {};
+    const scrollTop = panelRef.current?.scrollTop ?? 0;
     for (const [cardId, element] of slotsRef.current) {
-      const top = element.getBoundingClientRect().top;
+      const top = element.getBoundingClientRect().top + scrollTop;
       next.set(cardId, top);
       const before = prevTops.current.get(cardId);
       if (before === void 0 || Math.abs(before - top) < 1) continue;
@@ -16684,7 +16685,13 @@ function CanvasInner(props) {
     updatedAt: (sessionId) => sessions.byId[sessionId]?.updatedAt,
     preview: (sessionId) => previews[sessionId],
     limit: MAX_RECENT_TASKS,
-    promotedList: viewedOrder.filter((sessionId) => !statusEntries.some((entry) => entry.sessionId === sessionId)).map((sessionId) => {
+    promotedList: viewedOrder.filter((sessionId) => {
+      if (statusEntries.some((entry) => entry.sessionId === sessionId)) return false;
+      const summary = sessions.byId[sessionId];
+      if (summary === void 0) return false;
+      if (summary.origin === "subagent" || summary.blank === true) return false;
+      return !archivedSessionIds.has(sessionId);
+    }).map((sessionId) => {
       const pair = Object.entries(visibleCards).find(([, card]) => card.sessionId === sessionId);
       const summary = sessions.byId[sessionId];
       return {
