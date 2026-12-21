@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b919 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b920 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b919 · Search cards on the map",
+  "global.searchPlaceholder": "b920 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -15452,6 +15452,7 @@ function StatusRail(props) {
   });
   const [drag2, setDrag] = (0, import_react14.useState)(null);
   const [shift, setShift] = (0, import_react14.useState)({});
+  const shiftClear = (0, import_react14.useRef)(0);
   const seenRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
   const slotsRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
   const prevTops = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
@@ -15545,7 +15546,18 @@ function StatusRail(props) {
     return [...viewed, ...ordered.filter((entry) => !rank.has(entry.sessionId))];
   }, [ordered, viewedOrder]);
   (0, import_react14.useLayoutEffect)(() => {
-    if (drag2 !== null) return;
+    const cancelClear = () => {
+      if (shiftClear.current !== 0) {
+        cancelAnimationFrame(shiftClear.current);
+        shiftClear.current = 0;
+      }
+    };
+    const settle = () => setShift((current) => Object.keys(current).length === 0 ? current : {});
+    if (drag2 !== null) {
+      cancelClear();
+      settle();
+      return;
+    }
     const next = /* @__PURE__ */ new Map();
     const deltas = {};
     const scrollTop = panelRef.current?.scrollTop ?? 0;
@@ -15557,18 +15569,19 @@ function StatusRail(props) {
       deltas[cardId] = before - top;
     }
     prevTops.current = next;
-    if (Object.keys(deltas).length === 0) return;
+    if (Object.keys(deltas).length === 0) {
+      cancelClear();
+      settle();
+      return;
+    }
+    cancelClear();
     setShift(deltas);
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => {
+    shiftClear.current = requestAnimationFrame(() => {
+      shiftClear.current = requestAnimationFrame(() => {
+        shiftClear.current = 0;
         setShift({});
       });
     });
-    return () => {
-      cancelAnimationFrame(outer);
-      if (inner !== 0) cancelAnimationFrame(inner);
-    };
   }, [order3, drag2 === null]);
   (0, import_react14.useEffect)(() => {
     if (drag2 === null) return;

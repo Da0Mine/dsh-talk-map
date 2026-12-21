@@ -224,6 +224,8 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
   const [drag, setDrag] = useState<DragState | null>(null)
   const [shift, setShift] = useState<Record<string, number>>({})
+  /** Owns the rAF that clears the FLIP shift; must not be cancelled by the effect cleanup. */
+  const shiftClear = useRef(0)
   const seenRef = useRef(new Map<string, string>())
   const slotsRef = useRef(new Map<string, HTMLDivElement>())
   const prevTops = useRef(new Map<string, number>())
@@ -333,7 +335,18 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
 
   // FLIP for status-driven moves; dragging has its own gap logic below.
   useLayoutEffect(() => {
-    if (drag !== null) return
+    const cancelClear = (): void => {
+      if (shiftClear.current !== 0) {
+        cancelAnimationFrame(shiftClear.current)
+        shiftClear.current = 0
+      }
+    }
+    const settle = (): void => setShift(current => (Object.keys(current).length === 0 ? current : {}))
+    if (drag !== null) {
+      cancelClear()
+      settle()
+      return
+    }
     const next = new Map<string, number>()
     const deltas: Record<string, number> = {}
     const scrollTop = panelRef.current?.scrollTop ?? 0
@@ -346,16 +359,25 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
       deltas[cardId] = before - top
     }
     prevTops.current = next
-    if (Object.keys(deltas).length === 0) return
-    setShift(deltas)
-    let inner = 0
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => { setShift({}) })
-    })
-    return () => {
-      cancelAnimationFrame(outer)
-      if (inner !== 0) cancelAnimationFrame(inner)
+    if (Object.keys(deltas).length === 0) {
+      // A previous shift must still be released even when this run has no new delta: status
+      // updates can re-run the effect between the flipped frame and its clearing rAF, and the
+      // old cleanup cancelled that rAF — the shift then stuck forever and translated those
+      // cards out of the list (empty slots: 「卡片突然消失，过一会儿又出现」).
+      cancelClear()
+      settle()
+      return
     }
+    cancelClear()
+    setShift(deltas)
+    // The clear is owned by this ref, NOT by the effect cleanup (which dies on every re-render
+    // caused by the next status tick).
+    shiftClear.current = requestAnimationFrame(() => {
+      shiftClear.current = requestAnimationFrame(() => {
+        shiftClear.current = 0
+        setShift({})
+      })
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, drag === null])
 
