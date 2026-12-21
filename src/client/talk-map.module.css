@@ -2228,8 +2228,9 @@
   pointer-events: none;
   --rail-card-w: 224px;
   --rail-pad: 12px;
-  /* .card is content-box: 224 content + 13px padding each side paints 250 wide. */
-  --rail-card-outer: calc(var(--rail-card-w) + 26px);
+  /* Rail cards are border-box now (see .statusRailCard), so --rail-card-w is the painted card
+     width — the measured outer-sidebar card width. */
+  --rail-card-outer: var(--rail-card-w);
   /* +2px: the card's own 1px border on each side must not be clipped */
   /* Exactly card + list padding: the previous +38px is what made cards sit off-centre. */
   /* +1px: the open-state right edge line lives inside the panel's width. */
@@ -2323,6 +2324,9 @@
 /* A rail card is a board card: same width, same faces, same lamp. */
 .statusRailCard {
   width: var(--rail-card-w);
+  /* Border-box: the prop fed from the sidebar's measured card width is the painted width there;
+     content-box would paint it 22px wider and disagree again. */
+  box-sizing: border-box;
   flex: none;
   /* Same proportions as a board card: .card's 224 × 104. The old 84px override made rail cards
      visibly squatter than the map's. */

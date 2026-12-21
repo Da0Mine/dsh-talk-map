@@ -16,6 +16,7 @@ import { copyText } from './clipboard.ts'
 import { isInteracting } from './interaction.ts'
 import { sharedOrder } from './shared-order.ts'
 import { viewOrder } from './view-order.ts'
+import { sidebarCardWidth } from './sidebar-metrics.ts'
 import { computeRecentTasks } from './recent-tasks.ts'
 import { readArchive } from './read-archive.ts'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -1124,6 +1125,8 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
    */
   // Re-render the rail/strip when the viewed order changes (viewing another conversation).
   const viewedOrder = useSyncExternalStore(viewOrder.subscribe, viewOrder.get) as string[]
+  /** Inner rail cards match the outer sidebar card width (measured); CARD_W until reported. */
+  const railCardWidth = useSyncExternalStore(sidebarCardWidth.subscribe, sidebarCardWidth.get)
   const statusEntries = useMemo<StatusRailEntry[]>(() => {
     const rows: StatusRailEntry[] = []
     for (const [cardId, card] of Object.entries(visibleCards)) {
@@ -2931,7 +2934,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
       </ReactFlow>
       <StatusRail
         entries={statusEntries}
-        cardWidth={CARD_W}
+        cardWidth={railCardWidth}
         onFocus={focusCard}
         onOpen={openRailCard}
         recent={recentEntries}

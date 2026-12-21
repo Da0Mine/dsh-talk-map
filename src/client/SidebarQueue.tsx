@@ -32,6 +32,7 @@ import { RailCardMenu, type RailMenuTarget } from './rail-menu.tsx'
 import { readPreviewTexts } from './preview-cache.ts'
 import { debugLog } from './debug-log.ts'
 import { sessionActivity, toStatusMap } from './session-activity.ts'
+import { sidebarCardWidth } from './sidebar-metrics.ts'
 import { sessionAlerts } from './session-alerts.ts'
 import styles from './talk-map.module.css'
 
@@ -237,6 +238,22 @@ const emptyWorkspaces = (): { archivedSessionIds?: readonly string[] } => EMPTY_
   const [atRecent, setAtRecent] = useState(false)
   const recentHeadRef = useRef<HTMLDivElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
+
+  // Keep the map's inner rail cards the same width as these cards (same aspect ratio, and the
+  // rail window follows its card width instead of leaving a wide gutter).
+  useEffect(() => {
+    const list = listRef.current
+    if (list === null) return
+    const measure = (): void => {
+      const style = getComputedStyle(list)
+      const horizontal = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+      sidebarCardWidth.report(list.clientWidth - horizontal)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => { observer.disconnect() }
+  }, [])
   const moreRef = useRef({ hasMore: false, loadMore: () => {} })
   const [menu, setMenu] = useState<RailMenuTarget | null>(null)
   const localPinSet = useSyncExternalStore(localPins.subscribe, () => localPins.get())
