@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b921 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b922 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b921 · Search cards on the map",
+  "global.searchPlaceholder": "b922 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -12077,11 +12077,7 @@ function attachAlertSource(remote, list) {
     publish2();
   };
   const onStatus = (...args) => {
-    const sessionId = args[0];
-    if (typeof sessionId === "string" && args[1] === true) {
-      raisedInView.delete(sessionId);
-      if (alerts.delete(sessionId)) publish2();
-    }
+    if (typeof args[0] !== "string") return;
   };
   if (remote !== void 0) {
     try {

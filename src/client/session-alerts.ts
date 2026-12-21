@@ -76,13 +76,12 @@ export function attachAlertSource(remote: AlertSource | undefined, list: Session
     else raisedInView.delete(sessionId)
     publish()
   }
+  // A new run does NOT clear the failure any more: after an error the session often resumes
+  // by itself (auto-resume sends 「继续任务」 within the same millisecond — e.g. 商汤小浣熊 499
+  // client-aborted), and clearing here meant the error lamp never showed for that kind of
+  // failure. The alert now lives until the user acknowledges it (opens the session again).
   const onStatus = (...args: unknown[]): void => {
-    const sessionId = args[0]
-    // A new run supersedes the previous failure.
-    if (typeof sessionId === 'string' && args[1] === true) {
-      raisedInView.delete(sessionId)
-      if (alerts.delete(sessionId)) publish()
-    }
+    if (typeof args[0] !== 'string') return
   }
 
   if (remote !== undefined) {
