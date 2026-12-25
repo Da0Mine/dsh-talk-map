@@ -65,11 +65,11 @@ var require_use_sync_external_store_shim_production = __commonJS({
     var objectIs = "function" === typeof Object.is ? Object.is : is;
     var useState13 = React.useState;
     var useEffect16 = React.useEffect;
-    var useLayoutEffect4 = React.useLayoutEffect;
+    var useLayoutEffect3 = React.useLayoutEffect;
     var useDebugValue2 = React.useDebugValue;
     function useSyncExternalStore$2(subscribe2, getSnapshot2) {
       var value2 = getSnapshot2(), _useState = useState13({ inst: { value: value2, getSnapshot: getSnapshot2 } }), inst = _useState[0].inst, forceUpdate = _useState[1];
-      useLayoutEffect4(
+      useLayoutEffect3(
         function() {
           inst.value = value2;
           inst.getSnapshot = getSnapshot2;
@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b923 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b924 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b923 · Search cards on the map",
+  "global.searchPlaceholder": "b924 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -15472,11 +15472,8 @@ function StatusRail(props) {
     commitDragOrder(next);
   });
   const [drag2, setDrag] = (0, import_react14.useState)(null);
-  const [shift, setShift] = (0, import_react14.useState)({});
-  const shiftClear = (0, import_react14.useRef)(0);
   const seenRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
   const slotsRef = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
-  const prevTops = (0, import_react14.useRef)(/* @__PURE__ */ new Map());
   const panelRef = (0, import_react14.useRef)(null);
   const moreRef = (0, import_react14.useRef)({ hasMore: false, loadMore: () => {
   } });
@@ -15568,44 +15565,6 @@ function StatusRail(props) {
     if (viewed.length === 0) return ordered;
     return [...viewed, ...ordered.filter((entry) => !rank.has(entry.sessionId))];
   }, [ordered, viewedOrder]);
-  (0, import_react14.useLayoutEffect)(() => {
-    const cancelClear = () => {
-      if (shiftClear.current !== 0) {
-        cancelAnimationFrame(shiftClear.current);
-        shiftClear.current = 0;
-      }
-    };
-    const settle = () => setShift((current) => Object.keys(current).length === 0 ? current : {});
-    if (drag2 !== null) {
-      cancelClear();
-      settle();
-      return;
-    }
-    const next = /* @__PURE__ */ new Map();
-    const deltas = {};
-    const scrollTop = panelRef.current?.scrollTop ?? 0;
-    for (const [cardId, element] of slotsRef.current) {
-      const top = element.getBoundingClientRect().top + scrollTop;
-      next.set(cardId, top);
-      const before = prevTops.current.get(cardId);
-      if (before === void 0 || Math.abs(before - top) < 1) continue;
-      deltas[cardId] = before - top;
-    }
-    prevTops.current = next;
-    if (Object.keys(deltas).length === 0) {
-      cancelClear();
-      settle();
-      return;
-    }
-    cancelClear();
-    setShift(deltas);
-    shiftClear.current = requestAnimationFrame(() => {
-      shiftClear.current = requestAnimationFrame(() => {
-        shiftClear.current = 0;
-        setShift({});
-      });
-    });
-  }, [order3, drag2 === null]);
   (0, import_react14.useEffect)(() => {
     if (drag2 === null) return;
     const { cardId } = drag2;
@@ -15639,7 +15598,6 @@ function StatusRail(props) {
       const current = dragRef.current;
       if (current !== null && movedRef.current === false) {
         const cardId2 = current.cardId;
-        prevTops.current.clear();
         setDrag(null);
         const now2 = Date.now();
         const previous = lastTap.current;
@@ -15673,7 +15631,6 @@ function StatusRail(props) {
           return next;
         });
       }
-      prevTops.current.clear();
       setDrag(null);
     };
     window.addEventListener("pointermove", onMove);
@@ -15778,7 +15735,7 @@ function StatusRail(props) {
                 if (drag2.hover > drag2.origin && index2 > drag2.origin && index2 <= drag2.hover) moved = -drag2.step;
                 else if (drag2.hover < drag2.origin && index2 >= drag2.hover && index2 < drag2.origin) moved = drag2.step;
               }
-              const style2 = drag2 !== null ? { transform: `translateY(${moved}px)`, transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` } : shift[entry.cardId] !== void 0 ? { transform: `translateY(${shift[entry.cardId]}px)`, transition: "none" } : { transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` };
+              const style2 = drag2 !== null ? { transform: `translateY(${moved}px)`, transition: `transform ${FLIP_MS}ms cubic-bezier(0.22, 0.61, 0.36, 1)` } : void 0;
               return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
                 "div",
                 {
