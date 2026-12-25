@@ -1520,7 +1520,8 @@ try {
     await page.waitForTimeout(350)
     secondMenu = await page.evaluate(() =>
       [...document.querySelectorAll('[role="menuitem"]')].map(node => node.textContent.trim()))
-    await clickMenuItem('标为未读')
+    // After the card is marked unread the same item offers the opposite direction.
+    await clickMenuItem('标为已读')
     await page.waitForTimeout(600)
     afterRead = await readChip(unreadPoint.sessionId)
   }
@@ -1537,7 +1538,10 @@ try {
       return false
     }
   }, unreadPoint === null ? '' : unreadPoint.sessionId)
-  check('再次右键「标为未读」→ 标记被清除（存储层）',
+  check('标记为未读后，菜单项变成「标为已读」',
+    (secondMenu ?? []).some(text => text.includes('标为已读')),
+    JSON.stringify(secondMenu ?? null))
+  check('再次右键「标为已读」→ 标记被清除（存储层）',
     stillMarked === false,
     `finished 仍含该会话: ${stillMarked} menu=${JSON.stringify(secondMenu ?? null)}`)
 

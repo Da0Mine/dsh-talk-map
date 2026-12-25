@@ -129,7 +129,7 @@ var require_with_selector_production = __commonJS({
       return x === y && (0 !== x || 1 / x === 1 / y) || x !== x && y !== y;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is;
-    var useSyncExternalStore8 = shim.useSyncExternalStore;
+    var useSyncExternalStore9 = shim.useSyncExternalStore;
     var useRef11 = React.useRef;
     var useEffect16 = React.useEffect;
     var useMemo5 = React.useMemo;
@@ -174,7 +174,7 @@ var require_with_selector_production = __commonJS({
         },
         [getSnapshot2, getServerSnapshot, selector2, isEqual]
       );
-      var value2 = useSyncExternalStore8(subscribe2, instRef[0], instRef[1]);
+      var value2 = useSyncExternalStore9(subscribe2, instRef[0], instRef[1]);
       useEffect16(
         function() {
           inst.hasValue = true;
@@ -513,7 +513,7 @@ var zh = {
   "digest.empty": "这条对话还没有摘要，先刷新摘要再来看。",
   "digest.copy": "复制",
   "digest.close": "关闭",
-  "global.searchPlaceholder": "b922 · 搜地图上的卡片（标题/正文）",
+  "global.searchPlaceholder": "b923 · 搜地图上的卡片（标题/正文）",
   "global.searchRun": "搜索",
   "global.searchTitle": "搜索地图",
   "font.group": "文字大小",
@@ -718,7 +718,7 @@ var en = {
   "menu.markAllReadDone": "Marked as read",
   "menu.markedUnread": "Marked as unread",
   "menu.markFailed": "Mark did not apply",
-  "global.searchPlaceholder": "b922 · Search cards on the map",
+  "global.searchPlaceholder": "b923 · Search cards on the map",
   "global.searchRun": "Search",
   "global.searchTitle": "Search the map",
   "font.group": "Text size",
@@ -14923,7 +14923,7 @@ function useReorder(ids, apply2, options = {}) {
       committed.current = true;
       apply2(next);
     }
-    dragEndAt.current = Date.now();
+    if (willReorder) dragEndAt.current = Date.now();
     setFlipPhase(0);
     dragRef.current = null;
     setDrag(null);
@@ -15095,7 +15095,8 @@ function RailCardMenu(props) {
   const [rename, setRename] = (0, import_react13.useState)(false);
   const [renameValue, setRenameValue] = (0, import_react13.useState)(props.target.title);
   const [busy, setBusy] = (0, import_react13.useState)(false);
-  const unreadNow = props.target.unread === true;
+  (0, import_react13.useSyncExternalStore)(sessionActivity.subscribe, sessionActivity.revision);
+  const alreadyWaiting = props.target.unread === true || sessionActivity.isFinished(props.target.sessionId);
   const [error, setError] = (0, import_react13.useState)(null);
   const [notice, setNotice] = (0, import_react13.useState)(null);
   const flash = (text) => {
@@ -15245,10 +15246,10 @@ function RailCardMenu(props) {
       key: "unread",
       icon: "unread",
       // One item, two directions: a card that already waits for review offers the opposite.
-      label: t("menu.markUnread"),
+      label: alreadyWaiting ? t("menu.markRead") : t("menu.markUnread"),
       onPick: () => {
         const target = props.target.sessionId;
-        const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target);
+        const alreadyDone = alreadyWaiting || props.target.unread === true || sessionActivity.isFinished(target);
         debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone} inst=${ACTIVITY_INSTANCE}`);
         const reportStore = (phase) => {
           debugLog(`  ${phase} finished=${sessionActivity.isFinished(target)} manual=${sessionActivity.manualSnapshot().has(target)} total=${sessionActivity.getSnapshot().size}`);
@@ -15520,6 +15521,8 @@ function StatusRail(props) {
   const movedRef = (0, import_react14.useRef)(false);
   const clickTimer = (0, import_react14.useRef)(null);
   const lastTap = (0, import_react14.useRef)(null);
+  const recentTap = (0, import_react14.useRef)(null);
+  const recentTapTimer = (0, import_react14.useRef)(null);
   const signature = (0, import_react14.useMemo)(
     () => props.entries.map((entry) => `${entry.cardId}:${entry.lamp}:${entry.stamp}`).join("|"),
     [props.entries]
@@ -15816,7 +15819,25 @@ function StatusRail(props) {
                         recentDrag.begin(event, entry.cardId);
                       },
                       () => {
-                        if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId);
+                        if (recentDrag.shouldIgnoreClick()) return;
+                        const now2 = Date.now();
+                        const previous = recentTap.current;
+                        if (previous !== null && previous.cardId === entry.cardId && now2 - previous.at < 320) {
+                          recentTap.current = null;
+                          if (recentTapTimer.current !== null) {
+                            window.clearTimeout(recentTapTimer.current);
+                            recentTapTimer.current = null;
+                          }
+                          props.onFocus(entry.cardId);
+                          return;
+                        }
+                        recentTap.current = { cardId: entry.cardId, at: now2 };
+                        if (recentTapTimer.current !== null) window.clearTimeout(recentTapTimer.current);
+                        recentTapTimer.current = window.setTimeout(() => {
+                          recentTapTimer.current = null;
+                          recentTap.current = null;
+                          props.onOpen(entry.cardId);
+                        }, 240);
                       }
                     )
                   },
@@ -17752,7 +17773,7 @@ function CanvasInner(props) {
       items.push({
         key: "unread",
         icon: "unread",
-        label: t("menu.markUnread"),
+        label: glowOf(card.sessionId) === "done" ? t("menu.markRead") : t("menu.markUnread"),
         onPick: () => {
           close();
           if (card === void 0) return;

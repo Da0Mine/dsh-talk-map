@@ -2606,7 +2606,7 @@ function CanvasInner(props: RootSlotStandardProps): React.JSX.Element {
       items.push({
         key: 'unread',
         icon: 'unread',
-        label: t('menu.markUnread'),
+        label: glowOf(card.sessionId) === 'done' ? t('menu.markRead') : t('menu.markUnread'),
         onPick: () => {
           close()
           if (card === undefined) return

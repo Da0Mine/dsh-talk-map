@@ -273,6 +273,9 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
   /** Single click is delayed so a double click can cancel it. */
   const clickTimer = useRef<number | null>(null)
   const lastTap = useRef<{ cardId: string; at: number } | null>(null)
+  /** 「最近的任务」cards: single click opens after the same delay, a quick second click focuses. */
+  const recentTap = useRef<{ cardId: string; at: number } | null>(null)
+  const recentTapTimer = useRef<number | null>(null)
 
   const signature = useMemo(
     () => props.entries.map(entry => `${entry.cardId}:${entry.lamp}:${entry.stamp}`).join('|'),
@@ -628,7 +631,27 @@ export function StatusRail(props: StatusRailProps): React.JSX.Element {
                         false,
                         false,
                         event => { recentDrag.begin(event, entry.cardId) },
-                        () => { if (!recentDrag.shouldIgnoreClick()) props.onOpen(entry.cardId) },
+                        () => {
+                          if (recentDrag.shouldIgnoreClick()) return
+                          const now = Date.now()
+                          const previous = recentTap.current
+                          if (previous !== null && previous.cardId === entry.cardId && now - previous.at < 320) {
+                            recentTap.current = null
+                            if (recentTapTimer.current !== null) {
+                              window.clearTimeout(recentTapTimer.current)
+                              recentTapTimer.current = null
+                            }
+                            props.onFocus(entry.cardId)
+                            return
+                          }
+                          recentTap.current = { cardId: entry.cardId, at: now }
+                          if (recentTapTimer.current !== null) window.clearTimeout(recentTapTimer.current)
+                          recentTapTimer.current = window.setTimeout(() => {
+                            recentTapTimer.current = null
+                            recentTap.current = null
+                            props.onOpen(entry.cardId)
+                          }, 240)
+                        },
                       )}
                     </div>
                   )

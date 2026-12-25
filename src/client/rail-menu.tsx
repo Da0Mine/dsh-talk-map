@@ -5,7 +5,7 @@
  * same five the canvas offers for a card, minus anything that needs the board itself:
  * pin, mark unread, rename, view digest, archive.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { talkMapApi } from './api.ts'
 import { DigestDialog } from './DigestDialog.tsx'
@@ -58,7 +58,9 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
   /** The target is already waiting to be reviewed: the menu offers "mark as read" instead.
    *  Subscribed, not read once — the menu component is reused between opens, so a plain const froze
    *  the label at whatever the first open saw. */
-  const unreadNow = props.target.unread === true
+  // Re-render on activity changes: the target's lamp can flip while the menu stays open.
+  useSyncExternalStore(sessionActivity.subscribe, sessionActivity.revision)
+  const alreadyWaiting = props.target.unread === true || sessionActivity.isFinished(props.target.sessionId)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const flash = (text: string): void => {
@@ -210,11 +212,11 @@ export function RailCardMenu(props: RailCardMenuProps): React.JSX.Element {
       key: 'unread',
       icon: 'unread',
       // One item, two directions: a card that already waits for review offers the opposite.
-      label: t('menu.markUnread'),
+      label: alreadyWaiting ? t('menu.markRead') : t('menu.markUnread'),
       onPick: () => {
         const target = props.target.sessionId
         // Click-time decision, mirroring the map menu.
-        const alreadyDone = props.target.unread === true || sessionActivity.isFinished(target)
+        const alreadyDone = alreadyWaiting || props.target.unread === true || sessionActivity.isFinished(target)
         debugLog(`menu unread target=${target.slice(0, 10)} unread=${props.target.unread === true} done=${alreadyDone} inst=${ACTIVITY_INSTANCE}`)
         // After the mutation, log the store truth itself: if these are true while the panel still
         // shows manual(0), the panel subscription is the broken half, not the store.
